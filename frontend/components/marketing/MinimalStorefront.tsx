@@ -384,7 +384,7 @@ export default function MinimalStorefront() {
                       <Check size={14} className="text-[#00a86b] shrink-0" /> Mini-laboratoire de code interactif
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <Check size={14} className="text-[#00a86b] shrink-0" /> 4 chapitres pratiques (~45 min)
+                      <Check size={14} className="text-[#00a86b] shrink-0" /> 10 modules pratiques interactifs
                     </span>
                   </div>
                 </div>
