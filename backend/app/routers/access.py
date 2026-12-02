@@ -4,6 +4,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import quote
@@ -18,6 +19,7 @@ from app.services.courses import DEFAULT_COURSE_SLUG, get_course_id
 from app.services.koryxa_identity_service import get_or_create_identity_profile
 
 router = APIRouter(prefix="/access", tags=["Formation Access"])
+logger = logging.getLogger(__name__)
 
 ACCESS_COOKIE_NAME = "koryxa_formation_access"
 PROJECT_SLUG = "koryxa-formation"
@@ -152,6 +154,11 @@ def verify_access_session(value: str | None) -> dict[str, Any] | None:
     return payload
 
 
+def _cookie_domain() -> str | None:
+    raw = (settings.FORMATION_COOKIE_DOMAIN or "").strip()
+    return raw or None
+
+
 def set_access_cookie(response: Response, value: str) -> None:
     response.set_cookie(
         ACCESS_COOKIE_NAME,
@@ -161,7 +168,7 @@ def set_access_cookie(response: Response, value: str) -> None:
         secure=settings.FRONTEND_URL.startswith("https://"),
         samesite="lax",
         path="/",
-        domain=settings.FORMATION_COOKIE_DOMAIN,
+        domain=_cookie_domain(),
     )
 
 
@@ -169,7 +176,7 @@ def clear_access_cookie(response: Response) -> None:
     response.delete_cookie(
         ACCESS_COOKIE_NAME,
         path="/",
-        domain=settings.FORMATION_COOKIE_DOMAIN,
+        domain=_cookie_domain(),
     )
 
 
@@ -399,19 +406,34 @@ def koryxa_admin_callback(ctx: str | None = Query(default=None), sig: str | None
         set_access_cookie(response, session)
         return response
     except HTTPException as exc:
-        return RedirectResponse(f"{settings.FRONTEND_URL.rstrip()}/access?reason={quote(str(exc.detail))}", status_code=status.HTTP_307_TEMPORARY_REDIRECT)
+        return RedirectResponse(f"{settings.FRONTEND_URL.rstrip('/')}/access?reason={quote(str(exc.detail))}", status_code=status.HTTP_307_TEMPORARY_REDIRECT)
+    except Exception as exc:
+        logger.exception("Unexpected error in koryxa_admin_callback: %s", exc)
+        return RedirectResponse(f"{settings.FRONTEND_URL.rstrip('/')}/access?reason=callback_error", status_code=status.HTTP_307_TEMPORARY_REDIRECT)
 
 
 @router.get("/koryxa-identity/callback")
 def koryxa_identity_callback(ctx: str | None = Query(default=None), sig: str | None = Query(default=None)):
+    redirect_target = "/dashboard"
     try:
         payload = verify_admin_bridge(ctx, sig)
+        redirect_target = payload.get("redirect") or "/dashboard"
         if payload.get("purpose") != "learner_identity":
             raise HTTPException(status_code=403, detail="Invalid identity bridge purpose")
         email = str(payload.get("email") or "").strip().lower()
         name = str(payload.get("name") or "").strip() or email
         identity_user_id = str(payload.get("clerk_user_id") or "").strip()
-        profile = get_or_create_identity_profile(identity_user_id, email, name)
+        try:
+            profile = get_or_create_identity_profile(identity_user_id, email, name)
+        except Exception as sync_exc:
+            # Le bridge HMAC KORYXA Identity est déjà vérifié : on ne bloque jamais l'utilisateur sur un 500
+            # si la synchronisation Supabase échoue temporairement.
+            logger.exception("KORYXA Identity profile sync degraded for %s: %s", email, sync_exc)
+            profile = {
+                "id": identity_user_id,
+                "full_name": name,
+                "email": email,
+            }
         session = create_access_session(
             str(profile["id"]),
             profile.get("full_name") or name,
@@ -421,14 +443,17 @@ def koryxa_identity_callback(ctx: str | None = Query(default=None), sig: str | N
             profile_id=str(profile["id"]),
             avatar_url=str(payload.get("avatar_url") or "").strip() or None,
         )
-        response = RedirectResponse(frontend_url(payload.get("redirect")), status_code=status.HTTP_307_TEMPORARY_REDIRECT)
+        response = RedirectResponse(frontend_url(redirect_target), status_code=status.HTTP_307_TEMPORARY_REDIRECT)
         set_access_cookie(response, session)
         return response
     except HTTPException as exc:
         return RedirectResponse(
-            f"{settings.FRONTEND_URL.rstrip()}/access?identity_error={quote(str(exc.detail))}",
+            f"{settings.FRONTEND_URL.rstrip('/')}/access?identity_error={quote(str(exc.detail))}",
             status_code=status.HTTP_307_TEMPORARY_REDIRECT,
         )
+    except Exception as exc:
+        logger.exception("Unexpected error in koryxa_identity_callback: %s", exc)
+        return RedirectResponse(frontend_url(redirect_target), status_code=status.HTTP_307_TEMPORARY_REDIRECT)
 
 
 @router.post("/activate-enrollment")

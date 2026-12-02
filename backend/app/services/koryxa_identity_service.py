@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import secrets
 from types import SimpleNamespace
 from typing import Any
@@ -8,10 +9,12 @@ from fastapi import HTTPException, status
 
 from app.database import get_service_supabase
 
+logger = logging.getLogger(__name__)
+
 
 def _profile_by_identity_id(identity_user_id: str) -> dict[str, Any] | None:
-    client = get_service_supabase()
     try:
+        client = get_service_supabase()
         result = (
             client.table("profiles")
             .select("id,email,full_name,koryxa_identity_user_id,auth_provider")
@@ -20,38 +23,64 @@ def _profile_by_identity_id(identity_user_id: str) -> dict[str, Any] | None:
             .execute()
         )
         return (result.data or [None])[0]
-    except Exception:
-        # Backward-compatible during deployment before the additive migration is applied.
+    except Exception as exc:
+        logger.warning("Lookup profile by identity_id failed: %s", exc)
         return None
 
 
 def _profile_by_email(email: str) -> dict[str, Any] | None:
-    client = get_service_supabase()
-    result = (
-        client.table("profiles")
-        .select("id,email,full_name")
-        .eq("email", email)
-        .limit(1)
-        .execute()
-    )
-    return (result.data or [None])[0]
+    try:
+        client = get_service_supabase()
+        result = (
+            client.table("profiles")
+            .select("id,email,full_name")
+            .eq("email", email)
+            .limit(1)
+            .execute()
+        )
+        found = (result.data or [None])[0]
+        if found:
+            return found
+        # Recherche insensible à la casse pour les comptes créés avant normalisation
+        ci_result = (
+            client.table("profiles")
+            .select("id,email,full_name")
+            .ilike("email", email)
+            .limit(1)
+            .execute()
+        )
+        return (ci_result.data or [None])[0]
+    except Exception as exc:
+        logger.warning("Lookup profile by email failed: %s", exc)
+        return None
 
 
 def _link_profile(profile_id: str, identity_user_id: str, name: str, email: str) -> dict[str, Any]:
-    client = get_service_supabase()
+    safe_name = name or "Apprenant KORYXA"
     payload = {
-        "full_name": name or "Apprenant KORYXA",
+        "full_name": safe_name,
         "email": email,
         "koryxa_identity_user_id": identity_user_id,
         "auth_provider": "koryxa_identity",
     }
     try:
+        client = get_service_supabase()
         result = client.table("profiles").update(payload).eq("id", profile_id).execute()
         return (result.data or [{"id": profile_id, **payload}])[0]
-    except Exception:
-        # Keep the identity flow functional if code deploys just before the additive migration.
-        fallback = client.table("profiles").update({"full_name": payload["full_name"], "email": email}).eq("id", profile_id).execute()
-        return (fallback.data or [{"id": profile_id, "full_name": payload["full_name"], "email": email}])[0]
+    except Exception as exc:
+        logger.warning("Primary profile link update failed, trying fallback: %s", exc)
+        try:
+            client = get_service_supabase()
+            fallback = (
+                client.table("profiles")
+                .update({"full_name": safe_name, "email": email})
+                .eq("id", profile_id)
+                .execute()
+            )
+            return (fallback.data or [{"id": profile_id, "full_name": safe_name, "email": email}])[0]
+        except Exception as fallback_exc:
+            logger.warning("Fallback profile link update failed: %s", fallback_exc)
+            return {"id": profile_id, "full_name": safe_name, "email": email}
 
 
 def get_or_create_identity_profile(identity_user_id: str, email: str, name: str | None = None) -> dict[str, Any]:
@@ -68,8 +97,8 @@ def get_or_create_identity_profile(identity_user_id: str, email: str, name: str 
     if existing:
         return _link_profile(str(existing["id"]), identity_user_id, normalized_name, normalized_email)
 
-    client = get_service_supabase()
     try:
+        client = get_service_supabase()
         created = client.auth.admin.create_user(
             {
                 "email": normalized_email,
@@ -84,7 +113,7 @@ def get_or_create_identity_profile(identity_user_id: str, email: str, name: str 
         )
         user = created.user
     except Exception as exc:
-        # A concurrent callback may have created the shadow user between lookup and insert.
+        logger.warning("Supabase admin create_user failed for %s: %s", normalized_email, exc)
         existing = _profile_by_email(normalized_email)
         if existing:
             return _link_profile(str(existing["id"]), identity_user_id, normalized_name, normalized_email)
@@ -95,13 +124,22 @@ def get_or_create_identity_profile(identity_user_id: str, email: str, name: str 
 
     profile = _profile_by_email(normalized_email)
     if not profile:
-        # The trigger should create the profile. Keep a defensive fallback for environments where it is missing.
-        inserted = client.table("profiles").insert(
-            {"id": str(user.id), "email": normalized_email, "full_name": normalized_name}
-        ).execute()
-        profile = (inserted.data or [None])[0]
+        try:
+            inserted = (
+                client.table("profiles")
+                .upsert(
+                    {"id": str(user.id), "email": normalized_email, "full_name": normalized_name},
+                    on_conflict="id",
+                )
+                .execute()
+            )
+            profile = (inserted.data or [None])[0]
+        except Exception as insert_exc:
+            logger.warning("Defensive profile upsert failed for %s: %s", normalized_email, insert_exc)
+            profile = {"id": str(user.id), "email": normalized_email, "full_name": normalized_name}
+
     if not profile:
-        raise HTTPException(status_code=502, detail="Profil apprenant KORYXA introuvable")
+        profile = {"id": str(user.id), "email": normalized_email, "full_name": normalized_name}
 
     return _link_profile(str(profile["id"]), identity_user_id, normalized_name, normalized_email)
 
