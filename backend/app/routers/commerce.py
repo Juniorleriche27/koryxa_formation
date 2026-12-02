@@ -108,6 +108,10 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
         "data-ultimate-all-access": 35000,
     }
 
+    challenge_prices = {
+        "challenge-ia-donnees-rentabilite": 5000,
+    }
+
     course_prices = {
         "excel-data-analyst": 5000,
         "sql-data-analyst": 5000,
@@ -121,6 +125,8 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
 
     if payload.item_type == "pack":
         amount = pack_prices.get(payload.product_code, 15000)
+    elif payload.item_type == "challenge":
+        amount = challenge_prices.get(payload.product_code, 5000)
     elif payload.product_code in course_prices:
         amount = course_prices[payload.product_code]
     else:

@@ -247,6 +247,17 @@ def process_koryxa_pay_webhook(payload) -> dict:
         if not pack_info:
             raise HTTPException(status_code=404, detail=f"Pack inconnu : {payload.item_slug}")
         course_slugs = pack_info["courses"]
+    elif payload.item_type == "challenge":
+        learner_email = payload.learner_email.strip().lower()
+        return {
+            "success": True,
+            "transaction_id": payload.transaction_id,
+            "item_type": "challenge",
+            "item_slug": payload.item_slug,
+            "enrolled_courses": [payload.item_slug],
+            "learner_email": learner_email,
+            "orders_count": 1,
+        }
     else:
         course_slugs = [payload.item_slug]
 

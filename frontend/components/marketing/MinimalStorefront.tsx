@@ -13,6 +13,7 @@ import {
   Code2,
   Cpu,
   Database,
+  Flame,
   GraduationCap,
   Layers3,
   LineChart,
@@ -316,8 +317,8 @@ export default function MinimalStorefront() {
             Apprenez directement dans votre navigateur. Projets réels d&apos;entreprises, certifications vérifiables et accès instantané après paiement.
           </p>
 
-          {/* Segmented Switcher : Formations vs Packs */}
-          <div className="mt-4 inline-flex items-center rounded-xl bg-slate-200/70 p-1 shadow-inner">
+          {/* Segmented Switcher : Formations vs Packs vs Challenges */}
+          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-1 rounded-xl bg-slate-200/70 p-1 shadow-inner">
             <button
               type="button"
               onClick={() => setActiveTab("courses")}
@@ -345,6 +346,16 @@ export default function MinimalStorefront() {
                 -50%
               </span>
             </button>
+            <Link
+              href="/challenges"
+              className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:bg-white hover:text-[#008b58] transition-all"
+            >
+              <Flame size={15} className="text-amber-600" />
+              Challenges
+              <span className="rounded-full bg-[#00a86b] text-white text-[10px] font-black px-1.5 py-0.2">
+                12–22 déc.
+              </span>
+            </Link>
           </div>
         </div>
 
@@ -575,6 +586,46 @@ export default function MinimalStorefront() {
             ))}
           </div>
         )}
+
+        {/* 4.2. Mise en avant Challenge Décembre 2026 : IA, Données & Rentabilité */}
+        <section className="mt-6 rounded-2xl border-2 border-amber-400/50 bg-gradient-to-r from-amber-50/60 via-white to-emerald-50/50 p-4 sm:p-5 shadow-xs">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
+                  <Flame size={12} /> Édition Décembre • 12 au 22 déc. 2026
+                </span>
+                <span className="text-[11px] font-bold text-[#008b58]">
+                  Un jour. Une compétence. Un projet avec l&apos;IA.
+                </span>
+              </div>
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                Challenge IA, Données &amp; Rentabilité (7 projets · 0 code)
+              </h3>
+              <p className="mt-1 text-xs text-slate-600 leading-relaxed max-w-3xl">
+                Apprenez à exploiter ChatGPT, Gemini &amp; Claude avec Excel/Google Sheets sur 7 vrais fichiers de ventes, marges et clients. Attestation KORYXA incluse.
+              </p>
+            </div>
+
+            <div className="flex flex-row md:flex-col items-center md:items-end justify-between w-full md:w-auto gap-2.5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 md:border-l border-amber-200/70 md:pl-5">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
+                  5 000 FCFA
+                </span>
+                <span className="text-xs text-slate-400 line-through font-bold">
+                  15 000 F
+                </span>
+              </div>
+              <Link
+                href="/challenges"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#008b58] transition"
+              >
+                <span>Voir le Challenge</span>
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {/* 4.5. Cross-Promo : Pack Mon premier assistant IA (Compact & Non Saturant) */}
         <section className="mt-6 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-white via-emerald-50/40 to-white p-4 sm:p-5 shadow-xs">

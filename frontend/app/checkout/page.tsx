@@ -77,6 +77,33 @@ const coursePrices: Record<string, number> = {
   "llm-rag": 12000,
 };
 
+const challengesConfig: Record<
+  string,
+  {
+    slug: string;
+    title: string;
+    dates: string;
+    price: number;
+    originalPrice: number;
+    includes: string[];
+  }
+> = {
+  "challenge-ia-donnees-rentabilite": {
+    slug: "ia-donnees-rentabilite",
+    title: "Challenge Décembre 2026 — IA, Données & Rentabilité",
+    dates: "Du 12 au 22 décembre 2026 • 7 projets pratiques",
+    price: 5000,
+    originalPrice: 15000,
+    includes: [
+      "7 missions concrètes guidées (Excel/Sheets + IA — 0 code)",
+      "7 jeux de données réels CSV prêts à analyser",
+      "7 prompts IA professionnels (ChatGPT, Gemini, Claude)",
+      "Corrigés types détaillés + recommandations business",
+      "Attestation officielle KORYXA dès les 7 projets validés",
+    ],
+  },
+};
+
 function ClerkCheckoutIdentity({
   onIdentityDetected,
 }: {
@@ -252,17 +279,19 @@ function CheckoutContent() {
   const searchParams = useSearchParams();
   const courseSlug = searchParams.get("course");
   const packSlug = searchParams.get("pack");
+  const challengeSlug = searchParams.get("challenge");
   const partnerCode = searchParams.get("ref");
 
   const packInfo = packSlug ? careerPacksConfig[packSlug] : null;
-  const activeSlug = packSlug || courseSlug || "python-data-analyst";
+  const challengeInfo = challengeSlug ? challengesConfig[challengeSlug] : null;
+  const activeSlug = challengeSlug || packSlug || courseSlug || "python-data-analyst";
 
   const courseInfo = (courseCatalog as Record<string, { title: string }>)[activeSlug];
   const order: Order = {
-    id: `${packSlug ? "pack" : "course"}-${activeSlug}`,
+    id: `${challengeSlug ? "challenge" : packSlug ? "pack" : "course"}-${activeSlug}`,
     course_slug: activeSlug,
-    course_title: packInfo?.title || courseInfo?.title || "Formation KORYXA",
-    amount: packInfo?.price || coursePrices[activeSlug] || 29000,
+    course_title: challengeInfo?.title || packInfo?.title || courseInfo?.title || "Formation KORYXA",
+    amount: challengeInfo?.price || packInfo?.price || coursePrices[activeSlug] || 29000,
     currency: "XOF",
     status: "pending",
   };
@@ -304,7 +333,7 @@ function CheckoutContent() {
       if (!purchaseAttemptId) setPurchaseAttemptId(attemptId);
       const response = await commerceAPI.initiateKoryxaPay({
         product_code: activeSlug,
-        item_type: packSlug ? "pack" : "course",
+        item_type: challengeSlug ? "challenge" : packSlug ? "pack" : "course",
         partner_code: partnerCode,
         customer_name: customerName.trim(),
         customer_phone: customerPhone.trim(),
@@ -400,6 +429,28 @@ function CheckoutContent() {
                       </p>
                     )}
 
+                    {challengeInfo && (
+                      <>
+                        <p className="mt-1 text-xs font-semibold text-slate-400 line-through">
+                          Prix public : {Number(challengeInfo.originalPrice).toLocaleString("fr-FR")} FCFA
+                        </p>
+                        <p className="mt-1.5 text-xs font-bold text-[#008b58]">
+                          {challengeInfo.dates}
+                        </p>
+                        <div className="mt-5 border-t border-[#dfe5d8] pt-4">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Inclus dans votre place :</p>
+                          <ul className="mt-2.5 space-y-2 text-xs text-slate-600">
+                            {challengeInfo.includes.map((item, i) => (
+                              <li key={i} className="flex items-start gap-2">
+                                <Check size={14} className="mt-0.5 shrink-0 text-[#00a86b]" />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </>
+                    )}
+
                     {packInfo && (
                       <div className="mt-5 border-t border-[#dfe5d8] pt-4">
                         <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Formations incluses :</p>
@@ -417,7 +468,11 @@ function CheckoutContent() {
                     <div className="mt-5 flex items-center justify-between border-t border-[#dfe5d8] pt-4 text-xs">
                       <span className="font-medium text-slate-500">Statut de la commande :</span>
                       <span className="rounded-full bg-[#00a86b]/15 px-2.5 py-0.5 font-bold text-[#008b58]">
-                        {order.status}
+                        {order.status === "pending"
+                          ? "En attente"
+                          : order.status === "paid"
+                          ? "Payée"
+                          : order.status}
                       </span>
                     </div>
                   </div>
