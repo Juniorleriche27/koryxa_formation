@@ -78,8 +78,8 @@ export default function ChallengesCatalogPage() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         {/* 1. Hero Centré */}
         <section className="mx-auto max-w-4xl text-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs font-extrabold text-[#008b58] shadow-xs">
-            <Flame size={14} className="text-[#00a86b]" />
+          <div className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-[11px] sm:text-xs font-extrabold text-[#008b58] shadow-xs">
+            <Flame size={14} className="shrink-0 text-[#00a86b]" />
             <span>{activeChallenge.editionBadge}</span>
           </div>
 

@@ -484,7 +484,7 @@ function CheckoutContent() {
               </aside>
 
               {/* Colonne Droite : Formulaire & Coordonnées */}
-              <div className="bg-white p-6 sm:p-8 lg:p-10">
+              <div className="bg-white p-4 sm:p-8 lg:p-10">
                 {loading ? (
                   <div className="flex min-h-80 items-center justify-center">
                     <Loader2 className="h-8 w-8 animate-spin text-[#00a86b]" />
@@ -510,8 +510,8 @@ function CheckoutContent() {
                     <CheckoutIdentityBlock onIdentityDetected={handleIdentityDetected} />
 
                     {/* Option 1 : KORYXA Pay en ligne */}
-                    <div className="rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-6 shadow-sm">
-                      <div className="flex items-center justify-between gap-3">
+                    <div className="rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-4 sm:p-6 shadow-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#008b58]">
                           <CheckCircle2 size={15} /> Recommandé · Instantané
                         </div>

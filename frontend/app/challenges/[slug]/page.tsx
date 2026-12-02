@@ -250,7 +250,8 @@ export default function ChallengeWorkspacePage() {
           <div className="flex items-center gap-2">
             <Link
               href="/challenges"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-white hover:text-[#008b58]"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-white hover:text-[#008b58]"
+              aria-label="Retour à la présentation du challenge"
             >
               <ArrowLeft size={14} />
               <span className="hidden sm:inline">Présentation</span>
@@ -294,10 +295,10 @@ export default function ChallengeWorkspacePage() {
 
           {/* Barre de progression personnelle */}
           <div className="mx-auto mt-5 max-w-xl">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
-              <span>Progression personnelle</span>
-              <span className="text-[#008b58]">
-                {completedDaysCount} / {challenge.missions.length} projets validés ({progressPercent} %)
+            <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-600 mb-1.5">
+              <span>Progression</span>
+              <span className="whitespace-nowrap text-[#008b58]">
+                {completedDaysCount}/{challenge.missions.length} validés ({progressPercent}%)
               </span>
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
