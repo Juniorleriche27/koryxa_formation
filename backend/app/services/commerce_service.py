@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from fastapi import HTTPException, status
 from app.database import get_service_supabase
+from app.services.koryxa_identity_service import get_or_create_identity_profile
 from app.services.partner_attribution_service import sync_partner_sale
 
 
@@ -263,47 +264,86 @@ def process_koryxa_pay_webhook(payload) -> dict:
 
     learner_email = payload.learner_email.strip().lower()
     identity_ref = str(payload.clerk_user_id or "").strip()
-    profile = None
-    if identity_ref and "@" not in identity_ref:
-        try:
-            result = db.table("profiles").select("id").eq("koryxa_identity_user_id", identity_ref).limit(1).execute()
-            profile = (result.data or [None])[0]
-        except Exception:
-            profile = None
-    if profile is None:
-        result = db.table("profiles").select("id").eq("email", learner_email).limit(1).execute()
-        profile = (result.data or [None])[0]
-    learner_user_id = str(profile.get("id")) if profile else (identity_ref or learner_email)
+    profile = get_or_create_identity_profile(
+        identity_user_id=identity_ref if (identity_ref and "@" not in identity_ref) else f"email:{learner_email}",
+        email=learner_email,
+        name=learner_email,
+    )
+    learner_user_id = str(profile["id"])
+
+    base_ref = (payload.payment_reference or payload.transaction_id or "").strip()
+    payment_method = (payload.payment_method or "other").strip() or "other"
 
     enrolled_courses = []
     created_orders = []
 
-    for slug in course_slugs:
+    for idx, slug in enumerate(course_slugs):
         course_result = db.table("courses").select("id,slug,title,price_amount").eq("slug", slug).limit(1).execute()
         if not course_result.data:
             continue
         course = course_result.data[0]
         course_id = course["id"]
 
-        # Création ou mise à jour de la commande
-        order_payload = {
-            "learner_user_id": learner_user_id,
-            "learner_email": learner_email,
-            "course_id": course_id,
-            "amount": float(payload.amount) if payload.item_type != "pack" else 0.0,
-            "currency": payload.currency,
-            "status": "paid",
-            "payment_method": payload.payment_method,
-            "payment_reference": payload.payment_reference or payload.transaction_id,
-            "partner_code": payload.partner_code,
-            "paid_at": now,
-        }
+        course_payment_ref = (
+            f"{base_ref}:{slug}"
+            if (payload.item_type == "pack" and base_ref)
+            else (base_ref or None)
+        )
+        course_amount = float(payload.amount) if (payload.item_type != "pack" or idx == 0) else 0.0
 
-        order_res = db.table("formation_orders").insert(order_payload).execute()
-        if order_res.data:
-            created_orders.append(order_res.data[0])
+        # Création ou mise à jour idempotente de la commande
+        existing_order_res = (
+            db.table("formation_orders")
+            .select("*")
+            .eq("learner_user_id", learner_user_id)
+            .eq("course_id", course_id)
+            .in_("status", ["pending", "payment_submitted", "paid"])
+            .order("created_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+        order_row = (existing_order_res.data or [None])[0]
 
-        # Création ou activation de l'enrollment
+        if order_row:
+            if order_row.get("status") != "paid":
+                update_payload = {
+                    "status": "paid",
+                    "payment_method": payment_method,
+                    "paid_at": now,
+                }
+                if course_payment_ref and not order_row.get("payment_reference"):
+                    update_payload["payment_reference"] = course_payment_ref
+                if payload.partner_code and not order_row.get("partner_code"):
+                    update_payload["partner_code"] = payload.partner_code
+                updated_order = (
+                    db.table("formation_orders")
+                    .update(update_payload)
+                    .eq("id", order_row["id"])
+                    .execute()
+                )
+                order_row = (updated_order.data or [order_row])[0]
+            created_orders.append(order_row)
+        else:
+            order_payload = {
+                "learner_user_id": learner_user_id,
+                "learner_email": learner_email,
+                "course_id": course_id,
+                "amount": course_amount,
+                "currency": payload.currency,
+                "status": "paid",
+                "payment_method": payment_method,
+                "payment_reference": course_payment_ref,
+                "partner_code": payload.partner_code,
+                "paid_at": now,
+            }
+            order_res = db.table("formation_orders").insert(order_payload).execute()
+            if order_res.data:
+                order_row = order_res.data[0]
+                created_orders.append(order_row)
+
+        order_id = order_row.get("id") if order_row else None
+
+        # Création ou activation de l'enrollment (access_source='purchase' conforme à la contrainte SQL)
         existing_enrollment = (
             db.table("formation_enrollments")
             .select("*")
@@ -314,19 +354,26 @@ def process_koryxa_pay_webhook(payload) -> dict:
         )
 
         if existing_enrollment.data:
-            enroll_id = existing_enrollment.data[0]["id"]
-            db.table("formation_enrollments").update({
+            enroll_row = existing_enrollment.data[0]
+            enroll_update = {
                 "status": "active",
-                "access_source": "koryxa_pay",
+                "access_source": "purchase",
                 "revoked_at": None,
-            }).eq("id", enroll_id).execute()
+                "access_until": None,
+            }
+            if order_id and not enroll_row.get("order_id"):
+                enroll_update["order_id"] = order_id
+            db.table("formation_enrollments").update(enroll_update).eq("id", enroll_row["id"]).execute()
         else:
-            db.table("formation_enrollments").insert({
+            enroll_insert = {
                 "learner_user_id": learner_user_id,
                 "course_id": course_id,
                 "status": "active",
-                "access_source": "koryxa_pay",
-            }).execute()
+                "access_source": "purchase",
+            }
+            if order_id:
+                enroll_insert["order_id"] = order_id
+            db.table("formation_enrollments").insert(enroll_insert).execute()
 
         enrolled_courses.append(slug)
 

@@ -51,7 +51,7 @@ class KoryxaPayWebhookSchema(BaseModel):
     item_slug: str = Field(min_length=2, max_length=120)
     amount: Decimal = Field(default=Decimal(0))
     currency: str = "XOF"
-    payment_method: PaymentMethod = "other"
+    payment_method: str = "other"
     payment_reference: str | None = None
     partner_code: str | None = None
 
