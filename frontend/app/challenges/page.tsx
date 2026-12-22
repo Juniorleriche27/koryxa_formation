@@ -117,7 +117,7 @@ export default function ChallengesCatalogPage() {
               href={`/checkout?challenge=${activeChallenge.productCode}`}
               className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-6 py-3 text-sm font-extrabold text-white shadow-md shadow-[#00a86b]/20 transition hover:bg-[#008b58] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a86b] cursor-pointer"
             >
-              <span>Réserver ma place ({activeChallenge.price.toLocaleString("fr-FR")} FCFA)</span>
+              <span>Réserver ma place ({activeChallenge.price.toLocaleString("fr-FR")} FCFA • 10 $)</span>
               <ArrowRight size={17} />
             </Link>
 
@@ -132,8 +132,8 @@ export default function ChallengesCatalogPage() {
 
           <p className="mt-3 text-xs font-semibold text-slate-500">
             {activeChallenge.registrationDeadline} • Tarif lancement :{" "}
-            <span className="text-slate-900 font-extrabold">5 000 FCFA</span>{" "}
-            <span className="line-through text-slate-400">15 000 FCFA</span>
+            <span className="text-slate-900 font-extrabold">5 000 FCFA (10 $)</span>{" "}
+            <span className="line-through text-slate-400">15 000 FCFA (30 $)</span>
           </p>
         </section>
 
@@ -309,6 +309,10 @@ export default function ChallengesCatalogPage() {
                   15 000 FCFA
                 </span>
               </div>
+              <p className="mt-1 text-sm font-extrabold text-[#008b58]">
+                ≈ 10 $ USD{" "}
+                <span className="text-xs font-semibold text-slate-400 line-through">(30 $)</span>
+              </p>
               <p className="mt-1 text-xs font-semibold text-[#008b58]">
                 Paiement unique • Mobile Money (TMoney, Moov, Wave, Orange, MTN) &amp; CB
               </p>
@@ -334,7 +338,7 @@ export default function ChallengesCatalogPage() {
                 href={`/checkout?challenge=${activeChallenge.productCode}`}
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#008b58] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a86b] cursor-pointer"
               >
-                <span>Payer 5 000 FCFA via KORYXA Pay</span>
+                <span>Payer 5 000 FCFA (10 $) via KORYXA Pay</span>
                 <ArrowRight size={16} />
               </Link>
 

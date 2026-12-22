@@ -965,15 +965,18 @@ export default function FormationGratuitePage() {
                 </div>
 
                 <div className="mt-5 pt-3 border-t border-slate-100">
-                  <div className="flex items-baseline gap-1.5 mb-2.5">
-                    <span className="text-xl font-black text-slate-950">5 000 FCFA</span>
-                    <span className="text-xs text-slate-400 line-through">39 000 F</span>
+                  <div className="mb-2.5">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-xl font-black text-slate-950">5 000 FCFA</span>
+                      <span className="text-xs text-slate-400 line-through">39 000 F</span>
+                    </div>
+                    <span className="text-xs font-bold text-[#008b58]">≈ 10 $ USD</span>
                   </div>
                   <Link
                     href="/checkout?course=excel-data-analyst"
                     className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#008b58] transition"
                   >
-                    S&apos;inscrire (5 000 FCFA) <ArrowRight size={14} />
+                    S&apos;inscrire (5 000 FCFA • 10 $) <ArrowRight size={14} />
                   </Link>
                 </div>
               </div>
@@ -996,15 +999,18 @@ export default function FormationGratuitePage() {
                 </div>
 
                 <div className="mt-5 pt-3 border-t border-slate-100">
-                  <div className="flex items-baseline gap-1.5 mb-2.5">
-                    <span className="text-xl font-black text-slate-950">5 000 FCFA</span>
-                    <span className="text-xs text-slate-400 line-through">39 000 F</span>
+                  <div className="mb-2.5">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-xl font-black text-slate-950">5 000 FCFA</span>
+                      <span className="text-xs text-slate-400 line-through">39 000 F</span>
+                    </div>
+                    <span className="text-xs font-bold text-[#008b58]">≈ 10 $ USD</span>
                   </div>
                   <Link
                     href="/checkout?course=sql-data-analyst"
                     className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#008b58] transition"
                   >
-                    S&apos;inscrire (5 000 FCFA) <ArrowRight size={14} />
+                    S&apos;inscrire (5 000 FCFA • 10 $) <ArrowRight size={14} />
                   </Link>
                 </div>
               </div>
@@ -1030,15 +1036,18 @@ export default function FormationGratuitePage() {
                 </div>
 
                 <div className="mt-5 pt-3 border-t border-slate-100">
-                  <div className="flex items-baseline gap-1.5 mb-2.5">
-                    <span className="text-xl font-black text-slate-950">8 000 FCFA</span>
-                    <span className="text-xs text-slate-400 line-through">25 000 F</span>
+                  <div className="mb-2.5">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-xl font-black text-slate-950">8 000 FCFA</span>
+                      <span className="text-xs text-slate-400 line-through">25 000 F</span>
+                    </div>
+                    <span className="text-xs font-bold text-[#008b58]">≈ 16 $ USD</span>
                   </div>
                   <Link
                     href="/checkout?course=python-data-analyst"
                     className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-3 py-2 text-xs font-bold text-white shadow-md hover:bg-[#008b58] transition"
                   >
-                    S&apos;inscrire (8 000 FCFA) <ArrowRight size={14} />
+                    S&apos;inscrire (8 000 FCFA • 16 $) <ArrowRight size={14} />
                   </Link>
                 </div>
               </div>

@@ -34,6 +34,7 @@ interface CourseItem {
   duration: string;
   modulesCount: number;
   price: string;
+  priceUsd: string;
   oldPrice: string;
   badge?: string;
   icon: typeof BarChart3;
@@ -55,6 +56,7 @@ const COURSES: CourseItem[] = [
     duration: "28h pratique",
     modulesCount: 12,
     price: "5 000 FCFA",
+    priceUsd: "10 $",
     oldPrice: "39 000 FCFA",
     badge: "Indispensable",
     icon: BarChart3,
@@ -73,6 +75,7 @@ const COURSES: CourseItem[] = [
     duration: "30h pratique",
     modulesCount: 12,
     price: "5 000 FCFA",
+    priceUsd: "10 $",
     oldPrice: "39 000 FCFA",
     badge: "Recommandé",
     icon: Database,
@@ -93,6 +96,7 @@ const COURSES: CourseItem[] = [
     duration: "25h pratique",
     modulesCount: 7,
     price: "8 000 FCFA",
+    priceUsd: "16 $",
     oldPrice: "25 000 FCFA",
     badge: "Populaire",
     icon: Code2,
@@ -111,6 +115,7 @@ const COURSES: CourseItem[] = [
     duration: "32h pratique",
     modulesCount: 12,
     price: "8 000 FCFA",
+    priceUsd: "16 $",
     oldPrice: "35 000 FCFA",
     badge: "Top Recrutement",
     icon: BarChart3,
@@ -129,6 +134,7 @@ const COURSES: CourseItem[] = [
     duration: "35h pratique",
     modulesCount: 12,
     price: "8 000 FCFA",
+    priceUsd: "16 $",
     oldPrice: "35 000 FCFA",
     icon: LineChart,
     iconColor: "text-indigo-700",
@@ -148,6 +154,7 @@ const COURSES: CourseItem[] = [
     duration: "36h pratique",
     modulesCount: 12,
     price: "12 000 FCFA",
+    priceUsd: "24 $",
     oldPrice: "45 000 FCFA",
     badge: "Scikit-Learn",
     icon: BrainCircuit,
@@ -166,6 +173,7 @@ const COURSES: CourseItem[] = [
     duration: "40h pratique",
     modulesCount: 12,
     price: "12 000 FCFA",
+    priceUsd: "24 $",
     oldPrice: "45 000 FCFA",
     badge: "Big Data & Pipelines",
     icon: Cpu,
@@ -184,6 +192,7 @@ const COURSES: CourseItem[] = [
     duration: "35h pratique",
     modulesCount: 12,
     price: "12 000 FCFA",
+    priceUsd: "24 $",
     oldPrice: "45 000 FCFA",
     badge: "RAG & Agents",
     icon: Network,
@@ -203,7 +212,9 @@ interface CareerPack {
   description: string;
   courses: string[];
   price: string;
+  priceUsd: string;
   oldPrice: string;
+  oldPriceUsd: string;
   saving: string;
   featured: boolean;
   checkoutUrl: string;
@@ -223,11 +234,13 @@ const PACKS: CareerPack[] = [
       "Power BI Data Analyst (DAX & Star Schema)",
     ],
     price: "15 000 FCFA",
+    priceUsd: "30 $",
     oldPrice: "25 000 FCFA",
-    saving: "Économie de 10 000 FCFA (-40%)",
+    oldPriceUsd: "50 $",
+    saving: "Économie de 10 000 FCFA / 20 $ (-40%)",
     featured: false,
     checkoutUrl: "/checkout?pack=full-stack-data-analyst",
-    whatsappUrl: "https://wa.me/22892092572?text=Bonjour%20KORYXA,%20je%20souhaite%20commander%20le%20Pack%20Full-Stack%20Data%20Analyst%20(15%20000%20FCFA).",
+    whatsappUrl: "https://wa.me/22892092572?text=Bonjour%20KORYXA,%20je%20souhaite%20commander%20le%20Pack%20Full-Stack%20Data%20Analyst%20(15%20000%20FCFA%20%2F%2030%20USD).",
   },
   {
     slug: "data-scientist-ai-engineer",
@@ -242,11 +255,13 @@ const PACKS: CareerPack[] = [
       "LLM RAG Developer (Qdrant & Embeddings)",
     ],
     price: "25 000 FCFA",
+    priceUsd: "50 $",
     oldPrice: "40 000 FCFA",
-    saving: "Économie de 15 000 FCFA (-38%)",
+    oldPriceUsd: "80 $",
+    saving: "Économie de 15 000 FCFA / 30 $ (-38%)",
     featured: true,
     checkoutUrl: "/checkout?pack=data-scientist-ai-engineer",
-    whatsappUrl: "https://wa.me/22892092572?text=Bonjour%20KORYXA,%20je%20souhaite%20commander%20le%20Pack%20Data%20Scientist%20%26%20AI%20Engineer%20(25%20000%20FCFA).",
+    whatsappUrl: "https://wa.me/22892092572?text=Bonjour%20KORYXA,%20je%20souhaite%20commander%20le%20Pack%20Data%20Scientist%20%26%20AI%20Engineer%20(25%20000%20FCFA%20%2F%2050%20USD).",
   },
   {
     slug: "data-ultimate-all-access",
@@ -260,11 +275,13 @@ const PACKS: CareerPack[] = [
       "Certifications officielles vérifiables par QR code",
     ],
     price: "35 000 FCFA",
+    priceUsd: "70 $",
     oldPrice: "70 000 FCFA",
-    saving: "Économie massive de 35 000 FCFA (-50%)",
+    oldPriceUsd: "140 $",
+    saving: "Économie massive de 35 000 FCFA / 70 $ (-50%)",
     featured: false,
     checkoutUrl: "/checkout?pack=data-ultimate-all-access",
-    whatsappUrl: "https://wa.me/22892092572?text=Bonjour%20KORYXA,%20je%20souhaite%20commander%20le%20Pack%20Data%20Ultimate%20All-Access%20(35%20000%20FCFA).",
+    whatsappUrl: "https://wa.me/22892092572?text=Bonjour%20KORYXA,%20je%20souhaite%20commander%20le%20Pack%20Data%20Ultimate%20All-Access%20(35%20000%20FCFA%20%2F%2070%20USD).",
   },
 ];
 
@@ -407,6 +424,9 @@ export default function MinimalStorefront() {
                       <span className="text-2xl sm:text-3xl font-black text-[#008b58] tracking-tight">
                         0 FCFA
                       </span>
+                      <span className="text-xs sm:text-sm font-extrabold text-[#00a86b]">
+                        (0 $)
+                      </span>
                       <span className="text-xs sm:text-sm text-slate-400 line-through font-bold">
                         15 000 F
                       </span>
@@ -469,12 +489,17 @@ export default function MinimalStorefront() {
                   {/* Bottom Pricing & Single Path Action */}
                   <div className="mt-4 pt-3 border-t border-slate-100">
                     <div className="flex items-baseline justify-between mb-2.5">
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-xl font-extrabold text-slate-950 tracking-tight">
-                          {c.price}
-                        </span>
-                        <span className="text-[11px] text-slate-400 line-through font-semibold">
-                          {c.oldPrice}
+                      <div>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-xl font-extrabold text-slate-950 tracking-tight">
+                            {c.price}
+                          </span>
+                          <span className="text-[11px] text-slate-400 line-through font-semibold">
+                            {c.oldPrice}
+                          </span>
+                        </div>
+                        <span className="inline-block text-xs font-bold text-[#008b58]">
+                          ≈ {c.priceUsd} USD
                         </span>
                       </div>
                       <span className="text-[10px] font-medium text-slate-500">
@@ -486,7 +511,7 @@ export default function MinimalStorefront() {
                       href={c.checkoutUrl}
                       className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-3 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#008b58] transition-all"
                     >
-                      S&apos;inscrire ({c.price}) <ArrowRight size={15} />
+                      S&apos;inscrire ({c.price} • {c.priceUsd}) <ArrowRight size={15} />
                     </Link>
                   </div>
                 </div>
@@ -547,16 +572,24 @@ export default function MinimalStorefront() {
                 </div>
 
                 <div className="mt-4 border-t border-slate-100 pt-4">
-                  <div className="flex items-baseline justify-between mb-3">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                        {pack.price}
-                      </span>
-                      <span className="text-xs text-slate-400 line-through font-bold">
-                        {pack.oldPrice}
-                      </span>
+                  <div className="flex items-baseline justify-between gap-2 mb-3">
+                    <div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+                          {pack.price}
+                        </span>
+                        <span className="text-xs text-slate-400 line-through font-bold">
+                          {pack.oldPrice}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs font-extrabold text-[#008b58]">
+                        ≈ {pack.priceUsd} USD{" "}
+                        <span className="font-semibold text-slate-400 line-through">
+                          ({pack.oldPriceUsd})
+                        </span>
+                      </p>
                     </div>
-                    <span className="rounded-full bg-emerald-100 text-[#008b58] text-[10px] font-bold px-2 py-0.5">
+                    <span className="rounded-full bg-emerald-100 text-[#008b58] text-[10px] font-bold px-2 py-0.5 text-right">
                       {pack.saving}
                     </span>
                   </div>
@@ -570,7 +603,7 @@ export default function MinimalStorefront() {
                           : "bg-slate-900 text-white hover:bg-[#00a86b]"
                       }`}
                     >
-                      Commander ce Pack ({pack.price}) <ArrowRight size={15} />
+                      Commander ce Pack ({pack.price} • {pack.priceUsd}) <ArrowRight size={15} />
                     </Link>
                     <a
                       href={pack.whatsappUrl}
@@ -608,12 +641,17 @@ export default function MinimalStorefront() {
             </div>
 
             <div className="flex flex-row md:flex-col items-center md:items-end justify-between w-full md:w-auto gap-2.5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 md:border-l border-amber-200/70 md:pl-5">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
-                  5 000 FCFA
-                </span>
-                <span className="text-xs text-slate-400 line-through font-bold">
-                  15 000 F
+              <div className="text-left md:text-right">
+                <div className="flex items-baseline gap-1.5 md:justify-end">
+                  <span className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
+                    5 000 FCFA
+                  </span>
+                  <span className="text-xs text-slate-400 line-through font-bold">
+                    15 000 F
+                  </span>
+                </div>
+                <span className="text-xs font-extrabold text-[#008b58]">
+                  ≈ 10 $ USD
                 </span>
               </div>
               <Link
@@ -648,12 +686,17 @@ export default function MinimalStorefront() {
             </div>
 
             <div className="flex flex-row md:flex-col items-center md:items-end justify-between w-full md:w-auto gap-2.5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 md:border-l border-emerald-200/60 md:pl-5">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
-                  11 000 FCFA
-                </span>
-                <span className="text-xs text-slate-400 line-through font-bold">
-                  55 000 F
+              <div className="text-left md:text-right">
+                <div className="flex items-baseline gap-1.5 md:justify-end">
+                  <span className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
+                    11 000 FCFA
+                  </span>
+                  <span className="text-xs text-slate-400 line-through font-bold">
+                    55 000 F
+                  </span>
+                </div>
+                <span className="text-xs font-extrabold text-[#008b58]">
+                  ≈ 22 $ USD
                 </span>
               </div>
               <a

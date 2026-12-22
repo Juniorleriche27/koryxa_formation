@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { accessAPI, commerceAPI, getApiErrorMessage } from "@/lib/api";
 import { courseCatalog } from "@/lib/courseConfig";
+import { formatUsd } from "@/lib/pricing";
 
 type Order = {
   id: string;
@@ -423,16 +424,19 @@ function CheckoutContent() {
                       {Number(order.amount).toLocaleString("fr-FR")}{" "}
                       <span className="text-xl font-bold text-[#008b58]">{order.currency === "XOF" ? "FCFA" : order.currency}</span>
                     </p>
+                    <p className="mt-1 text-sm font-extrabold text-[#008b58]">
+                      ≈ {formatUsd(Number(order.amount))} USD
+                    </p>
                     {packInfo && (
                       <p className="mt-1 text-xs font-semibold text-slate-400 line-through">
-                        Prix public : {Number(packInfo.originalPrice).toLocaleString("fr-FR")} FCFA
+                        Prix public : {Number(packInfo.originalPrice).toLocaleString("fr-FR")} FCFA ({formatUsd(packInfo.originalPrice)})
                       </p>
                     )}
 
                     {challengeInfo && (
                       <>
                         <p className="mt-1 text-xs font-semibold text-slate-400 line-through">
-                          Prix public : {Number(challengeInfo.originalPrice).toLocaleString("fr-FR")} FCFA
+                          Prix public : {Number(challengeInfo.originalPrice).toLocaleString("fr-FR")} FCFA ({formatUsd(challengeInfo.originalPrice)})
                         </p>
                         <p className="mt-1.5 text-xs font-bold text-[#008b58]">
                           {challengeInfo.dates}
@@ -560,8 +564,8 @@ function CheckoutContent() {
                         {initiatingPay
                           ? "Connexion à KORYXA Pay..."
                           : isSignedIn === false
-                          ? `Se connecter pour payer ${Number(order?.amount || 0).toLocaleString("fr-FR")} FCFA →`
-                          : `Payer ${Number(order?.amount || 0).toLocaleString("fr-FR")} FCFA avec KORYXA Pay →`}
+                          ? `Se connecter pour payer ${Number(order?.amount || 0).toLocaleString("fr-FR")} FCFA (${formatUsd(Number(order?.amount || 0))}) →`
+                          : `Payer ${Number(order?.amount || 0).toLocaleString("fr-FR")} FCFA (${formatUsd(Number(order?.amount || 0))}) avec KORYXA Pay →`}
                       </button>
                     </div>
 
