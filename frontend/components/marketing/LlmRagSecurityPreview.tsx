@@ -9,7 +9,7 @@ const controls = [
 
 export function LlmRagSecurityPreview() {
   return (
-    <section className="bg-white border-t border-[#dfe5d8] px-4 py-20 text-slate-950 sm:px-6 lg:px-8 lg:py-24">
+    <section className="bg-white border-t border-slate-200/80 px-4 py-20 text-slate-950 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-[#00a86b]/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#008b58]">
@@ -24,7 +24,7 @@ export function LlmRagSecurityPreview() {
         </div>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {controls.map(([Icon, title, description]) => (
-            <article key={title} className="rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-6 shadow-sm">
+            <article key={title} className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-6 shadow-sm">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#00a86b]/10 text-[#008b58]">
                 <Icon className="h-6 w-6" />
               </div>

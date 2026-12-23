@@ -19,7 +19,7 @@ const flow = [
 
 export function LlmRagTheoryPreview() {
   return (
-    <section className="bg-[#faf9f5] border-t border-[#dfe5d8] px-4 py-20 text-slate-950 sm:px-6 lg:px-8 lg:py-24">
+    <section className="bg-[#F4F7FA] border-t border-slate-200/80 px-4 py-20 text-slate-950 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#008b58] shadow-sm">
@@ -33,7 +33,7 @@ export function LlmRagTheoryPreview() {
           </p>
         </div>
 
-        <div className="mt-12 rounded-3xl border border-[#dfe5d8] bg-white p-6 shadow-sm sm:p-8">
+        <div className="mt-12 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             {flow.map(([Icon, label], index) => (
               <div key={label} className="flex flex-1 items-center gap-4 lg:flex-col lg:text-center">
@@ -49,7 +49,7 @@ export function LlmRagTheoryPreview() {
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {glossary.map(([term, definition]) => (
-            <article key={term} className="rounded-2xl border border-[#dfe5d8] bg-white p-6 shadow-sm">
+            <article key={term} className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
               <h3 className="text-lg font-bold tracking-tight text-slate-900">{term}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{definition}</p>
             </article>

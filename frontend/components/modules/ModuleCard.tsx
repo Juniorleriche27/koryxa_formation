@@ -13,10 +13,10 @@ export default function ModuleCard({ module, completed, courseSlug = "python-dat
   return (
     <Link
       href={courseRoutes.module(module.id, courseSlug)}
-      className="group relative block overflow-hidden rounded-2xl border border-[#dfe5d8] bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#00a86b]/60 hover:shadow-md sm:p-6"
+      className="group relative block overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#00a86b]/60 hover:shadow-md sm:p-6"
     >
       <div className="relative flex items-start justify-between gap-4">
-        <span className="inline-flex items-center rounded-lg border border-emerald-200 bg-[#faf9f5] px-2.5 py-1 text-xs font-bold text-[#008b58]">
+        <span className="inline-flex items-center rounded-lg border border-emerald-200 bg-[#F4F7FA] px-2.5 py-1 text-xs font-bold text-[#008b58]">
           Module {module.order_index}
         </span>
         {completed ? (

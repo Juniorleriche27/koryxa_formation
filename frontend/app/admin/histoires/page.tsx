@@ -566,7 +566,7 @@ export default function AdminHistoiresPage() {
               const draftCount = stories.filter((s) => s.editorial_status === "draft").length;
               const pubCount = stories.filter((s) => s.editorial_status === "published").length;
               return (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe5d8] bg-white px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
                     <button
                       type="button"
@@ -624,7 +624,7 @@ export default function AdminHistoiresPage() {
               );
             })()}
             {stories.length === 0 ? (
-              <div className="rounded-2xl border border-[#dfe5d8] bg-white p-8 text-center text-xs text-slate-500">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center text-xs text-slate-500">
                 Aucune histoire enregistrée. Utilisez l&apos;onglet « Import JSON » pour charger un lot Gemini.
               </div>
             ) : (
@@ -756,7 +756,7 @@ export default function AdminHistoiresPage() {
 
         {/* TAB ÉCRIRE / COLLER UNE HISTOIRE */}
         {tab === "write" && (
-          <section className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 space-y-5">
+          <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 space-y-5">
             <div>
               <h2 className="font-serif text-xl font-black text-slate-950">Écrire ou coller une histoire</h2>
               <p className="mt-1 text-xs text-slate-500">
@@ -771,7 +771,7 @@ export default function AdminHistoiresPage() {
                 className={`rounded-xl px-4 py-2 text-xs font-bold border transition ${
                   !manualIsSeries
                     ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-[#dfe5d8] bg-[#faf9f5] text-slate-700"
+                    : "border-slate-200/80 bg-[#F4F7FA] text-slate-700"
                 }`}
               >
                 Histoire autonome
@@ -782,7 +782,7 @@ export default function AdminHistoiresPage() {
                 className={`rounded-xl px-4 py-2 text-xs font-bold border transition ${
                   manualIsSeries
                     ? "border-[#00a86b] bg-[#00a86b] text-white"
-                    : "border-[#dfe5d8] bg-[#faf9f5] text-slate-700"
+                    : "border-slate-200/80 bg-[#F4F7FA] text-slate-700"
                 }`}
               >
                 Épisode d&apos;une série
@@ -797,7 +797,7 @@ export default function AdminHistoiresPage() {
                     <select
                       value={manualSeriesId}
                       onChange={(e) => setManualSeriesId(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-white px-3 py-2 text-xs font-bold"
+                      className="mt-1 w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs font-bold"
                     >
                       <option value="">+ Créer une nouvelle série</option>
                       {adminSeriesList.map((ser) => (
@@ -815,7 +815,7 @@ export default function AdminHistoiresPage() {
                       value={manualEpisodeNumber}
                       onChange={(e) => setManualEpisodeNumber(e.target.value)}
                       placeholder="Ex : 1, 2, 3..."
-                      className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-white px-3 py-2 text-xs"
+                      className="mt-1 w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs"
                     />
                   </label>
                 </div>
@@ -829,7 +829,7 @@ export default function AdminHistoiresPage() {
                         value={manualNewSeriesTitle}
                         onChange={(e) => setManualNewSeriesTitle(e.target.value)}
                         placeholder="Ex : Les secrets du 3e étage"
-                        className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-white px-3 py-2 text-xs"
+                        className="mt-1 w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs"
                       />
                     </label>
                     <label className="text-xs font-bold text-slate-700">
@@ -839,7 +839,7 @@ export default function AdminHistoiresPage() {
                         value={manualNewSeriesPremise}
                         onChange={(e) => setManualNewSeriesPremise(e.target.value)}
                         placeholder="De quoi parle la série..."
-                        className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-white px-3 py-2 text-xs"
+                        className="mt-1 w-full rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs"
                       />
                     </label>
                   </div>
@@ -853,7 +853,7 @@ export default function AdminHistoiresPage() {
                 <select
                   value={manualStyle}
                   onChange={(e) => setManualStyle(e.target.value as typeof manualStyle)}
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 py-2.5 text-xs font-bold"
                 >
                   <option value="linear">Histoire linéaire (Récit continu)</option>
                   <option value="narrative_dialogue">Récit &amp; Dialogues (Prénom : texte)</option>
@@ -866,7 +866,7 @@ export default function AdminHistoiresPage() {
                 <select
                   value={manualTheme}
                   onChange={(e) => setManualTheme(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 py-2.5 text-xs font-bold"
                 >
                   {Object.entries(THEME_LABELS).map(([k, v]) => (
                     <option key={k} value={k}>{v}</option>
@@ -879,7 +879,7 @@ export default function AdminHistoiresPage() {
                 <select
                   value={manualTone}
                   onChange={(e) => setManualTone(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 py-2.5 text-xs font-bold"
                 >
                   {Object.entries(TONE_LABELS).map(([k, v]) => (
                     <option key={k} value={k}>{v}</option>
@@ -896,7 +896,7 @@ export default function AdminHistoiresPage() {
                   value={manualTitle}
                   onChange={(e) => setManualTitle(e.target.value)}
                   placeholder="Ex : Le jour où j'ai envoyé le mauvais vocal..."
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3.5 py-2.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3.5 py-2.5 text-sm"
                 />
               </label>
 
@@ -907,7 +907,7 @@ export default function AdminHistoiresPage() {
                   value={manualHook}
                   onChange={(e) => setManualHook(e.target.value)}
                   placeholder="Une phrase courte qui donne envie d'ouvrir..."
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3.5 py-2.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3.5 py-2.5 text-sm"
                 />
               </label>
             </div>
@@ -919,7 +919,7 @@ export default function AdminHistoiresPage() {
                 value={manualBody}
                 onChange={(e) => setManualBody(e.target.value)}
                 placeholder="Colle ou écris ton histoire ici..."
-                className="mt-1 w-full rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-4 text-sm leading-relaxed focus:bg-white focus:border-[#00a86b]"
+                className="mt-1 w-full rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4 text-sm leading-relaxed focus:bg-white focus:border-[#00a86b]"
               />
             </label>
 
@@ -928,7 +928,7 @@ export default function AdminHistoiresPage() {
                 type="button"
                 disabled={manualBusy}
                 onClick={() => handleSaveManualStory(false)}
-                className="rounded-xl border border-[#dfe5d8] bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:border-[#00a86b] disabled:opacity-50"
+                className="rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:border-[#00a86b] disabled:opacity-50"
               >
                 {manualBusy ? "Enregistrement..." : "Enregistrer en brouillon"}
               </button>
@@ -946,7 +946,7 @@ export default function AdminHistoiresPage() {
 
         {/* TAB STUDIO HUMOUR (Cohere -> Groq -> OpenRouter) */}
         {tab === "studio" && (
-          <section className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 space-y-5">
+          <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 space-y-5">
             <div>
               <h2 className="font-serif text-xl font-black text-slate-950">Studio Humour (Bascule Groq → Cohere → OpenRouter)</h2>
               <p className="mt-1 text-xs text-slate-500">
@@ -986,7 +986,7 @@ export default function AdminHistoiresPage() {
                 <select
                   value={genTheme}
                   onChange={(e) => setGenTheme(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 py-2.5 text-xs font-bold"
                 >
                   {Object.entries(THEME_LABELS).map(([k, v]) => (
                     <option key={k} value={k}>{v}</option>
@@ -999,7 +999,7 @@ export default function AdminHistoiresPage() {
                 <select
                   value={genFormat}
                   onChange={(e) => setGenFormat(e.target.value as typeof genFormat)}
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 py-2.5 text-xs font-bold"
                 >
                   <option value="linear">Histoire linéaire (Récit continu)</option>
                   {Object.entries(FORMAT_LABELS).map(([k, v]) => (
@@ -1013,7 +1013,7 @@ export default function AdminHistoiresPage() {
                 <select
                   value={genTone}
                   onChange={(e) => setGenTone(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 py-2.5 text-xs font-bold"
                 >
                   {Object.entries(TONE_LABELS).map(([k, v]) => (
                     <option key={k} value={k}>{v}</option>
@@ -1026,7 +1026,7 @@ export default function AdminHistoiresPage() {
                 <select
                   value={genProvider}
                   onChange={(e) => setGenProvider(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 py-2.5 text-xs font-bold"
                 >
                   <option value="">Ordre automatique (Groq → Cohere → OpenRouter)</option>
                   <option value="groq">Groq d&apos;abord (Recommandé)</option>
@@ -1042,7 +1042,7 @@ export default function AdminHistoiresPage() {
                   value={genInstruction}
                   onChange={(e) => setGenInstruction(e.target.value)}
                   placeholder="Ex : Un tonton qui négocie un taxi-moto comme un contrat de la Banque Mondiale..."
-                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3.5 py-2.5 text-xs"
+                  className="mt-1 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3.5 py-2.5 text-xs"
                 />
               </label>
 
@@ -1061,10 +1061,10 @@ export default function AdminHistoiresPage() {
 
         {/* TAB 2 : IMPORT JSON */}
         {tab === "import" && (
-          <section className="rounded-3xl border border-[#dfe5d8] bg-white p-6 shadow-xs space-y-4">
+          <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-serif text-xl font-black">Importer un lot JSON Gemini (schema_version 1.0)</h2>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2 text-xs font-bold text-slate-700 hover:border-[#00a86b]">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 py-2 text-xs font-bold text-slate-700 hover:border-[#00a86b]">
                 <FileUp size={14} /> Charger un fichier .json
                 <input
                   type="file"
@@ -1084,7 +1084,7 @@ export default function AdminHistoiresPage() {
               value={jsonInput}
               onChange={(e) => setJsonInput(e.target.value)}
               placeholder='{"schema_version":"1.0","batch_id":"KXF-B-001","stories":[],"series":[],"batch_manifest":{}}'
-              className="w-full rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-3.5 font-mono text-xs"
+              className="w-full rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-3.5 font-mono text-xs"
             />
 
             <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-700">
@@ -1129,7 +1129,7 @@ export default function AdminHistoiresPage() {
         {/* TAB 3 : PILOTAGE */}
         {tab === "analytics" && analytics && (
           <section className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe5d8] bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4">
               <p className="text-xs font-semibold text-slate-600">
                 Trafic d&apos;administration exclu. Les taux sans dénominateur affichent <strong>—</strong> (donnée absente).
               </p>
@@ -1154,14 +1154,14 @@ export default function AdminHistoiresPage() {
                 { label: "Liens copiés", value: analytics.summary.links_copied },
                 { label: "Clics formation gratuite", value: formatRate(analytics.summary.free_course_click_rate) },
               ].map((kpi) => (
-                <div key={kpi.label} className="rounded-2xl border border-[#dfe5d8] bg-white p-4 shadow-xs">
+                <div key={kpi.label} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
                   <p className="text-[11px] font-bold text-slate-500">{kpi.label}</p>
                   <p className="mt-1.5 text-xl font-black text-slate-950">{kpi.value}</p>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-2xl border border-[#dfe5d8] bg-white p-5 overflow-x-auto">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 overflow-x-auto">
               <h3 className="font-serif text-lg font-black mb-3">Performance par histoire</h3>
               <table className="w-full text-left text-xs">
                 <thead>
@@ -1228,7 +1228,7 @@ export default function AdminHistoiresPage() {
                   const sp = previewStory.characters.find((c) => c.id === blk.speaker_id);
                   if (blk.type === "narration") {
                     return (
-                      <p key={idx} className="rounded-xl bg-[#faf9f5] px-4 py-2.5 text-sm italic text-slate-700">
+                      <p key={idx} className="rounded-xl bg-[#F4F7FA] px-4 py-2.5 text-sm italic text-slate-700">
                         {blk.text}
                       </p>
                     );
@@ -1282,11 +1282,11 @@ export default function AdminHistoiresPage() {
               <h3 className="font-serif text-xl font-black">Éditer {editing.id}</h3>
               <label className="block text-xs font-bold text-slate-700">
                 Titre
-                <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dfe5d8] px-3 py-2 text-sm" />
+                <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200/80 px-3 py-2 text-sm" />
               </label>
               <label className="block text-xs font-bold text-slate-700">
                 Accroche
-                <textarea rows={3} value={editHook} onChange={(e) => setEditHook(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dfe5d8] px-3 py-2 text-sm" />
+                <textarea rows={3} value={editHook} onChange={(e) => setEditHook(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200/80 px-3 py-2 text-sm" />
               </label>
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => setEditing(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">

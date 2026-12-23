@@ -73,9 +73,9 @@ function getToneTheme(tone: string) {
       };
     default:
       return {
-        stageBg: "bg-white text-slate-950 border-[#dfe5d8]",
-        narrationCls: "bg-[#faf9f5] border-[#dfe5d8] text-slate-700 italic",
-        bubbleLeft: "bg-[#faf9f5] text-slate-900 border-[#dfe5d8]",
+        stageBg: "bg-white text-slate-950 border-slate-200/80",
+        narrationCls: "bg-[#F4F7FA] border-slate-200/80 text-slate-700 italic",
+        bubbleLeft: "bg-[#F4F7FA] text-slate-900 border-slate-200/80",
         bubbleRight: "bg-[#00a86b] text-white border-[#00a86b]",
         mutedText: "text-slate-500",
       };
@@ -361,7 +361,7 @@ export default function StoryReader({
       </header>
 
       {/* Sélecteur de Mode : Mode Scène ▶ (innovation) vs Mode Lecture Classique */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe5d8] bg-white p-2.5 shadow-xs">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs">
         <div className="inline-flex rounded-xl bg-slate-100 p-1">
           <button
             type="button"
@@ -569,7 +569,7 @@ export default function StoryReader({
       {/* Actions de fin : Partage WhatsApp, Copie du lien, Épisode suivant */}
       {isFinished && (
         <section className="mt-6 space-y-5">
-          <div className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 shadow-xs">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs">
             <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">
               Fin de l&apos;histoire
             </p>
@@ -587,7 +587,7 @@ export default function StoryReader({
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-4 py-2 text-xs sm:text-sm font-bold text-slate-800 hover:border-[#00a86b] hover:text-[#008b58] transition"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-4 py-2 text-xs sm:text-sm font-bold text-slate-800 hover:border-[#00a86b] hover:text-[#008b58] transition"
               >
                 {copied ? <Check size={15} className="text-[#00a86b]" /> : <Copy size={15} />}
                 {copied ? "Lien copié !" : "Copier le lien"}
@@ -677,7 +677,7 @@ export default function StoryReader({
                         recommendation_version: recVersion,
                       })
                     }
-                    className="group rounded-2xl border border-[#dfe5d8] bg-white p-4 shadow-xs hover:border-[#00a86b] hover:shadow-md transition"
+                    className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs hover:border-[#00a86b] hover:shadow-md transition"
                   >
                     <div className="flex items-center justify-between gap-2 text-[10px] font-bold">
                       <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[#008b58]">

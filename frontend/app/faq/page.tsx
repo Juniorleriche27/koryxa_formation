@@ -101,10 +101,10 @@ const categories = [
 
 export default function FAQPage() {
   return (
-    <main className="min-h-screen bg-[#faf9f5] text-slate-950 antialiased">
+    <main className="min-h-screen bg-[#F4F7FA] text-slate-950 antialiased">
       <Header />
 
-      <section className="relative overflow-hidden bg-[#faf9f5] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <section className="relative overflow-hidden bg-[#F4F7FA] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-[#00a86b]/10 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.05fr_0.72fr] lg:items-center">
           <div className="max-w-4xl">
@@ -133,7 +133,7 @@ export default function FAQPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#dfe5d8] bg-white p-7 shadow-xl sm:p-8">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-xl sm:p-8">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00a86b]/15 text-[#008b58]">
               <ShieldCheck size={22} />
             </div>
@@ -145,7 +145,7 @@ export default function FAQPage() {
                 "Compte universel KORYXA SSO sécurisé",
                 "Support d'orientation réactif par email et WhatsApp",
               ].map((item) => (
-                <div key={item} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-[#faf9f5] p-3.5">
+                <div key={item} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-[#F4F7FA] p-3.5">
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-[#00a86b]" />
                   <p className="text-xs sm:text-sm font-semibold text-slate-800">{item}</p>
                 </div>
@@ -155,7 +155,7 @@ export default function FAQPage() {
         </div>
       </section>
 
-      <section className="border-y border-[#dfe5d8] bg-white px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <section className="border-y border-slate-200/80 bg-white px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#00a86b]/30 bg-[#00a86b]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#008b58]">
@@ -168,8 +168,8 @@ export default function FAQPage() {
 
           <div className="mt-14 grid gap-8 lg:grid-cols-3 lg:items-start">
             {categories.map(({ title, icon: Icon, questions }) => (
-              <section key={title} className="rounded-3xl border border-[#dfe5d8] bg-[#faf9f5] p-6">
-                <div className="flex items-center gap-3 pb-5 border-b border-[#dfe5d8]">
+              <section key={title} className="rounded-3xl border border-slate-200/80 bg-[#F4F7FA] p-6">
+                <div className="flex items-center gap-3 pb-5 border-b border-slate-200/80">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#00a86b]/15 text-[#008b58]">
                     <Icon size={20} />
                   </div>
@@ -180,7 +180,7 @@ export default function FAQPage() {
                   {questions.map(({ question, answer }) => (
                     <details
                       key={question}
-                      className="group rounded-2xl border border-[#dfe5d8] bg-white p-4 open:shadow-md transition-all"
+                      className="group rounded-2xl border border-slate-200/80 bg-white p-4 open:shadow-md transition-all"
                     >
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-left font-serif text-sm font-bold text-slate-900 marker:hidden">
                         <span>{question}</span>
@@ -198,8 +198,8 @@ export default function FAQPage() {
         </div>
       </section>
 
-      <section className="bg-[#faf9f5] px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto grid max-w-6xl gap-8 rounded-3xl border border-[#dfe5d8] bg-white p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center lg:p-12 shadow-sm">
+      <section className="bg-[#F4F7FA] px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+        <div className="mx-auto grid max-w-6xl gap-8 rounded-3xl border border-slate-200/80 bg-white p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center lg:p-12 shadow-sm">
           <div>
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#008b58]">
               <CheckCircle2 size={15} /> Prochaine étape

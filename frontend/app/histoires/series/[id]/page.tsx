@@ -44,9 +44,9 @@ export default function SeriesDetailPage() {
         </Link>
 
         {loading ? (
-          <div className="mt-6 h-56 rounded-3xl border border-[#dfe5d8] bg-white animate-pulse" />
+          <div className="mt-6 h-56 rounded-3xl border border-slate-200/80 bg-white animate-pulse" />
         ) : notFoundErr || !series ? (
-          <div className="mt-6 rounded-3xl border border-[#dfe5d8] bg-white p-8 text-center">
+          <div className="mt-6 rounded-3xl border border-slate-200/80 bg-white p-8 text-center">
             <h1 className="font-serif text-xl font-black text-slate-950">Série introuvable</h1>
             <p className="mt-2 text-xs text-slate-600">
               Cette série n&apos;existe pas ou n&apos;est pas encore publiée.
@@ -54,7 +54,7 @@ export default function SeriesDetailPage() {
           </div>
         ) : (
           <>
-            <section className="mt-4 rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-xs">
+            <section className="mt-4 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                 <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-0.5 text-white">
                   <Layers3 size={12} /> Série · {series.episodes.length} épisode{series.episodes.length > 1 ? "s" : ""} publié{series.episodes.length > 1 ? "s" : ""}
@@ -91,7 +91,7 @@ export default function SeriesDetailPage() {
                 <Link
                   key={ep.id}
                   href={`/histoires/${encodeURIComponent(ep.id)}?source=series_list`}
-                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[#dfe5d8] bg-white p-5 shadow-xs hover:border-[#00a86b] hover:shadow-md transition"
+                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:border-[#00a86b] hover:shadow-md transition"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-[11px] font-bold">

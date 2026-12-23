@@ -4,7 +4,7 @@ interface ProgressBarProps {
 
 export default function ProgressBar({ percentage }: ProgressBarProps) {
   return (
-    <section className="rounded-2xl border border-[#dfe5d8] bg-white p-5 shadow-xs sm:p-6">
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Progression globale</p>

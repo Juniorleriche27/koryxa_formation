@@ -195,7 +195,7 @@ export default function PwaProvider({ children }: { children: React.ReactNode })
 
       {/* Bannière discrète d'installation (Android / PC) */}
       {showBanner && !isInstalled && deferredPrompt && (
-        <div className="fixed bottom-20 md:bottom-5 left-4 right-4 md:left-5 md:right-auto md:max-w-sm z-[65] rounded-2xl border border-[#dfe5d8] bg-white/95 p-3.5 shadow-xl backdrop-blur-md">
+        <div className="fixed bottom-20 md:bottom-5 left-4 right-4 md:left-5 md:right-auto md:max-w-sm z-[65] rounded-2xl border border-slate-200/80 bg-white/95 p-3.5 shadow-xl backdrop-blur-md">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-[#008b58]">
               <Smartphone size={18} className="md:hidden" />
@@ -244,7 +244,7 @@ export default function PwaProvider({ children }: { children: React.ReactNode })
           onClick={() => setShowIosGuide(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-[#dfe5d8] bg-white p-6 shadow-2xl"
+            className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -267,7 +267,7 @@ export default function PwaProvider({ children }: { children: React.ReactNode })
             </div>
 
             <ol className="mt-4 space-y-3 text-xs text-slate-700">
-              <li className="flex items-start gap-3 rounded-xl bg-[#faf9f5] p-3 border border-[#dfe5d8]">
+              <li className="flex items-start gap-3 rounded-xl bg-[#F4F7FA] p-3 border border-slate-200/80">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#00a86b]/15 text-[#008b58]">
                   <Share size={15} />
                 </span>
@@ -275,7 +275,7 @@ export default function PwaProvider({ children }: { children: React.ReactNode })
                   Appuyez sur le bouton <strong>Partager</strong> en bas de Safari.
                 </span>
               </li>
-              <li className="flex items-start gap-3 rounded-xl bg-[#faf9f5] p-3 border border-[#dfe5d8]">
+              <li className="flex items-start gap-3 rounded-xl bg-[#F4F7FA] p-3 border border-slate-200/80">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#00a86b]/15 text-[#008b58]">
                   <PlusSquare size={15} />
                 </span>

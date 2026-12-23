@@ -27,9 +27,9 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
   const packPriceUsd = formatUsd(program.recommendedPackPriceFcfa);
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col antialiased">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-950 flex flex-col antialiased">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-[#dfe5d8] bg-white/95 backdrop-blur-md px-4 py-2.5 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 py-2.5 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 group" aria-label="KORYXA Formation">
             <span className="relative flex h-8 w-8 overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs">
@@ -68,7 +68,7 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
 
         {/* Hero + Carte Tarif */}
         <section className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-xs">
+          <div className="lg:col-span-7 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-[11px] font-bold text-[#008b58]">
                 {program.category}
@@ -87,19 +87,19 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
 
             {/* Métriques clés */}
             <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-3">
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-3">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
                   <Clock size={13} className="text-[#00a86b]" /> Durée estimée
                 </p>
                 <p className="mt-1 text-sm font-extrabold text-slate-950">{program.totalDuration}</p>
               </div>
-              <div className="rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-3">
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-3">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
                   <Layers3 size={13} className="text-[#00a86b]" /> Programme
                 </p>
                 <p className="mt-1 text-sm font-extrabold text-slate-950">{program.modulesCount} modules</p>
               </div>
-              <div className="col-span-2 sm:col-span-1 rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-3">
+              <div className="col-span-2 sm:col-span-1 rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-3">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
                   <Award size={13} className="text-[#00a86b]" /> Validation
                 </p>
@@ -155,7 +155,7 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
 
               <Link
                 href={`/checkout?pack=${encodeURIComponent(program.recommendedPackSlug)}`}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-4 py-2.5 text-xs font-bold text-slate-800 hover:border-[#00a86b] hover:text-[#008b58] transition text-center"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-4 py-2.5 text-xs font-bold text-slate-800 hover:border-[#00a86b] hover:text-[#008b58] transition text-center"
               >
                 <Package size={15} className="text-[#00a86b] shrink-0" />
                 <span>
@@ -185,7 +185,7 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
         </section>
 
         {/* Programme détaillé module par module */}
-        <section className="mt-8 rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-xs">
+        <section className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-[#008b58]">
@@ -204,7 +204,7 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
             {program.modules.map((mod) => (
               <div
                 key={mod.number}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] px-4 py-3.5"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-[#F4F7FA] px-4 py-3.5"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00a86b]/15 text-xs font-black text-[#008b58]">
@@ -214,7 +214,7 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
                     {mod.title}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-white border border-[#dfe5d8] px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+                <span className="shrink-0 rounded-full bg-white border border-slate-200/80 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
                   {mod.duration}
                 </span>
               </div>

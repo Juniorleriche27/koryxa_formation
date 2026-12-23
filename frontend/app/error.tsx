@@ -17,8 +17,8 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#faf9f5] px-4 py-16 text-center text-slate-950 sm:px-6">
-      <div className="relative mx-auto max-w-lg rounded-3xl border border-[#dfe5d8] bg-white p-8 sm:p-12 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F4F7FA] px-4 py-16 text-center text-slate-950 sm:px-6">
+      <div className="relative mx-auto max-w-lg rounded-3xl border border-slate-200/80 bg-white p-8 sm:p-12 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-red-200 bg-red-50 text-red-600">
           <AlertTriangle size={32} />
         </div>
@@ -40,7 +40,7 @@ export default function GlobalError({
           </button>
           <Link
             href="/formations"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-6 text-sm font-bold text-slate-800 transition hover:bg-slate-100"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-6 text-sm font-bold text-slate-800 transition hover:bg-slate-100"
           >
             <BookOpen size={16} /> Retour aux formations
           </Link>

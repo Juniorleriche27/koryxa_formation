@@ -24,7 +24,7 @@ export default function LearnerCourseContext({
   const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   return (
-    <section aria-label="Contexte du parcours" className="sticky top-0 z-50 border-b border-[#dfe5d8] bg-white/95 backdrop-blur-md">
+    <section aria-label="Contexte du parcours" className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className={`kx-container ${compact ? "py-2.5" : "py-3"}`}>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
@@ -43,7 +43,7 @@ export default function LearnerCourseContext({
               </div>
             </Link>
 
-            <div className="hidden sm:block border-l border-[#dfe5d8] pl-3 min-w-0">
+            <div className="hidden sm:block border-l border-slate-200/80 pl-3 min-w-0">
               <div className="flex items-center gap-2">
                 <span className="inline-block rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008b58]">
                   {courseSlug === "llm-rag" ? "Parcours IA" : "Parcours actif"}
@@ -97,7 +97,7 @@ export default function LearnerCourseContext({
         </div>
 
         {!compact && total > 0 && (
-          <div className="mt-3 border-t border-[#dfe5d8] pt-2" aria-label={`Progression ${percentage}%`}>
+          <div className="mt-3 border-t border-slate-200/80 pt-2" aria-label={`Progression ${percentage}%`}>
             <div className="mb-1.5 flex items-center justify-between gap-4 text-[11px] font-bold text-slate-500">
               <span>{completed} sur {total} modules validés</span>
               <span className="font-mono text-[#008b58]">{percentage}%</span>

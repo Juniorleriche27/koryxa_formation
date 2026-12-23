@@ -104,7 +104,7 @@ export default function ChallengeWorkspacePage() {
 
   if (!challenge) {
     return (
-      <div className="min-h-screen bg-[#faf9f5] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#F4F7FA] flex flex-col items-center justify-center p-6 text-center">
         <h1 className="text-2xl font-black text-slate-900">Challenge introuvable</h1>
         <p className="mt-2 text-sm text-slate-600">
           Cette édition n&apos;existe pas ou n&apos;est pas encore publiée.
@@ -219,9 +219,9 @@ export default function ChallengeWorkspacePage() {
   )}`;
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-900 antialiased flex flex-col">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-900 antialiased flex flex-col">
       {/* Header Espace Participant */}
-      <header className="sticky top-0 z-40 border-b border-[#dfe5d8] bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link
             href="/challenges"
@@ -271,7 +271,7 @@ export default function ChallengeWorkspacePage() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 sm:pt-8">
         {/* En-tête de progression centré */}
-        <section className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-7 shadow-xs text-center">
+        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-xs text-center">
           <div className="inline-flex flex-wrap items-center justify-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-extrabold text-[#008b58]">
               <Calendar size={13} />
@@ -334,7 +334,7 @@ export default function ChallengeWorkspacePage() {
                       ? "border-emerald-200 bg-emerald-50 text-[#008b58] hover:border-[#00a86b]"
                       : locked
                       ? "border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300"
-                      : "border-[#dfe5d8] bg-white text-slate-700 hover:border-[#00a86b]"
+                      : "border-slate-200/80 bg-white text-slate-700 hover:border-[#00a86b]"
                   }`}
                 >
                   {isDone ? (
@@ -367,7 +367,7 @@ export default function ChallengeWorkspacePage() {
         {/* Contenu de la mission active */}
         <section className="mt-6">
           {isDayLocked ? (
-            <div className="mx-auto max-w-2xl rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-xs text-center">
+            <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 border border-amber-200 text-amber-700">
                 <Lock size={26} />
               </div>
@@ -422,7 +422,7 @@ export default function ChallengeWorkspacePage() {
                     value={accessCodeInput}
                     onChange={(e) => setAccessCodeInput(e.target.value)}
                     placeholder="Ex. KORYXA-DEC26"
-                    className="min-h-11 flex-1 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3.5 text-sm font-semibold uppercase tracking-wider text-slate-900 outline-none focus:border-[#00a86b] focus:ring-1 focus:ring-[#00a86b]"
+                    className="min-h-11 flex-1 rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3.5 text-sm font-semibold uppercase tracking-wider text-slate-900 outline-none focus:border-[#00a86b] focus:ring-1 focus:ring-[#00a86b]"
                   />
                   <button
                     type="submit"
@@ -443,7 +443,7 @@ export default function ChallengeWorkspacePage() {
               {/* Colonne Gauche : Capsule + Dataset + Prompt IA */}
               <div className="lg:col-span-7 space-y-5">
                 {/* 1. Capsule Pédagogique */}
-                <article className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-7 shadow-xs">
+                <article className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold text-white">
                       Mission du Jour {mission.day} · {mission.dateLabel}
@@ -458,7 +458,7 @@ export default function ChallengeWorkspacePage() {
                     {mission.summary}
                   </p>
 
-                  <div className="mt-5 rounded-2xl border border-slate-100 bg-[#faf9f5] p-4">
+                  <div className="mt-5 rounded-2xl border border-slate-100 bg-[#F4F7FA] p-4">
                     <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-700">
                       <BookOpen size={14} className="text-[#00a86b]" />
                       L&apos;essentiel à retenir (20 % théorie)
@@ -475,7 +475,7 @@ export default function ChallengeWorkspacePage() {
                 </article>
 
                 {/* 2. Jeu de données CSV réel + aperçu */}
-                <article className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-7 shadow-xs">
+                <article className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-xs">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
@@ -562,7 +562,7 @@ export default function ChallengeWorkspacePage() {
               <div className="lg:col-span-5 space-y-5">
                 <form
                   onSubmit={handleSubmitMission}
-                  className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 shadow-xs"
+                  className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-800">
@@ -592,7 +592,7 @@ export default function ChallengeWorkspacePage() {
                     {mission.checklist.map((item, idx) => (
                       <label
                         key={idx}
-                        className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-[#faf9f5] p-2.5 text-xs text-slate-700 cursor-pointer hover:border-emerald-200"
+                        className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-[#F4F7FA] p-2.5 text-xs text-slate-700 cursor-pointer hover:border-emerald-200"
                       >
                         <input
                           type="checkbox"
@@ -615,7 +615,7 @@ export default function ChallengeWorkspacePage() {
                       value={summaryInput}
                       onChange={(e) => setSummaryInput(e.target.value)}
                       placeholder="Collez ici vos chiffres clés, constats principaux et recommandations obtenus avec Excel/Sheets + IA..."
-                      className="w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] p-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white focus:ring-1 focus:ring-[#00a86b]"
+                      className="w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] p-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white focus:ring-1 focus:ring-[#00a86b]"
                     />
                   </div>
 
@@ -629,7 +629,7 @@ export default function ChallengeWorkspacePage() {
                       value={sheetUrlInput}
                       onChange={(e) => setSheetUrlInput(e.target.value)}
                       placeholder="https://docs.google.com/spreadsheets/..."
-                      className="min-h-11 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white focus:ring-1 focus:ring-[#00a86b]"
+                      className="min-h-11 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white focus:ring-1 focus:ring-[#00a86b]"
                     />
                   </div>
 
@@ -704,7 +704,7 @@ export default function ChallengeWorkspacePage() {
                   href={whatsappHelpUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#dfe5d8] bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:border-[#00a86b] hover:text-[#008b58]"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:border-[#00a86b] hover:text-[#008b58]"
                 >
                   <MessageCircle size={15} className="text-[#00a86b]" />
                   <span>Bloqué(e) sur le Jour {mission.day} ? Écrire au support WhatsApp</span>
@@ -717,7 +717,7 @@ export default function ChallengeWorkspacePage() {
         {/* Modale Attestation Officielle (après validation des 7 projets) */}
         {showCertificateModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-2xl rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-2xl">
+            <div className="w-full max-w-2xl rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xl">
               <div className="flex items-center justify-between gap-2 print:hidden">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
                   Attestation KORYXA prête
@@ -739,12 +739,12 @@ export default function ChallengeWorkspacePage() {
                   value={progress.participantName}
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="Ex. Kossi A. Mensah"
-                  className="min-h-11 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3.5 text-sm font-bold text-slate-900 outline-none focus:border-[#00a86b]"
+                  className="min-h-11 w-full rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3.5 text-sm font-bold text-slate-900 outline-none focus:border-[#00a86b]"
                 />
               </div>
 
               {/* Aperçu Attestation */}
-              <div className="mt-5 rounded-2xl border-4 border-double border-[#00a86b] bg-[#faf9f5] p-6 sm:p-8 text-center">
+              <div className="mt-5 rounded-2xl border-4 border-double border-[#00a86b] bg-[#F4F7FA] p-6 sm:p-8 text-center">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white p-1">
                   <Image
                     src="/assets/brand/koryxa-formation-logo.webp"

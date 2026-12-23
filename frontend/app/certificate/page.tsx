@@ -113,7 +113,7 @@ export default function CertificatePage() {
   ], [status]);
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col antialiased">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-950 flex flex-col antialiased">
       <LearnerCourseContext courseSlug={courseSlug} current="overview" />
       <main className="flex-1">
         <section className="relative overflow-hidden px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
@@ -131,7 +131,7 @@ export default function CertificatePage() {
             </div>
 
             {loading ? (
-              <div className="rounded-3xl border border-[#dfe5d8] bg-white px-6 py-16 text-center text-slate-600 shadow-xs">
+              <div className="rounded-3xl border border-slate-200/80 bg-white px-6 py-16 text-center text-slate-600 shadow-xs">
                 <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#00a86b]" />
                 <p className="mt-4 font-bold text-slate-950">Calcul de votre éligibilité au certificat…</p>
               </div>
@@ -140,9 +140,9 @@ export default function CertificatePage() {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="relative overflow-hidden rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-10 shadow-md text-slate-950"
+                  className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-10 shadow-md text-slate-950"
                 >
-                  <div className="rounded-2xl border-2 border-[#dfe5d8] bg-[#faf9f5]/50 p-6 text-center sm:p-10 lg:p-12">
+                  <div className="rounded-2xl border-2 border-slate-200/80 bg-[#F4F7FA]/50 p-6 text-center sm:p-10 lg:p-12">
                     <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-white shadow-sm ${certificateIssued ? "bg-[#00a86b]" : isEligible ? "bg-[#00a86b]" : "bg-slate-400"}`}>
                       {certificateIssued ? <Award size={32} /> : isEligible ? <Sparkles size={32} /> : <Lock size={32} />}
                     </div>
@@ -160,17 +160,17 @@ export default function CertificatePage() {
                     <div className="mx-auto my-8 h-px max-w-md bg-slate-200" />
 
                     <div className="grid gap-3 sm:grid-cols-3">
-                      <div className="rounded-xl border border-[#dfe5d8] bg-white p-4 text-left">
+                      <div className="rounded-xl border border-slate-200/80 bg-white p-4 text-left">
                         <ShieldCheck className="h-5 w-5 text-[#00a86b]" />
                         <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Statut</p>
                         <p className="mt-1 text-sm font-bold text-slate-950">{certificateIssued ? "Certificat émis" : isEligible ? "Éligible" : "Non éligible"}</p>
                       </div>
-                      <div className="rounded-xl border border-[#dfe5d8] bg-white p-4 text-left">
+                      <div className="rounded-xl border border-slate-200/80 bg-white p-4 text-left">
                         <Trophy className="h-5 w-5 text-[#00a86b]" />
                         <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Score final</p>
                         <p className="mt-1 text-sm font-bold text-slate-950">{status?.final_score ?? 0}/100</p>
                       </div>
-                      <div className="rounded-xl border border-[#dfe5d8] bg-white p-4 text-left">
+                      <div className="rounded-xl border border-slate-200/80 bg-white p-4 text-left">
                         <Clock3 className="h-5 w-5 text-[#00a86b]" />
                         <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Date</p>
                         <p className="mt-1 text-sm font-bold text-slate-950">{formattedIssuedAt}</p>
@@ -204,8 +204,8 @@ export default function CertificatePage() {
                   </div>
                 </motion.div>
 
-                <aside className="space-y-4 rounded-3xl border border-[#dfe5d8] bg-white p-5 shadow-xs sm:p-6 lg:sticky lg:top-24">
-                  <div className="flex items-center justify-between gap-4 border-b border-[#dfe5d8] pb-4">
+                <aside className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6 lg:sticky lg:top-24">
+                  <div className="flex items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Contrôle qualité</p>
                       <h2 className="mt-1 font-serif text-lg font-bold text-slate-950">Critères d&apos;éligibilité</h2>
@@ -221,22 +221,22 @@ export default function CertificatePage() {
 
                   <div className="grid gap-2.5">
                     {scoreRows.map((row) => (
-                      <div key={row.label} className="flex items-center justify-between gap-4 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] p-3 text-xs">
+                      <div key={row.label} className="flex items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-[#F4F7FA] p-3 text-xs">
                         <span className="flex items-center gap-2 font-semibold text-slate-700"><row.icon size={15} className="text-[#00a86b]" /> {row.label}</span>
                         <span className="font-bold text-slate-950">{row.value}</span>
                       </div>
                     ))}
-                    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] p-3 text-xs">
+                    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-[#F4F7FA] p-3 text-xs">
                       <span className="font-semibold text-slate-700">Modules validés</span>
                       <span className="font-bold text-slate-950">{status?.modules_validated ?? 0}/{status?.modules_required ?? 7}</span>
                     </div>
-                    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] p-3 text-xs">
+                    <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-[#F4F7FA] p-3 text-xs">
                       <span className="font-semibold text-slate-700">Délai minimum requis</span>
                       <span className="font-bold text-slate-950">{status?.days_remaining_for_certificate ?? 21} jours</span>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#dfe5d8] bg-[#faf9f5] p-3.5 text-xs">
+                  <div className="rounded-xl border border-slate-200/80 bg-[#F4F7FA] p-3.5 text-xs">
                     <p className="font-bold text-slate-950">Validité des accès</p>
                     <dl className="mt-2 space-y-1.5 text-slate-600">
                       <div className="flex justify-between gap-4"><dt>Activation</dt><dd className="font-semibold text-slate-900">{formatDate(status?.access_activated_at)}</dd></div>

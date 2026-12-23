@@ -75,10 +75,10 @@ export default function ModulesPage() {
   const dedicatedLearnerLayout = courseSlug !== DEFAULT_COURSE_SLUG;
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col antialiased">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-950 flex flex-col antialiased">
       <LearnerCourseContext courseSlug={courseSlug} completed={validatedCount} total={modules.length} current="module" />
       <main className="flex-1">
-        <section className="relative overflow-hidden border-b border-[#dfe5d8] bg-white">
+        <section className="relative overflow-hidden border-b border-slate-200/80 bg-white">
           <div className="kx-container relative py-8 sm:py-12 lg:py-14">
             <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-center">
               <div>
@@ -93,7 +93,7 @@ export default function ModulesPage() {
                 </p>
               </div>
 
-              <div className="grid gap-3 rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-5 shadow-xs">
+              <div className="grid gap-3 rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-5 shadow-xs">
                 <div className="flex items-center gap-3">
                   <Compass className="h-7 w-7 text-[#00a86b]" />
                   <div>
@@ -102,11 +102,11 @@ export default function ModulesPage() {
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div className="rounded-xl bg-white p-3 border border-[#dfe5d8]">
+                  <div className="rounded-xl bg-white p-3 border border-slate-200/80">
                     <p className="text-2xl font-black text-[#008b58]">{validatedCount}</p>
                     <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">validés</p>
                   </div>
-                  <div className="rounded-xl bg-white p-3 border border-[#dfe5d8]">
+                  <div className="rounded-xl bg-white p-3 border border-slate-200/80">
                     <p className="text-2xl font-black text-slate-950">{totalPlatformPoints}/40</p>
                     <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">score plateforme</p>
                   </div>
@@ -118,7 +118,7 @@ export default function ModulesPage() {
 
         <section className="kx-container py-8 sm:py-12">
           {loading && (
-            <div aria-live="polite" aria-busy="true" className="rounded-2xl border border-[#dfe5d8] bg-white px-6 py-16 text-center text-slate-600 shadow-xs">
+            <div aria-live="polite" aria-busy="true" className="rounded-2xl border border-slate-200/80 bg-white px-6 py-16 text-center text-slate-600 shadow-xs">
               <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} className="mx-auto h-8 w-8 rounded-full border-2 border-[#00a86b] border-t-transparent" />
               <p className="mt-4 font-bold text-slate-950">Chargement du parcours…</p>
             </div>
@@ -156,7 +156,7 @@ export default function ModulesPage() {
           )}
 
           {!loading && !error && modulesWithStatus.length === 0 && (
-            <div className="rounded-2xl border border-[#dfe5d8] bg-white p-12 text-center text-slate-500 shadow-xs">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-12 text-center text-slate-500 shadow-xs">
               <p className="text-base font-bold text-slate-900">Aucun module disponible.</p>
               <p className="mt-1 text-xs text-slate-500">Les modules de ce parcours seront bientôt publiés.</p>
             </div>
@@ -178,8 +178,8 @@ export default function ModulesPage() {
                 } as ModuleStatus : undefined));
 
                 const cardClass = accessible
-                  ? "group grid gap-5 rounded-2xl border border-[#dfe5d8] bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#00a86b]/60 hover:shadow-md md:grid-cols-[4.5rem_1fr_auto] md:items-center sm:p-6"
-                  : "grid gap-5 rounded-2xl border border-[#dfe5d8] bg-[#faf9f5]/70 p-5 opacity-75 md:grid-cols-[4.5rem_1fr_auto] md:items-center sm:p-6";
+                  ? "group grid gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#00a86b]/60 hover:shadow-md md:grid-cols-[4.5rem_1fr_auto] md:items-center sm:p-6"
+                  : "grid gap-5 rounded-2xl border border-slate-200/80 bg-[#F4F7FA]/70 p-5 opacity-75 md:grid-cols-[4.5rem_1fr_auto] md:items-center sm:p-6";
 
                 const content = (
                   <>
@@ -189,7 +189,7 @@ export default function ModulesPage() {
 
                     <div className="min-w-0">
                       <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                        <span className="rounded-lg border border-emerald-200 bg-[#faf9f5] px-2.5 py-0.5 text-xs font-bold text-[#008b58]">
+                        <span className="rounded-lg border border-emerald-200 bg-[#F4F7FA] px-2.5 py-0.5 text-xs font-bold text-[#008b58]">
                           Module {module.order_index}
                         </span>
                         <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${copy.className}`}>

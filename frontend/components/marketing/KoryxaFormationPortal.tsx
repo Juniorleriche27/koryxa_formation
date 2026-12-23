@@ -385,7 +385,7 @@ export function Header() {
 
 function Hero() {
   return (
-    <section id="contenu" className="relative overflow-hidden bg-[#faf9f5] pt-12 pb-16 sm:pt-20 sm:pb-24">
+    <section id="contenu" className="relative overflow-hidden bg-[#F4F7FA] pt-12 pb-16 sm:pt-20 sm:pb-24">
       {/* Halos d'ambiance KORYXA ultra-doux */}
       <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[28rem] w-[42rem] rounded-full bg-[#00a86b]/10 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute top-1/2 right-10 h-72 w-72 rounded-full bg-[#f59e0b]/8 blur-3xl" aria-hidden="true" />
@@ -440,7 +440,7 @@ function Hero() {
 
         {/* Partie 2 : Cockpit Vitrine KORYXA en pleine largeur sous le texte */}
         <div className="relative mx-auto mt-12 sm:mt-16 w-full max-w-5xl">
-          <div className="overflow-hidden rounded-3xl border border-[#dfe5d8] bg-white/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+          <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00a86b]/15 text-[#008b58]">
@@ -541,7 +541,7 @@ function Hero() {
 function ProofStrip() {
   return (
     <section className="relative z-10 px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8">
-      <div className="mx-auto grid max-w-7xl gap-4 rounded-3xl border border-[#dfe5d8] bg-white/95 p-6 shadow-xl backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-4 rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-xl backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-4">
         {proofMetrics.map((item, index) => {
           const Icon = item.icon;
           return (
@@ -571,7 +571,7 @@ function ProofStrip() {
 
 export function FormationsSection() {
   return (
-    <section id="formations" className="scroll-mt-24 bg-[#faf9f5] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <section id="formations" className="scroll-mt-24 bg-[#F4F7FA] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <SectionLabel>
@@ -595,7 +595,7 @@ export function FormationsSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.04 }}
-                className="group flex flex-col justify-between rounded-3xl border border-[#dfe5d8] bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#00a86b] hover:shadow-xl"
+                className="group flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#00a86b] hover:shadow-xl"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -660,7 +660,7 @@ export function FormationsSection() {
 
 export function MethodSection() {
   return (
-    <section id="methode" className="scroll-mt-24 border-y border-[#dfe5d8] bg-white px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <section id="methode" className="scroll-mt-24 border-y border-slate-200/80 bg-white px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div>
@@ -700,7 +700,7 @@ export function MethodSection() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.06 }}
-                  className="rounded-3xl border border-[#dfe5d8] bg-[#faf9f5] p-6 transition hover:border-[#00a86b] hover:shadow-lg"
+                  className="rounded-3xl border border-slate-200/80 bg-[#F4F7FA] p-6 transition hover:border-[#00a86b] hover:shadow-lg"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-[#008b58]">{step.step}</span>
@@ -726,7 +726,7 @@ export function MethodSection() {
 
 export function AudienceSection() {
   return (
-    <section id="pour-qui" className="scroll-mt-24 bg-[#faf9f5] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <section id="pour-qui" className="scroll-mt-24 bg-[#F4F7FA] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <SectionLabel>
@@ -750,7 +750,7 @@ export function AudienceSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.05 }}
-                className="rounded-3xl border border-[#dfe5d8] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#00a86b] hover:shadow-xl"
+                className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#00a86b] hover:shadow-xl"
               >
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00a86b]/15 text-[#008b58]">
                   <Icon size={22} />
@@ -775,7 +775,7 @@ export function AudienceSection() {
 
 export function FAQSection() {
   return (
-    <section id="faq" className="scroll-mt-24 border-t border-[#dfe5d8] bg-white px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <section id="faq" className="scroll-mt-24 border-t border-slate-200/80 bg-white px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
           <SectionLabel>
@@ -801,7 +801,7 @@ export function FAQSection() {
           {faqs.map((faq) => (
             <details
               key={faq.question}
-              className="group rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-5 open:bg-white open:shadow-lg transition-all"
+              className="group rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-5 open:bg-white open:shadow-lg transition-all"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-base font-bold text-slate-900">
                 {faq.question}
@@ -820,7 +820,7 @@ export function FAQSection() {
 
 export function FinalCTA() {
   return (
-    <section className="relative overflow-hidden border-t border-[#dfe5d8] bg-white px-4 py-20 text-slate-950 sm:px-6 lg:px-8 lg:py-24">
+    <section className="relative overflow-hidden border-t border-slate-200/80 bg-white px-4 py-20 text-slate-950 sm:px-6 lg:px-8 lg:py-24">
       {/* Halo subtil émeraude */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#00a86b]/10 blur-3xl" />
 
@@ -846,7 +846,7 @@ export function FinalCTA() {
           </a>
           <a
             href="/methode"
-            className="inline-flex items-center justify-center rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-8 py-4 text-sm font-bold text-slate-800 transition hover:bg-slate-100 hover:-translate-y-0.5"
+            className="inline-flex items-center justify-center rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-8 py-4 text-sm font-bold text-slate-800 transition hover:bg-slate-100 hover:-translate-y-0.5"
           >
             Comprendre la méthode
           </a>
@@ -865,7 +865,7 @@ export function FooterSEO() {
   ];
 
   return (
-    <footer className="border-t border-[#dfe5d8] bg-[#faf9f5] px-4 py-14 text-slate-900 sm:px-6 lg:px-8 lg:py-16">
+    <footer className="border-t border-slate-200/80 bg-[#F4F7FA] px-4 py-14 text-slate-900 sm:px-6 lg:px-8 lg:py-16">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.3fr_0.7fr_0.7fr_0.9fr]">
         <div>
           <div className="flex flex-col leading-none">
@@ -933,7 +933,7 @@ export function FooterSEO() {
         </div>
       </div>
 
-      <div className="mx-auto mt-12 flex max-w-7xl flex-col gap-3 border-t border-[#dfe5d8] pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto mt-12 flex max-w-7xl flex-col gap-3 border-t border-slate-200/80 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <span>© {new Date().getFullYear()} KORYXA — Pôle Formation. Tous droits réservés.</span>
         <span>Infrastructure IA Souveraine Africaine • Écosystème KORYXA</span>
       </div>
@@ -943,7 +943,7 @@ export function FooterSEO() {
 
 export function KoryxaFormationPortal() {
   return (
-    <main className="min-h-screen bg-[#faf9f5] text-slate-950 antialiased">
+    <main className="min-h-screen bg-[#F4F7FA] text-slate-950 antialiased">
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-slate-950 focus:shadow-xl"

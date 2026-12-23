@@ -8,8 +8,8 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#faf9f5] px-4 py-16 text-center text-slate-950 sm:px-6">
-      <div className="relative mx-auto max-w-lg rounded-3xl border border-[#dfe5d8] bg-white p-8 sm:p-12 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#F4F7FA] px-4 py-16 text-center text-slate-950 sm:px-6">
+      <div className="relative mx-auto max-w-lg rounded-3xl border border-slate-200/80 bg-white p-8 sm:p-12 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
         <span className="inline-flex items-center gap-2 rounded-full border border-[#00a86b]/30 bg-[#00a86b]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#008b58]">
           <Compass size={14} /> Erreur 404
         </span>
@@ -28,7 +28,7 @@ export default function NotFound() {
           </Link>
           <Link
             href="/"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-6 text-sm font-bold text-slate-800 transition hover:bg-slate-100"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-6 text-sm font-bold text-slate-800 transition hover:bg-slate-100"
           >
             <Home size={16} /> Accueil
           </Link>

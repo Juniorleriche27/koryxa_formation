@@ -642,9 +642,9 @@ export default function FormationGratuitePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-900 flex flex-col font-sans antialiased selection:bg-[#00a86b]/20 selection:text-[#008b58]">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col font-sans antialiased selection:bg-[#00a86b]/20 selection:text-[#008b58]">
       {/* 1. Header Minimaliste & Propre avec Logo Officiel KORYXA */}
-      <header className="sticky top-0 z-50 border-b border-[#dfe5d8] bg-white/95 backdrop-blur-md px-4 py-2.5 sm:px-6">
+      <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 py-2.5 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 group" aria-label="Accueil KORYXA Formation">
             <span className="relative flex h-8 w-8 overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs transition group-hover:scale-105">
@@ -681,7 +681,7 @@ export default function FormationGratuitePage() {
       </header>
 
       {/* 2. Hero & Progression PARFAITEMENT CENTRÉS (Conforme point 3) */}
-      <section className="border-b border-[#dfe5d8] bg-white py-8 sm:py-10 text-center">
+      <section className="border-b border-slate-200/80 bg-white py-8 sm:py-10 text-center">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 flex flex-col items-center justify-center text-center">
           {/* Badge Centré */}
           <div className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-100/80 px-3.5 py-1 text-xs font-black text-[#008b58] mb-3.5 mx-auto">
@@ -752,7 +752,7 @@ export default function FormationGratuitePage() {
           {activeChapter && (
             <div className="space-y-6">
               {/* Carte Pédagogique Détaillée */}
-              <div className="rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-xs">
+              <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                   <span className="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-[#008b58]">
                     {activeChapter.badge}
@@ -926,7 +926,7 @@ export default function FormationGratuitePage() {
           )}
 
           {/* 4. Passerelle Vers les Certifications Métiers */}
-          <section id="passerelle-pro" className="mt-12 space-y-6 pt-8 border-t border-[#dfe5d8]">
+          <section id="passerelle-pro" className="mt-12 space-y-6 pt-8 border-t border-slate-200/80">
             <div className="rounded-3xl border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/50 p-6 sm:p-10 text-center shadow-md">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md mb-4">
                 <Award size={32} />
@@ -1066,7 +1066,7 @@ export default function FormationGratuitePage() {
       </main>
 
       {/* 5. Footer Épuré */}
-      <footer className="border-t border-[#dfe5d8] bg-white py-6 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200/80 bg-white py-6 text-center text-xs text-slate-500">
         <div className="mx-auto max-w-5xl px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p>© {new Date().getFullYear()} KORYXA Formation — Tous droits réservés.</p>
           <div className="flex items-center gap-4 text-xs font-semibold text-slate-600">

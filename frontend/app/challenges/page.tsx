@@ -32,9 +32,9 @@ export default function ChallengesCatalogPage() {
   const whatsappUrl = `https://wa.me/22892092572?text=${encodeURIComponent(activeChallenge.whatsappText)}`;
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-900 antialiased flex flex-col">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-900 antialiased flex flex-col">
       {/* Header cohérent KORYXA Formation */}
-      <header className="sticky top-0 z-40 border-b border-[#dfe5d8] bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link
             href="/"
@@ -97,15 +97,15 @@ export default function ChallengesCatalogPage() {
 
           {/* Badges clés centrés */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-xs font-bold text-slate-700">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dfe5d8] bg-white px-3.5 py-1.5 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 shadow-xs">
               <Calendar size={14} className="text-[#00a86b]" />
               {activeChallenge.datesLabel}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dfe5d8] bg-white px-3.5 py-1.5 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 shadow-xs">
               <BrainCircuit size={14} className="text-[#00a86b]" />
               Excel / Sheets + IA (0 code)
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dfe5d8] bg-white px-3.5 py-1.5 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 shadow-xs">
               <Award size={14} className="text-[#00a86b]" />
               7 projets + Attestation KORYXA
             </span>
@@ -139,7 +139,7 @@ export default function ChallengesCatalogPage() {
 
         {/* 2. Philosophie : Un challenge de soi, 80 % pratique + IA */}
         <section className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-          <div className="rounded-2xl border border-[#dfe5d8] bg-white p-5 sm:p-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-[#008b58]">
               <BrainCircuit size={22} />
             </div>
@@ -151,7 +151,7 @@ export default function ChallengesCatalogPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#dfe5d8] bg-white p-5 sm:p-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 border border-amber-200 text-amber-700">
               <BarChart3 size={22} />
             </div>
@@ -163,7 +163,7 @@ export default function ChallengesCatalogPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#dfe5d8] bg-white p-5 sm:p-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 border border-blue-200 text-blue-700">
               <Target size={22} />
             </div>
@@ -177,7 +177,7 @@ export default function ChallengesCatalogPage() {
         </section>
 
         {/* 3. Pour qui ? */}
-        <section className="mt-10 rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-xs">
+        <section className="mt-10 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-700">
               <Users size={13} className="text-[#00a86b]" /> Public concerné
@@ -220,7 +220,7 @@ export default function ChallengesCatalogPage() {
             {activeChallenge.missions.map((mission) => (
               <div
                 key={mission.day}
-                className="flex flex-col justify-between rounded-2xl border border-[#dfe5d8] bg-white p-5 shadow-xs transition hover:border-[#00a86b]/60 hover:shadow-md"
+                className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-[#00a86b]/60 hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -260,7 +260,7 @@ export default function ChallengesCatalogPage() {
         {/* 5. Récompenses Top 3 + Bloc Inscription */}
         <section className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Récompenses Top 3 */}
-          <div className="lg:col-span-7 rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+          <div className="lg:col-span-7 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs flex flex-col justify-between">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800">
                 <Trophy size={13} /> Bonus Top 3 · Annoncé le 22 décembre
@@ -276,7 +276,7 @@ export default function ChallengesCatalogPage() {
                 {activeChallenge.rewards.map((reward, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start gap-3 rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-3.5"
+                    className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-3.5"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#00a86b]/15 text-xs font-black text-[#008b58]">
                       #{idx + 1}
@@ -388,7 +388,7 @@ export default function ChallengesCatalogPage() {
         </section>
 
         {/* Trust Bar */}
-        <section className="mt-10 rounded-2xl border border-[#dfe5d8] bg-white p-4 text-center">
+        <section className="mt-10 rounded-2xl border border-slate-200/80 bg-white p-4 text-center">
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
             <span className="flex items-center gap-1.5">
               <Smartphone size={14} className="text-[#00a86b]" />
@@ -408,7 +408,7 @@ export default function ChallengesCatalogPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#dfe5d8] bg-white px-4 py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200/80 bg-white px-4 py-4 text-center text-xs text-slate-500">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-2">
           <p>© {new Date().getFullYear()} KORYXA — Pôle Formation &amp; Challenges. Tous droits réservés.</p>
           <a

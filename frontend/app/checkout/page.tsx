@@ -126,7 +126,7 @@ function ClerkCheckoutIdentity({
 
   if (!isLoaded) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-4 text-xs font-semibold text-slate-500">
+      <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4 text-xs font-semibold text-slate-500">
         <Loader2 size={16} className="animate-spin text-[#00a86b]" />
         <span>Vérification de votre compte KORYXA...</span>
       </div>
@@ -401,9 +401,9 @@ function CheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-950 antialiased flex flex-col justify-between">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-950 antialiased flex flex-col justify-between">
       {/* Header Tunnel de Vente épuré sans menu distrayant */}
-      <header className="sticky top-0 z-40 border-b border-[#dfe5d8] bg-white/95 backdrop-blur-md px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 group" aria-label="Accueil KORYXA Formation">
             <span className="relative flex h-8 w-8 overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs transition group-hover:scale-105">
@@ -442,10 +442,10 @@ function CheckoutContent() {
             <ArrowLeft size={16} /> Retour aux formations
           </Link>
 
-          <section className="mt-4 overflow-hidden rounded-3xl border border-[#dfe5d8] bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
+          <section className="mt-4 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
             <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
               {/* Colonne Gauche : Récapitulatif */}
-              <aside className="border-b border-[#dfe5d8] bg-[#faf9f5]/80 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-10">
+              <aside className="border-b border-slate-200/80 bg-[#F4F7FA]/80 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-10">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#00a86b]/30 bg-[#00a86b]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#008b58]">
                   <ReceiptText size={14} /> KORYXA Checkout
                 </div>
@@ -457,7 +457,7 @@ function CheckoutContent() {
                 </p>
 
                 {order && (
-                  <div className="mt-8 rounded-2xl border border-[#dfe5d8] bg-white p-6 shadow-sm">
+                  <div className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#008b58]">
                       {packSlug ? <Package size={14} /> : <BookOpen size={14} />}
                       {order.course_title || order.course_slug.replaceAll("-", " ")}
@@ -483,7 +483,7 @@ function CheckoutContent() {
                         <p className="mt-1.5 text-xs font-bold text-[#008b58]">
                           {challengeInfo.dates}
                         </p>
-                        <div className="mt-5 border-t border-[#dfe5d8] pt-4">
+                        <div className="mt-5 border-t border-slate-200/80 pt-4">
                           <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Inclus dans votre place :</p>
                           <ul className="mt-2.5 space-y-2 text-xs text-slate-600">
                             {challengeInfo.includes.map((item, i) => (
@@ -498,7 +498,7 @@ function CheckoutContent() {
                     )}
 
                     {packInfo && (
-                      <div className="mt-5 border-t border-[#dfe5d8] pt-4">
+                      <div className="mt-5 border-t border-slate-200/80 pt-4">
                         <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Formations incluses :</p>
                         <ul className="mt-2.5 space-y-2 text-xs text-slate-600">
                           {packInfo.courses.map((c, i) => (
@@ -511,7 +511,7 @@ function CheckoutContent() {
                       </div>
                     )}
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[#dfe5d8] pt-4 text-xs">
+                    <div className="mt-5 flex items-center justify-between border-t border-slate-200/80 pt-4 text-xs">
                       <span className="font-medium text-slate-500">Statut de la commande :</span>
                       <span className="rounded-full bg-[#00a86b]/15 px-2.5 py-0.5 font-bold text-[#008b58]">
                         {order.status === "pending"
@@ -558,7 +558,7 @@ function CheckoutContent() {
                     <CheckoutIdentityBlock onIdentityDetected={handleIdentityDetected} />
 
                     {/* Option 1 : KORYXA Pay en ligne */}
-                    <div className="rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-4 sm:p-6 shadow-sm">
+                    <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4 sm:p-6 shadow-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#008b58]">
                           <CheckCircle2 size={15} /> Recommandé · Instantané
@@ -581,7 +581,7 @@ function CheckoutContent() {
                             onChange={(event) => setCustomerName(event.target.value)}
                             autoComplete="name"
                             placeholder="Votre nom complet"
-                            className="min-h-11 rounded-xl border border-[#dfe5d8] bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:ring-1 focus:ring-[#00a86b]"
+                            className="min-h-11 rounded-xl border border-slate-200/80 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:ring-1 focus:ring-[#00a86b]"
                           />
                         </label>
                         <label className="grid gap-1.5 text-xs font-bold text-slate-700">
@@ -593,7 +593,7 @@ function CheckoutContent() {
                             inputMode="tel"
                             autoComplete="tel"
                             placeholder="Ex. +228 90 00 00 00"
-                            className="min-h-11 rounded-xl border border-[#dfe5d8] bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:ring-1 focus:ring-[#00a86b]"
+                            className="min-h-11 rounded-xl border border-slate-200/80 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:ring-1 focus:ring-[#00a86b]"
                           />
                         </label>
                       </div>
@@ -627,7 +627,7 @@ function CheckoutContent() {
       </main>
 
       {/* Footer épuré sans liens de dispersion */}
-      <footer className="border-t border-[#dfe5d8] bg-white px-4 py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200/80 bg-white px-4 py-4 text-center text-xs text-slate-500">
         <div className="mx-auto flex max-w-5xl flex-col sm:flex-row items-center justify-between gap-2">
           <p>© {new Date().getFullYear()} KORYXA — Paiement 100% sécurisé Mobile Money &amp; CB</p>
           <a

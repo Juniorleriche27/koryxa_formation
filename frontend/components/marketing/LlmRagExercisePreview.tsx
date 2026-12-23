@@ -26,7 +26,7 @@ const examples = [
 
 export function LlmRagExercisePreview() {
   return (
-    <section className="bg-white border-t border-[#dfe5d8] px-4 py-20 text-slate-950 sm:px-6 lg:px-8 lg:py-24">
+    <section className="bg-white border-t border-slate-200/80 px-4 py-20 text-slate-950 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-[#00a86b]/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#008b58]">
@@ -42,7 +42,7 @@ export function LlmRagExercisePreview() {
 
         <div className="mt-12 grid gap-5 lg:grid-cols-3">
           {exerciseTypes.map(({ title, description, icon: Icon }) => (
-            <article key={title} className="rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-6 shadow-sm">
+            <article key={title} className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-6 shadow-sm">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#00a86b]/10 text-[#008b58]">
                 <Icon size={22} />
               </span>
@@ -52,10 +52,10 @@ export function LlmRagExercisePreview() {
           ))}
         </div>
 
-        <div className="mt-8 rounded-3xl border border-[#dfe5d8] bg-[#faf9f5] p-6 sm:p-8">
+        <div className="mt-8 rounded-3xl border border-slate-200/80 bg-[#F4F7FA] p-6 sm:p-8">
           <div className="grid gap-5 lg:grid-cols-3">
             {examples.map(([title, description, Icon]) => (
-              <div key={title} className="rounded-2xl border border-[#dfe5d8] bg-white p-5 shadow-sm">
+              <div key={title} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <Icon size={20} className="text-[#00a86b]" />
                 <p className="mt-4 text-sm font-bold text-slate-900">{title}</p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>

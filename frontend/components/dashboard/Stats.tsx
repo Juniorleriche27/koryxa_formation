@@ -16,7 +16,7 @@ export default function Stats({ totalModules, completedModules, percentage }: St
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       {stats.map((stat) => (
-        <div key={stat.label} className="rounded-2xl border border-[#dfe5d8] bg-white p-5 shadow-xs">
+        <div key={stat.label} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{stat.label}</p>

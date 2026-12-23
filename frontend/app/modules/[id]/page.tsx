@@ -199,7 +199,7 @@ export default function ModuleDetailPage() {
 
   if (!module) {
     return (
-      <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col antialiased">
+      <div className="min-h-screen bg-[#F4F7FA] text-slate-950 flex flex-col antialiased">
         {courseSlug !== LLM_RAG_COURSE_SLUG && courseSlug !== EXCEL_DATA_ANALYST_COURSE_SLUG && courseSlug !== POWER_BI_DATA_ANALYST_COURSE_SLUG && courseSlug !== SQL_DATA_ANALYST_COURSE_SLUG && <Navbar />}
         <LearnerCourseContext courseSlug={courseSlug} current="module" compact />
         <main className="kx-container flex flex-1 items-center justify-center py-12">
@@ -241,11 +241,11 @@ export default function ModuleDetailPage() {
   const canGoToNextModule = completed && nextModuleStatus?.module_id && nextModuleStatus.is_accessible !== false && nextModuleStatus.status !== "locked";
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col antialiased">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-950 flex flex-col antialiased">
       {!dedicatedLearnerLayout && <Navbar />}
       <LearnerCourseContext courseSlug={courseSlug} current="module" compact />
 
-      <header className="relative overflow-hidden border-b border-[#dfe5d8] bg-white">
+      <header className="relative overflow-hidden border-b border-slate-200/80 bg-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_0%,rgba(0,168,107,0.08),transparent_30rem),radial-gradient(circle_at_80%_20%,rgba(59,130,246,0.05),transparent_26rem)]" />
         <div className="kx-container relative py-8 sm:py-12 lg:py-14">
           <div className="grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-start">
@@ -259,7 +259,7 @@ export default function ModuleDetailPage() {
                 {previousModuleStatus?.module_id && (
                   <Link
                     href={courseRoutes.module(previousModuleStatus.module_id, courseSlug)}
-                    className="ml-auto inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-[#faf9f5] px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-white hover:text-slate-950 hover:shadow-sm"
+                    className="ml-auto inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-[#F4F7FA] px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-white hover:text-slate-950 hover:shadow-sm"
                   >
                     <ChevronLeft size={14} /> Module précédent
                   </Link>
@@ -293,17 +293,17 @@ export default function ModuleDetailPage() {
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-slate-200 bg-[#faf9f5] p-4">
+                <div className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4">
                   <Clock className="mb-3 h-5 w-5 text-blue-600" />
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Durée</p>
                   <p className="mt-1 font-bold text-slate-950">{module.duration}</p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-[#faf9f5] p-4">
+                <div className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4">
                   <BookOpen className="mb-3 h-5 w-5 text-emerald-600" />
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Cours</p>
                   <p className="mt-1 font-bold text-slate-950">{cells.length || "—"} cellules</p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-[#faf9f5] p-4">
+                <div className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4">
                   <Layers3 className="mb-3 h-5 w-5 text-purple-600" />
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Ressources</p>
                   <p className="mt-1 font-bold text-slate-950">{resourcesCount} éléments</p>
@@ -311,8 +311,8 @@ export default function ModuleDetailPage() {
               </div>
             </div>
 
-            <aside className="rounded-3xl border border-[#dfe5d8] bg-white p-4 shadow-xl lg:sticky lg:top-24">
-              <div className="rounded-2xl bg-[#faf9f5] border border-slate-200/80 p-4 text-slate-950">
+            <aside className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xl lg:sticky lg:top-24">
+              <div className="rounded-2xl bg-[#F4F7FA] border border-slate-200/80 p-4 text-slate-950">
                 <p className="flex items-center gap-2 text-sm font-black text-slate-900">
                   <Sparkles size={16} className="text-[#00a86b]" />
                   Action recommandée
@@ -335,7 +335,7 @@ export default function ModuleDetailPage() {
                     <Download size={17} /> Télécharger .ipynb
                   </a>
                 )}
-                <div className="rounded-2xl border border-slate-200 bg-[#faf9f5] p-4 text-sm text-slate-800">
+                <div className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4 text-sm text-slate-800">
                   <p className="flex items-center gap-2 font-black text-slate-900">
                     {completed ? <CheckCircle2 size={16} className="text-[#00a86b]" /> : <Trophy size={16} className="text-amber-500" />}
                     Validation certifiante
@@ -493,7 +493,7 @@ export default function ModuleDetailPage() {
                               href={resource.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#faf9f5] px-4 py-3 text-sm font-semibold text-slate-800 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-white hover:text-slate-950 hover:shadow-sm"
+                              className="inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#F4F7FA] px-4 py-3 text-sm font-semibold text-slate-800 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-white hover:text-slate-950 hover:shadow-sm"
                             >
                               <Badge color="blue" className="bg-blue-50 text-blue-700 ring-blue-300/30">{resource.type}</Badge>
                               {resource.title}
@@ -511,7 +511,7 @@ export default function ModuleDetailPage() {
                       <h2 className="mt-1 font-serif text-2xl font-black tracking-tight text-slate-950">Pour installer, pratiquer et débloquer</h2>
                       <div className="mt-6 grid gap-3 md:grid-cols-2">
                         {moduleZeroResources.map((resource) => (
-                          <a key={resource.url} href={resource.url} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-slate-200 bg-[#faf9f5] p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-white hover:shadow-sm">
+                          <a key={resource.url} href={resource.url} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-white hover:shadow-sm">
                             <Badge color={resource.type === "outil" ? "green" : "blue"} className="bg-emerald-50 text-[#008b58] ring-emerald-300/30">{resource.type}</Badge>
                             <p className="mt-3 font-bold text-slate-950">{resource.title}</p>
                             <p className="mt-2 text-sm leading-6 text-slate-600">{resource.description}</p>

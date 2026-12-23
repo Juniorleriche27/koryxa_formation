@@ -32,7 +32,7 @@ const advancedVersion = [
 
 export function LlmRagProjectPreview() {
   return (
-    <section className="bg-white border-t border-[#dfe5d8] px-4 py-20 sm:px-6 lg:px-8 lg:py-24 text-slate-950">
+    <section className="bg-white border-t border-slate-200/80 px-4 py-20 sm:px-6 lg:px-8 lg:py-24 text-slate-950">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-[#00a86b]/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#008b58]">
@@ -47,7 +47,7 @@ export function LlmRagProjectPreview() {
         </div>
 
         <div className="mt-12 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="rounded-3xl border border-[#dfe5d8] bg-[#faf9f5] p-6 sm:p-8">
+          <div className="rounded-3xl border border-slate-200/80 bg-[#F4F7FA] p-6 sm:p-8">
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#00a86b]/10 text-[#008b58]">
                 <Flag size={22} />
@@ -59,7 +59,7 @@ export function LlmRagProjectPreview() {
             </div>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               {milestones.map((item, index) => (
-                <div key={item} className="flex items-center gap-3 rounded-xl border border-[#dfe5d8] bg-white p-4 shadow-sm">
+                <div key={item} className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#00a86b]/10 text-xs font-bold text-[#008b58]">
                     {index + 1}
                   </span>
@@ -69,7 +69,7 @@ export function LlmRagProjectPreview() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-sm">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#00a86b]/10 text-[#008b58]">
               <Database className="h-6 w-6" />
             </div>
@@ -87,7 +87,7 @@ export function LlmRagProjectPreview() {
         </div>
 
         <div className="mt-8 grid gap-5 lg:grid-cols-2">
-          <article className="rounded-2xl border border-[#dfe5d8] bg-white p-6 shadow-sm">
+          <article className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
             <div className="flex items-center gap-3">
               <FileCode2 className="h-6 w-6 text-[#00a86b]" />
               <h3 className="text-xl font-bold tracking-tight text-slate-900">Version minimale</h3>
@@ -102,7 +102,7 @@ export function LlmRagProjectPreview() {
             </div>
           </article>
 
-          <article className="rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-6 shadow-sm">
+          <article className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-6 shadow-sm">
             <div className="flex items-center gap-3">
               <Layers3 className="h-6 w-6 text-[#00a86b]" />
               <h3 className="text-xl font-bold tracking-tight text-slate-900">Version avancée</h3>

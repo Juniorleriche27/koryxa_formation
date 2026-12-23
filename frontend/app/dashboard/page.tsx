@@ -73,9 +73,9 @@ export default function DashboardPage() {
     const otherCourses = orderedCourses.filter(([slug]) => !activeSet.has(slug));
 
     return (
-      <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col antialiased">
+      <div className="min-h-screen bg-[#F4F7FA] text-slate-950 flex flex-col antialiased">
         {/* Header KORYXA Hub */}
-        <header className="sticky top-0 z-50 border-b border-[#dfe5d8] bg-white/95 backdrop-blur-md">
+        <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
           <div className="kx-container flex h-16 items-center justify-between gap-4">
             <Link href="/" className="flex items-center gap-3 transition hover:opacity-90">
               <div className="flex flex-col">
@@ -102,7 +102,7 @@ export default function DashboardPage() {
 
         <main className="flex-1">
           {/* Hero Hub */}
-          <section className="relative overflow-hidden border-b border-[#dfe5d8] bg-white py-12 sm:py-16">
+          <section className="relative overflow-hidden border-b border-slate-200/80 bg-white py-12 sm:py-16">
             <div className="kx-container relative text-center max-w-3xl mx-auto">
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-[#00a86b]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#008b58]">
                 <GraduationCap size={14} /> Espace Apprenant
@@ -157,7 +157,7 @@ export default function DashboardPage() {
                       </p>
                     </div>
 
-                    <div className="mt-6 border-t border-[#dfe5d8] pt-4">
+                    <div className="mt-6 border-t border-slate-200/80 pt-4">
                       <Link
                         href={courseRoutes.dashboard(slug)}
                         className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
@@ -182,7 +182,7 @@ export default function DashboardPage() {
                     {myActiveCourses.length > 0 ? "Compléter mon parcours" : "Choisissez votre parcours actif"}
                   </h2>
                 </div>
-                <span className="rounded-full border border-[#dfe5d8] bg-white px-3.5 py-1 text-xs font-semibold text-slate-600">
+                <span className="rounded-full border border-slate-200/80 bg-white px-3.5 py-1 text-xs font-semibold text-slate-600">
                   {otherCourses.length} formation{otherCourses.length > 1 ? "s" : ""} disponible{otherCourses.length > 1 ? "s" : ""}
                 </span>
               </div>
@@ -191,7 +191,7 @@ export default function DashboardPage() {
                 {otherCourses.map(([slug, course]) => (
                   <div
                     key={slug}
-                    className="group flex flex-col justify-between rounded-2xl border border-[#dfe5d8] bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-[#00a86b]/60 hover:shadow-md"
+                    className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-[#00a86b]/60 hover:shadow-md"
                   >
                     <div>
                       <div className="mb-4 flex items-center justify-between">
@@ -211,7 +211,7 @@ export default function DashboardPage() {
                       </p>
                     </div>
 
-                    <div className="mt-6 border-t border-[#dfe5d8] pt-4 flex flex-col gap-2">
+                    <div className="mt-6 border-t border-slate-200/80 pt-4 flex flex-col gap-2">
                       {myActiveCourses.length > 0 ? (
                         <>
                           <Link
@@ -259,11 +259,11 @@ export default function DashboardPage() {
 
   // Vue 2 : Espace dédié au parcours choisi (ex: ?course=python-data-analyst)
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col antialiased">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-950 flex flex-col antialiased">
       {/* Header contextualisé du parcours */}
       <LearnerCourseContext courseSlug={courseSlug} completed={completedCount} total={modules.length} current="overview" />
       <main className="flex-1">
-        <section className="relative overflow-hidden border-b border-[#dfe5d8] bg-white">
+        <section className="relative overflow-hidden border-b border-slate-200/80 bg-white">
           <div className="kx-container relative py-8 sm:py-12 lg:py-14">
             <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-center">
               <div>
@@ -287,15 +287,15 @@ export default function DashboardPage() {
                   )}
                   <Link
                     href={courseRoutes.modules(courseSlug)}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-6 py-3 text-sm font-bold text-slate-800 shadow-xs transition hover:bg-white"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-6 py-3 text-sm font-bold text-slate-800 shadow-xs transition hover:bg-white"
                   >
                     Voir tous les modules
                   </Link>
                 </div>
               </div>
 
-              <aside className="rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-5 shadow-xs">
-                <div className="rounded-xl bg-white border border-[#dfe5d8] p-5 shadow-xs">
+              <aside className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-5 shadow-xs">
+                <div className="rounded-xl bg-white border border-slate-200/80 p-5 shadow-xs">
                   <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600">
                     <Flame size={16} className="text-amber-500" /> Étape recommandée
                   </p>
@@ -347,7 +347,7 @@ export default function DashboardPage() {
                   ))}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-[#dfe5d8] bg-white p-8 text-center shadow-xs">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-xs">
                   <BookOpen className="mx-auto h-10 w-10 text-slate-400" />
                   <p className="mt-3 text-base font-bold text-slate-950">Préparation des modules…</p>
                   <p className="mt-1 text-xs text-slate-500">Le parcours apparaîtra ici dès que les modules seront chargés.</p>
@@ -356,14 +356,14 @@ export default function DashboardPage() {
             </div>
 
             <aside className="space-y-5">
-              <div className="rounded-2xl border border-[#dfe5d8] bg-white p-5 shadow-xs">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#00a86b]/10 text-[#008b58]">
                   <Sparkles size={18} />
                 </span>
                 <h3 className="mt-3 text-base font-bold text-slate-950">Méthode KORYXA</h3>
                 <div className="mt-4 space-y-2.5">
                   {["1. Lire le cours structuré", "2. Pratiquer dans le lab", "3. Tester sa compréhension", "4. Valider le projet final"].map((step) => (
-                    <div key={step} className="flex items-center gap-2.5 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] p-2.5 text-xs font-semibold text-slate-700">
+                    <div key={step} className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-[#F4F7FA] p-2.5 text-xs font-semibold text-slate-700">
                       <CheckCircle2 size={15} className="text-[#00a86b] shrink-0" />
                       <span>{step}</span>
                     </div>

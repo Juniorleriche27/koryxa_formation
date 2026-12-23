@@ -234,7 +234,7 @@ export default function NotificationCoachButton({ compact = false }: { compact?:
             onClick={() => setOpen(false)}
           >
             <div
-              className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 shadow-2xl"
+              className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">
@@ -272,7 +272,7 @@ export default function NotificationCoachButton({ compact = false }: { compact?:
                     className={`w-full text-left rounded-2xl border p-3.5 transition ${
                       subscribed && mode === "duolingo"
                         ? "border-2 border-[#00a86b] bg-emerald-50/70"
-                        : "border-[#dfe5d8] bg-[#faf9f5] hover:border-[#00a86b]"
+                        : "border-slate-200/80 bg-[#F4F7FA] hover:border-[#00a86b]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -297,7 +297,7 @@ export default function NotificationCoachButton({ compact = false }: { compact?:
                     className={`w-full text-left rounded-2xl border p-3.5 transition ${
                       subscribed && mode === "balanced"
                         ? "border-2 border-[#00a86b] bg-emerald-50/70"
-                        : "border-[#dfe5d8] bg-[#faf9f5] hover:border-[#00a86b]"
+                        : "border-slate-200/80 bg-[#F4F7FA] hover:border-[#00a86b]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">

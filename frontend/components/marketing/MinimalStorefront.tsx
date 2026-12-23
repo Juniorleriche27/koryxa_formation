@@ -558,7 +558,7 @@ export default function MinimalStorefront() {
                   className={`relative flex flex-col justify-between rounded-3xl border p-5 sm:p-6 transition-all ${
                     pack.featured
                       ? "border-2 border-[#00a86b] bg-white shadow-xl ring-4 ring-[#00a86b]/10"
-                      : "border-[#dfe5d8] bg-white shadow-xs hover:border-[#00a86b]/60"
+                      : "border-slate-200/80 bg-white shadow-xs hover:border-[#00a86b]/60"
                   }`}
                 >
                   {pack.featured && (
@@ -773,7 +773,7 @@ export default function MinimalStorefront() {
         </section>
 
         {/* 5. Direct Trust Bar (Payment & Sovereign Learning Guarantee) */}
-        <section className="mt-6 rounded-2xl border border-[#dfe5d8] bg-white p-3.5 sm:p-4 text-center">
+        <section className="mt-6 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 text-center">
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
             <span className="flex items-center gap-1.5">
               <Smartphone size={14} className="text-[#00a86b]" />
@@ -794,7 +794,7 @@ export default function MinimalStorefront() {
       </main>
 
       {/* 6. Footer Minimal */}
-      <footer className="border-t border-[#dfe5d8] bg-white px-4 py-4 pb-24 md:pb-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200/80 bg-white px-4 py-4 pb-24 md:pb-4 text-center text-xs text-slate-500">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-2">
           <p>© {new Date().getFullYear()} KORYXA — Pôle Formation. Tous droits réservés.</p>
           <div className="flex items-center gap-4 text-slate-600 font-medium">
