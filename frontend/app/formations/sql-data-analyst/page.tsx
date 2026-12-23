@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import CourseProgramPage from "@/components/marketing/CourseProgramPage";
 
 export default function SqlDataAnalystLandingPage() {
-  redirect("/checkout?course=sql-data-analyst");
+  return <CourseProgramPage slug="sql-data-analyst" />;
 }

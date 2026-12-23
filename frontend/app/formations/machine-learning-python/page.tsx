@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import CourseProgramPage from "@/components/marketing/CourseProgramPage";
 
 export default function MachineLearningLandingPage() {
-  redirect("/checkout?course=machine-learning-python");
+  return <CourseProgramPage slug="machine-learning-python" />;
 }

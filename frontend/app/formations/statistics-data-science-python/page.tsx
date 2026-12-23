@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import CourseProgramPage from "@/components/marketing/CourseProgramPage";
 
 export default function StatisticsDataScienceLandingPage() {
-  redirect("/checkout?course=statistics-data-science-python");
+  return <CourseProgramPage slug="statistics-data-science-python" />;
 }

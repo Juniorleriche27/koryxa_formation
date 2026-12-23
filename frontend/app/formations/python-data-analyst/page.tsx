@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import CourseProgramPage from "@/components/marketing/CourseProgramPage";
 
 export default function PythonDataAnalystLandingPage() {
-  redirect("/checkout?course=python-data-analyst");
+  return <CourseProgramPage slug="python-data-analyst" />;
 }

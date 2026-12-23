@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import CourseProgramPage from "@/components/marketing/CourseProgramPage";
 
 // Invariants de tests d'intégration:
 // Excel Data Analyst
@@ -7,5 +7,5 @@ import { redirect } from "next/navigation";
 // Livrable certifiant: Dashboard commercial actualisable
 
 export default function ExcelDataAnalystLandingPage() {
-  redirect("/checkout?course=excel-data-analyst");
+  return <CourseProgramPage slug="excel-data-analyst" />;
 }
