@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Bell, BellOff, BellRing, Check, Flame, Loader2, Send, Sparkles, X } from "lucide-react";
+import { Bell, BellOff, BellRing, Check, Clock, Flame, Loader2, Send, X } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 
 type CoachMode = "duolingo" | "balanced" | "off";
@@ -302,7 +302,7 @@ export default function NotificationCoachButton({ compact = false }: { compact?:
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-950">
-                        <Sparkles size={15} className="text-[#00a86b]" /> Mode Équilibré
+                        <Clock size={15} className="text-[#00a86b]" /> Mode Équilibré
                       </span>
                       {subscribed && mode === "balanced" && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#00a86b] px-2 py-0.5 text-[10px] font-bold text-white">

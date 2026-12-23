@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, GraduationCap, LayoutGrid, Sparkles } from "lucide-react";
+import { BookOpen, Flame, GraduationCap, LayoutGrid } from "lucide-react";
 
 const HIDDEN_PREFIXES = ["/checkout", "/login", "/register", "/admin"];
 
@@ -23,7 +23,7 @@ export default function MobileBottomNav() {
     {
       href: "/formation-gratuite",
       label: "Gratuit",
-      icon: Sparkles,
+      icon: BookOpen,
       active: pathname.startsWith("/formation-gratuite"),
     },
     {
