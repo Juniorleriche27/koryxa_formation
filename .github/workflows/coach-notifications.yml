@@ -1,0 +1,60 @@
+name: Coach KORYXA — Notifications automatiques
+
+on:
+  schedule:
+    # Matin (07h30 UTC / Togo-GMT) : Bonjour & prise de nouvelles
+    - cron: "30 7 * * *"
+    # Fin d'après-midi (17h30 UTC) : Rappel cours + relance douce si inactif
+    - cron: "30 17 * * *"
+    # Soir (21h00 UTC) : Bonne nuit
+    - cron: "0 21 * * *"
+    # Dimanche midi (12h00 UTC) : Partage / bouche-à-oreille
+    - cron: "0 12 * * 0"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Créneau à envoyer"
+        required: true
+        default: "afternoon"
+        type: choice
+        options:
+          - morning
+          - afternoon
+          - evening
+          - reengage
+          - share
+
+jobs:
+  dispatch-coach-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine notification slot
+        id: slot
+        run: |
+          if [ -n "${{ github.event.inputs.slot }}" ]; then
+            echo "value=${{ github.event.inputs.slot }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "30 7 * * *" ]; then
+            echo "value=morning" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 21 * * *" ]; then
+            echo "value=evening" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 12 * * 0" ]; then
+            echo "value=share" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=afternoon" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger Coach KORYXA backend dispatch
+        env:
+          API_URL: ${{ secrets.KORYXA_API_URL }}
+          BRIDGE_KEY: ${{ secrets.KORYXA_IDENTITY_BRIDGE_KEY }}
+          SLOT: ${{ steps.slot.outputs.value }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$BRIDGE_KEY" ]; then
+            echo "Secrets KORYXA_API_URL ou KORYXA_IDENTITY_BRIDGE_KEY non configurés — étape ignorée."
+            exit 0
+          fi
+          curl -fsS -X POST "${API_URL%/}/notifications/internal/dispatch" \
+            -H "Content-Type: application/json" \
+            -H "x-koryxa-bridge-key: ${BRIDGE_KEY}" \
+            -d "{\"slot\":\"${SLOT}\"}"
+          echo ""

@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
+import NotificationCoachButton from "@/components/pwa/NotificationCoachButton";
 
 interface CourseItem {
   id: string;
@@ -325,8 +326,9 @@ export default function MinimalStorefront() {
             </div>
           </Link>
 
-          {/* Profil utilisateur / Connexion + Installer l'app */}
+          {/* Profil utilisateur / Connexion + Coach Notifs + Installer l'app */}
           <div className="flex items-center gap-2">
+            <NotificationCoachButton compact />
             <InstallAppButton compact />
             <KoryxaUserNav variant="desktop" />
           </div>

@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.config import settings
 from app.middleware.security import SecurityHeadersMiddleware, SensitiveRouteRateLimitMiddleware
-from app.routers import auth, courses, exercises, integrations, lessons, modules, progress, projects, certificates, notebook, ai, validation, access, theory, commerce
+from app.routers import auth, courses, exercises, integrations, lessons, modules, progress, projects, certificates, notebook, ai, validation, access, theory, commerce, notifications
 
 app = FastAPI(title="KORYXA Formation API", version="1.0.0")
 
@@ -32,7 +32,8 @@ app.include_router(notebook.router,     prefix="/modules",      tags=["Notebook"
 app.include_router(ai.router,           prefix="/ai",           tags=["AI"])
 app.include_router(validation.router,   prefix="/validation",   tags=["Validation"])
 app.include_router(access.router)
-app.include_router(commerce.router,      prefix="/commerce",     tags=["Commerce"])
+app.include_router(commerce.router,      prefix="/commerce",      tags=["Commerce"])
+app.include_router(notifications.router, prefix="/notifications", tags=["Notifications"])
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):

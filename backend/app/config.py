@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     KORYXA_PAY_PROJECT_CODE: str = "koryxa-formation"
     KORYXA_PAY_PROJECT_KEY: str = ""
     KORYXA_PAY_PROVIDER: str = "leekpay"
+    VAPID_PUBLIC_KEY: str = ""
+    VAPID_PRIVATE_KEY: str = ""
+    VAPID_SUBJECT: str = "mailto:contact@koryxa.fr"
 
     @field_validator("RAG_RUNTIME_MODE")
     @classmethod

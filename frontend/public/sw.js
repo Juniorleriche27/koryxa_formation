@@ -1,5 +1,5 @@
-// KORYXA Formation Service Worker — Auto-Update PWA (Mobile & Desktop)
-const SW_VERSION = "koryxa-pwa-v1";
+// KORYXA Formation Service Worker — Auto-Update PWA + Coach Web Push (Mobile & Desktop)
+const SW_VERSION = "koryxa-pwa-v2";
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const PAGE_CACHE = `${SW_VERSION}-pages`;
 
@@ -102,4 +102,60 @@ self.addEventListener("fetch", (event) => {
       })
     );
   }
+});
+
+// Réception des notifications Push du Coach KORYXA (même application fermée)
+self.addEventListener("push", (event) => {
+  let data = {
+    title: "KORYXA Formation 🔔",
+    body: "Un petit pas de plus sur ta formation aujourd'hui !",
+    url: "/dashboard",
+    tag: "koryxa-coach",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      data = { ...data, ...parsed };
+    } catch {
+      const text = event.data.text();
+      if (text) data.body = text;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: data.icon || "/icons/icon-192.png",
+      badge: data.badge || "/icons/icon-192.png",
+      tag: data.tag || "koryxa-coach",
+      renotify: true,
+      vibrate: [120, 60, 120],
+      data: { url: data.url || "/dashboard" },
+    })
+  );
+});
+
+// Ouverture directe de la bonne page au clic sur la notification
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetPath = (event.notification.data && event.notification.data.url) || "/dashboard";
+  const targetUrl = new URL(targetPath, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+          client.navigate(targetUrl).catch(() => undefined);
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
+  );
 });
