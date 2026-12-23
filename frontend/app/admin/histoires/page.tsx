@@ -16,6 +16,7 @@ import {
   Upload,
 } from "lucide-react";
 import { FORMAT_LABELS, THEME_LABELS, TONE_LABELS } from "@/lib/storiesApi";
+import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 
 type AdminStory = {
   id: string;
@@ -350,27 +351,30 @@ export default function AdminHistoiresPage() {
             <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-black">Studio &amp; Pilotage Histoires</h1>
             <p className="text-xs text-slate-500">Connecté avec ton compte KORYXA ({adminEmail})</p>
           </div>
-          <div className="inline-flex flex-wrap rounded-xl bg-white border border-[#dfe5d8] p-1">
-            {[
-              { id: "catalog", label: `Catalogue (${stories.length})`, icon: BookOpen },
-              { id: "studio", label: "Studio Humour", icon: Flame },
-              { id: "import", label: "Import JSON", icon: Upload },
-              { id: "analytics", label: "Pilotage", icon: BarChart3 },
-            ].map((t) => {
-              const Icon = t.icon;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTab(t.id as typeof tab)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                    tab === t.id ? "bg-[#00a86b] text-white" : "text-slate-600 hover:text-slate-950"
-                  }`}
-                >
-                  <Icon size={14} /> {t.label}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex flex-wrap rounded-xl bg-white border border-[#dfe5d8] p-1">
+              {[
+                { id: "catalog", label: `Catalogue (${stories.length})`, icon: BookOpen },
+                { id: "studio", label: "Studio Humour", icon: Flame },
+                { id: "import", label: "Import JSON", icon: Upload },
+                { id: "analytics", label: "Pilotage", icon: BarChart3 },
+              ].map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id as typeof tab)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                      tab === t.id ? "bg-[#00a86b] text-white" : "text-slate-600 hover:text-slate-950"
+                    }`}
+                  >
+                    <Icon size={14} /> {t.label}
+                  </button>
+                );
+              })}
+            </div>
+            <KoryxaUserNav variant="desktop" />
           </div>
         </header>
 
