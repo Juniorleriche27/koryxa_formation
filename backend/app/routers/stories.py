@@ -23,6 +23,7 @@ from app.services.stories_generation_service import (
 from app.services.stories_import_service import import_gemini_batch
 from app.services.stories_recommendation_service import discover_one_story, recommend_stories
 from app.services.stories_repository import (
+    bulk_update_stories_status,
     get_admin_story_detail,
     get_published_series_detail,
     get_published_story_detail,
@@ -193,6 +194,27 @@ def admin_update_story(
     if not updated:
         raise HTTPException(status_code=404, detail="Histoire introuvable.")
     return updated
+
+
+@router.post("/admin/stories/bulk-status")
+def admin_bulk_update_stories_status(
+    payload: dict,
+    x_koryxa_bridge_key: str | None = Header(default=None),
+    x_koryxa_admin_email: str | None = Header(default=None),
+):
+    _require_stories_admin(x_koryxa_bridge_key, x_koryxa_admin_email)
+    editorial_status = str((payload or {}).get("editorial_status") or "published").strip().lower()
+    if editorial_status not in ("draft", "published", "archived"):
+        raise HTTPException(status_code=400, detail="Statut éditorial invalide.")
+    from_status = (payload or {}).get("from_status")
+    if from_status is not None:
+        from_status = str(from_status).strip().lower() or None
+    include_demo = bool((payload or {}).get("include_demo", False))
+    return bulk_update_stories_status(
+        editorial_status=editorial_status,
+        from_status=from_status,
+        include_demo=include_demo,
+    )
 
 
 @router.patch("/admin/stories/{story_id}/status")

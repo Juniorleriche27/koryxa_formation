@@ -602,6 +602,70 @@ def get_admin_story_detail(story_id: str, db_path: Path | None = None) -> dict[s
     }
 
 
+def bulk_update_stories_status(
+    editorial_status: str,
+    from_status: str | None = "draft",
+    include_demo: bool = False,
+    db_path: Path | None = None,
+) -> dict[str, Any]:
+    init_stories_db(db_path)
+    now = _utc_now_iso()
+    conn = _connect(db_path)
+    try:
+        where = ["1 = 1"]
+        params: list[Any] = []
+        if from_status:
+            where.append("editorial_status = ?")
+            params.append(from_status)
+        if not include_demo:
+            where.append("is_demo = 0")
+
+        rows = conn.execute(
+            f"SELECT id, series_id, published_at FROM stories WHERE {' AND '.join(where)}",
+            params,
+        ).fetchall()
+        ids = [r["id"] for r in rows]
+        if ids:
+            with conn:
+                if editorial_status == "published":
+                    conn.execute(
+                        f"UPDATE stories SET editorial_status = 'published', published_at = COALESCE(published_at, ?), updated_at = ? WHERE {' AND '.join(where)}",
+                        [now, now, *params],
+                    )
+                else:
+                    conn.execute(
+                        f"UPDATE stories SET editorial_status = ?, updated_at = ? WHERE {' AND '.join(where)}",
+                        [editorial_status, now, *params],
+                    )
+    finally:
+        conn.close()
+
+    invalidate_public_stories_cache()
+
+    if ids:
+        from app.services.stories_supabase_sync import is_supabase_stories_enabled
+
+        if is_supabase_stories_enabled():
+            try:
+                from app.database import get_service_supabase
+
+                client = get_service_supabase()
+                chunk_size = 200
+                for start in range(0, len(ids), chunk_size):
+                    chunk = ids[start : start + chunk_size]
+                    patch_data: dict[str, Any] = {
+                        "editorial_status": editorial_status,
+                        "updated_at": now,
+                    }
+                    if editorial_status == "published":
+                        patch_data["published_at"] = now
+                    client.table("stories").update(patch_data).in_("id", chunk).execute()
+            except Exception:
+                pass
+
+    return {"updated_count": len(ids), "editorial_status": editorial_status}
+
+
 def update_story_status(story_id: str, editorial_status: str, db_path: Path | None = None) -> dict[str, Any] | None:
     init_stories_db(db_path)
     now = _utc_now_iso()
