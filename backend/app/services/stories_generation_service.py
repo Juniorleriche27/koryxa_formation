@@ -435,44 +435,94 @@ class MultiProviderStoryLLMProvider(StoryGenerationProvider):
             user_prompt=user_prompt,
             preferred_provider=request.preferred_provider,
             temperature=0.92,
-            max_tokens=1500,
+            max_tokens=1800,
         )
         self.provider_name = provider_used
         self.model_name = model_used
 
-        raw_chars = parsed.get("characters") or []
+        # Certains modèles enveloppent la réponse dans {"stories": [{...}]} ou {"story": {...}}
+        if isinstance(parsed.get("stories"), list) and parsed["stories"] and isinstance(parsed["stories"][0], dict):
+            parsed = parsed["stories"][0]
+        elif isinstance(parsed.get("story"), dict):
+            parsed = parsed["story"]
+
+        raw_chars = parsed.get("characters") or parsed.get("personnages") or []
         char_id_map: dict[str, str] = {}
+        char_name_map: dict[str, str] = {}
         normalized_chars = []
         for idx, ch in enumerate(raw_chars[:8], start=1):
+            if isinstance(ch, str):
+                ch = {"id": f"CHAR-{idx:02d}", "name": ch}
+            if not isinstance(ch, dict):
+                continue
             old_id = str(ch.get("id") or f"CHAR-{idx:02d}")
             new_id = f"CHAR-{story_id}-{idx:02d}"
+            name = str(ch.get("name") or ch.get("nom") or f"Personnage {idx}")[:80]
             char_id_map[old_id] = new_id
+            char_name_map[name.strip().lower()] = new_id
             normalized_chars.append(
                 {
                     "id": new_id,
-                    "name": str(ch.get("name") or f"Personnage {idx}")[:80],
+                    "name": name,
                     "role": str(ch.get("role") or "Protagoniste")[:120],
                     "traits": [str(t)[:60] for t in (ch.get("traits") or [])[:5]],
                 }
             )
 
-        raw_blocks = parsed.get("content_blocks") or []
+        raw_blocks = (
+            parsed.get("content_blocks")
+            or parsed.get("blocks")
+            or parsed.get("messages")
+            or parsed.get("dialogue")
+            or parsed.get("dialogues")
+            or parsed.get("conversation")
+            or []
+        )
         normalized_blocks = []
-        for blk in raw_blocks:
+        for idx, blk in enumerate(raw_blocks):
+            if isinstance(blk, str) and blk.strip():
+                btype = "message" if request.narrative_format == "chat" else "narration"
+                sp = normalized_chars[idx % len(normalized_chars)]["id"] if (btype == "message" and normalized_chars) else None
+                normalized_blocks.append({"type": btype, "speaker_id": sp, "text": blk.strip()})
+                continue
+            if not isinstance(blk, dict):
+                continue
             btype = str(blk.get("type") or "dialogue").strip().lower()
             if request.narrative_format == "chat":
                 btype = "message"
             elif btype not in ("narration", "dialogue", "message"):
                 btype = "dialogue"
-            raw_sp = blk.get("speaker_id")
-            mapped_sp = char_id_map.get(str(raw_sp)) if raw_sp else None
+            raw_sp = blk.get("speaker_id") or blk.get("speaker") or blk.get("character_id") or blk.get("sender")
+            mapped_sp = None
+            if raw_sp:
+                sp_str = str(raw_sp).strip()
+                mapped_sp = char_id_map.get(sp_str) or char_name_map.get(sp_str.lower())
             if btype in ("dialogue", "message") and not mapped_sp and normalized_chars:
-                mapped_sp = normalized_chars[0]["id"]
+                mapped_sp = normalized_chars[idx % len(normalized_chars)]["id"]
             if btype == "narration":
                 mapped_sp = None
-            text = str(blk.get("text") or "").strip()
+            text = str(
+                blk.get("text")
+                or blk.get("content")
+                or blk.get("message")
+                or blk.get("line")
+                or blk.get("texte")
+                or ""
+            ).strip()
             if text:
                 normalized_blocks.append({"type": btype, "speaker_id": mapped_sp, "text": text})
+
+        if not normalized_blocks:
+            fallback_text = str(parsed.get("text") or parsed.get("content") or parsed.get("body") or "").strip()
+            if fallback_text:
+                btype = "message" if request.narrative_format == "chat" else "narration"
+                sp = normalized_chars[0]["id"] if (btype == "message" and normalized_chars) else None
+                normalized_blocks.append({"type": btype, "speaker_id": sp, "text": fallback_text})
+
+        if not normalized_blocks:
+            raise ValueError(
+                f"Le modèle ({provider_used}/{model_used}) a renvoyé un JSON sans blocs exploitables. Clés reçues : {list(parsed.keys())}"
+            )
 
         ending = str(parsed.get("ending_type") or "comic_reversal")
         valid_endings = {
