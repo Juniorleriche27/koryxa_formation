@@ -81,10 +81,9 @@ function formatRate(r: { numerator: number; denominator: number; rate: number | 
 
 export default function AdminHistoiresPage() {
   const [authChecked, setAuthChecked] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [authorized, setAuthorized] = useState(false);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginSecret, setLoginSecret] = useState("");
-  const [loginError, setLoginError] = useState("");
 
   const [tab, setTab] = useState<"catalog" | "studio" | "import" | "analytics">("catalog");
   const [stories, setStories] = useState<AdminStory[]>([]);
@@ -143,8 +142,10 @@ export default function AdminHistoiresPage() {
       .then(async (res) => {
         if (res.ok) {
           const d = await res.json();
-          if (d?.authenticated && d?.email) {
-            setAdminEmail(d.email);
+          setLoggedIn(Boolean(d?.logged_in));
+          setAuthorized(Boolean(d?.authorized));
+          setAdminEmail(d?.email || null);
+          if (d?.logged_in && d?.authorized && d?.email) {
             await loadStories();
           }
         }
@@ -160,36 +161,13 @@ export default function AdminHistoiresPage() {
   }, []);
 
   useEffect(() => {
-    if (adminEmail && tab === "analytics") {
+    if (authorized && tab === "analytics") {
       loadAnalytics(includeDemoAnalytics);
     }
-    if (adminEmail && tab === "studio") {
+    if (authorized && tab === "studio") {
       loadProvidersStatus();
     }
-  }, [adminEmail, tab, includeDemoAnalytics, loadAnalytics, loadProvidersStatus]);
-
-  async function handleAdminLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setLoginError("");
-    const res = await fetch("/api/admin/stories-session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: loginEmail, secret: loginSecret }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setLoginError(data.detail || "Identifiants administrateur invalides.");
-      return;
-    }
-    setAdminEmail(data.email || loginEmail);
-    await loadStories();
-  }
-
-  async function handleAdminLogout() {
-    await fetch("/api/admin/stories-session", { method: "DELETE" });
-    setAdminEmail(null);
-    setStories([]);
-  }
+  }, [authorized, tab, includeDemoAnalytics, loadAnalytics, loadProvidersStatus]);
 
   async function handleImport(dryRun: boolean) {
     setImportError("");
@@ -317,48 +295,46 @@ export default function AdminHistoiresPage() {
     return <div className="min-h-screen bg-[#faf9f5] p-8 text-center text-xs font-bold text-slate-500">Vérification...</div>;
   }
 
-  if (!adminEmail) {
+  if (!loggedIn) {
     return (
       <main className="min-h-screen bg-[#faf9f5] flex items-center justify-center p-4">
-        <form
-          onSubmit={handleAdminLogin}
-          className="w-full max-w-md rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-sm space-y-4"
-        >
+        <div className="w-full max-w-md rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-sm space-y-4 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold text-white">
             <LockKeyhole size={12} /> Administration Histoires
           </span>
-          <h1 className="font-serif text-2xl font-black text-slate-950">Connexion éditoriale</h1>
+          <h1 className="font-serif text-2xl font-black text-slate-950">Connexion KORYXA requise</h1>
           <p className="text-xs text-slate-500">
-            Accès réservé uniquement aux emails déclarés dans la table <code>story_admin_emails</code> de la base de données.
+            Connecte-toi avec ton compte KORYXA habituel. L&apos;accès est accordé automatiquement aux emails déclarés dans la base de données.
           </p>
-          <label className="block text-xs font-bold text-slate-700">
-            Email administrateur
-            <input
-              type="email"
-              required
-              value={loginEmail}
-              onChange={(e) => setLoginEmail(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#dfe5d8] px-3.5 py-2.5 text-sm"
-            />
-          </label>
-          <label className="block text-xs font-bold text-slate-700">
-            Clé secrète admin
-            <input
-              type="password"
-              required
-              value={loginSecret}
-              onChange={(e) => setLoginSecret(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#dfe5d8] px-3.5 py-2.5 text-sm"
-            />
-          </label>
-          {loginError && <p className="text-xs font-bold text-red-600">{loginError}</p>}
-          <button
-            type="submit"
-            className="w-full rounded-xl bg-[#00a86b] py-3 text-sm font-bold text-white hover:bg-[#008b58]"
+          <Link
+            href="/login?redirect=/admin/histoires"
+            className="block w-full rounded-xl bg-[#00a86b] py-3 text-sm font-bold text-white hover:bg-[#008b58]"
           >
-            Ouvrir le back-office Histoires
-          </button>
-        </form>
+            Se connecter avec KORYXA
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (!authorized) {
+    return (
+      <main className="min-h-screen bg-[#faf9f5] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-sm space-y-4 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-[11px] font-bold text-red-700">
+            <LockKeyhole size={12} /> Accès refusé
+          </span>
+          <h1 className="font-serif text-2xl font-black text-slate-950">Compte non autorisé</h1>
+          <p className="text-xs text-slate-600">
+            Le compte connecté (<strong>{adminEmail}</strong>) n&apos;est pas déclaré dans la table <code>story_admin_emails</code>.
+          </p>
+          <Link
+            href="/histoires"
+            className="inline-block rounded-xl border border-[#dfe5d8] px-5 py-2.5 text-xs font-bold text-slate-700 hover:border-[#00a86b]"
+          >
+            Retour aux Histoires
+          </Link>
+        </div>
       </main>
     );
   }
@@ -372,12 +348,7 @@ export default function AdminHistoiresPage() {
               <ArrowLeft size={14} /> Voir l&apos;espace public Histoires
             </Link>
             <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-black">Studio &amp; Pilotage Histoires</h1>
-            <p className="text-xs text-slate-500">
-              Connecté en tant que {adminEmail} ·{" "}
-              <button type="button" onClick={handleAdminLogout} className="underline hover:text-red-600">
-                Déconnexion
-              </button>
-            </p>
+            <p className="text-xs text-slate-500">Connecté avec ton compte KORYXA ({adminEmail})</p>
           </div>
           <div className="inline-flex flex-wrap rounded-xl bg-white border border-[#dfe5d8] p-1">
             {[
