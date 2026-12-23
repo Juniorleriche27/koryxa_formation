@@ -462,23 +462,23 @@ export default function AdminHistoiresPage() {
   }
 
   if (!authChecked) {
-    return <div className="min-h-screen bg-[#faf9f5] p-8 text-center text-xs font-bold text-slate-500">Vérification...</div>;
+    return <div className="min-h-screen bg-[#F4F7FA] p-8 text-center text-xs font-bold text-slate-500">Vérification...</div>;
   }
 
   if (!loggedIn) {
     return (
-      <main className="min-h-screen bg-[#faf9f5] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-sm space-y-4 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold text-white">
+      <main className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-[0_8px_30px_rgba(11,37,69,0.08)] space-y-4 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2545] px-3 py-1 text-[11px] font-bold text-white">
             <LockKeyhole size={12} /> Administration Histoires
           </span>
-          <h1 className="font-serif text-2xl font-black text-slate-950">Connexion KORYXA requise</h1>
+          <h1 className="text-2xl font-black text-[#0B2545]">Connexion KORYXA requise</h1>
           <p className="text-xs text-slate-500">
             Connecte-toi avec ton compte KORYXA habituel. L&apos;accès est accordé automatiquement aux emails déclarés dans la base de données.
           </p>
           <Link
             href="/login?redirect=/admin/histoires"
-            className="block w-full rounded-xl bg-[#00a86b] py-3 text-sm font-bold text-white hover:bg-[#008b58]"
+            className="block w-full rounded-full bg-[#00a86b] py-3 text-sm font-bold text-white hover:bg-[#008b58]"
           >
             Se connecter avec KORYXA
           </Link>
@@ -489,18 +489,18 @@ export default function AdminHistoiresPage() {
 
   if (!authorized) {
     return (
-      <main className="min-h-screen bg-[#faf9f5] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-sm space-y-4 text-center">
+      <main className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-[0_8px_30px_rgba(11,37,69,0.08)] space-y-4 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-[11px] font-bold text-red-700">
             <LockKeyhole size={12} /> Accès refusé
           </span>
-          <h1 className="font-serif text-2xl font-black text-slate-950">Compte non autorisé</h1>
+          <h1 className="text-2xl font-black text-[#0B2545]">Compte non autorisé</h1>
           <p className="text-xs text-slate-600">
             Le compte connecté (<strong>{adminEmail}</strong>) n&apos;est pas déclaré dans la table <code>story_admin_emails</code>.
           </p>
           <Link
             href="/histoires"
-            className="inline-block rounded-xl border border-[#dfe5d8] px-5 py-2.5 text-xs font-bold text-slate-700 hover:border-[#00a86b]"
+            className="inline-block rounded-full border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-700 hover:border-[#00a86b]"
           >
             Retour aux Histoires
           </Link>
@@ -510,15 +510,17 @@ export default function AdminHistoiresPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#faf9f5] text-slate-950 p-4 sm:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
+    <main className="min-h-screen bg-[#F4F7FA] text-[#0B2545] p-4 sm:p-8">
+      <div className="mx-auto max-w-6xl space-y-5">
         <header className="space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div>
               <Link href="/histoires" className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#008b58]">
                 <ArrowLeft size={14} /> Voir l&apos;espace public Histoires
               </Link>
-              <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-black">Studio &amp; Pilotage Histoires</h1>
+              <h1 className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-[#0B2545]">
+                Studio &amp; Pilotage Histoires
+              </h1>
               <p className="text-xs text-slate-500">Connecté avec ton compte KORYXA ({adminEmail})</p>
             </div>
             <div className="shrink-0">
@@ -526,7 +528,7 @@ export default function AdminHistoiresPage() {
             </div>
           </div>
 
-          <div className="inline-flex flex-wrap rounded-xl bg-white border border-[#dfe5d8] p-1">
+          <div className="inline-flex flex-wrap rounded-2xl bg-white shadow-[0_2px_12px_rgba(11,37,69,0.06)] p-1.5 gap-1">
             {[
               { id: "catalog", label: `Catalogue (${stories.length})`, icon: BookOpen },
               { id: "write", label: "Écrire / Coller", icon: PenLine },
@@ -540,8 +542,8 @@ export default function AdminHistoiresPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id as typeof tab)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
-                    tab === t.id ? "bg-[#00a86b] text-white" : "text-slate-600 hover:text-slate-950"
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                    tab === t.id ? "bg-[#0B2545] text-white shadow-xs" : "text-slate-600 hover:bg-[#F4F7FA] hover:text-[#0B2545]"
                   }`}
                 >
                   <Icon size={14} /> {t.label}
@@ -629,11 +631,11 @@ export default function AdminHistoiresPage() {
               stories
                 .filter((s) => (statusFilter === "all" ? true : s.editorial_status === statusFilter))
                 .map((s) => (
-                <div key={s.id} className="rounded-2xl border border-[#dfe5d8] bg-white p-4 sm:p-5 shadow-xs">
+                <div key={s.id} className="rounded-2xl bg-white p-4 sm:p-5 shadow-[0_2px_14px_rgba(11,37,69,0.06)]">
                   <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">{s.id} · v{s.version}</span>
+                        <span className="rounded-md bg-[#F4F7FA] px-2 py-0.5 text-slate-700">{s.id} · v{s.version}</span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 uppercase ${
                             s.editorial_status === "published"
@@ -650,11 +652,14 @@ export default function AdminHistoiresPage() {
                         </span>
                         {s.is_demo && <span className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-amber-700">DÉMO</span>}
                       </div>
-                      <h2 className="mt-2 font-serif text-lg font-extrabold text-slate-950">{s.title}</h2>
+                      <h2 className="mt-2 text-base sm:text-lg font-extrabold text-[#0B2545]">{s.title}</h2>
                       <p className="mt-1 text-xs text-slate-600">{s.hook}</p>
-                      <p className="mt-2 text-[11px] text-slate-400">
-                        Signature interne : <code>{s.plot_signature || "—"}</code> · Provenance : <code>{String(s.provenance?.batch_id || "—")}</code>
-                      </p>
+                      <details className="mt-2 text-[11px] text-slate-400">
+                        <summary className="cursor-pointer font-semibold hover:text-slate-600">
+                          Infos internes · Source : {String(s.provenance?.batch_id || s.provenance?.source || "—")}
+                        </summary>
+                        <p className="mt-1 break-words">{s.plot_signature || "—"}</p>
+                      </details>
                       {s.similarity_warnings?.length > 0 && (
                         <p className="mt-1 text-[11px] font-bold text-amber-700">
                           ⚠️ {s.similarity_warnings.map((w) => w.message).join(" | ")}
