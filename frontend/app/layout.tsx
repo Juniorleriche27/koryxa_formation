@@ -86,9 +86,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         rel="noreferrer"
         aria-label="Besoin d’aide ?"
         title="Besoin d'aide ?"
-        className="fixed bottom-20 right-4 md:bottom-5 md:right-5 z-[70] inline-flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-emerald-400/30 bg-[#00a86b] text-white shadow-xl shadow-emerald-900/25 transition-all duration-200 hover:-translate-y-1 hover:bg-[#008b58] hover:shadow-2xl hover:shadow-emerald-900/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a86b] focus-visible:ring-offset-2"
+        className="fixed bottom-[76px] right-3 md:bottom-5 md:right-5 z-[55] inline-flex h-11 w-11 md:h-13 md:w-13 items-center justify-center rounded-full border border-white/25 bg-[#0B2545] text-white shadow-lg shadow-slate-900/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#00a86b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a86b] focus-visible:ring-offset-2"
       >
-        <MessageCircle size={24} aria-hidden="true" />
+        <MessageCircle size={20} aria-hidden="true" />
       </a>
       <ApiWakeStatus />
     </PwaProvider>

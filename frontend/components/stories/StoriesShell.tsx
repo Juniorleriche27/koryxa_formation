@@ -21,7 +21,7 @@ import InstallAppButton from "@/components/pwa/InstallAppButton";
 import NotificationCoachButton from "@/components/pwa/NotificationCoachButton";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 
-const SIDEBAR_THEMES = ["work", "couple", "neighborhood", "family", "money", "digital_life"];
+const SIDEBAR_THEMES = ["couple", "work", "family", "money", "neighborhood", "digital_life"];
 
 export default function StoriesShell({
   children,
@@ -53,29 +53,27 @@ export default function StoriesShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col antialiased">
-      {/* Topbar fixe (PC & Mobile) */}
-      <header className="sticky top-0 z-40 border-b border-[#dfe5d8] bg-white/95 backdrop-blur-md px-3 sm:px-6 py-2.5">
+    <div className="min-h-screen bg-[#F4F7FA] text-[#0B2545] flex flex-col antialiased">
+      {/* Topbar épurée style app native */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_10px_rgba(11,37,69,0.04)] px-3.5 sm:px-6 py-2.5">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2 group" aria-label="KORYXA">
-              <span className="relative flex h-8 w-8 overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs">
-                <Image
-                  src="/assets/brand/koryxa-formation-logo.webp"
-                  alt="KORYXA"
-                  width={32}
-                  height={32}
-                  className="h-full w-full object-contain"
-                />
+          <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="KORYXA">
+            <span className="relative flex h-9 w-9 overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 shadow-xs">
+              <Image
+                src="/assets/brand/koryxa-formation-logo.webp"
+                alt="KORYXA"
+                width={36}
+                height={36}
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <div className="flex flex-col leading-none">
+              <span className="text-base font-black tracking-tight text-[#0B2545]">
+                KORY<span className="text-[#00a86b]">XA</span>
               </span>
-              <div className="flex flex-col leading-none">
-                <span className="text-base sm:text-lg font-black tracking-tight text-slate-900">
-                  KORY<span className="text-[#00a86b]">XA</span>
-                </span>
-                <span className="text-[10px] font-bold text-[#008b58]">Histoires</span>
-              </div>
-            </Link>
-          </div>
+              <span className="text-[11px] font-semibold text-slate-500">Histoires</span>
+            </div>
+          </Link>
 
           {onSearchChange && (
             <div className="hidden md:flex flex-1 max-w-md relative">
@@ -84,8 +82,8 @@ export default function StoriesShell({
                 type="search"
                 value={searchValue || ""}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Rechercher un titre, une accroche, un mot-clé..."
-                className="w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] pl-9 pr-3.5 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#00a86b] focus:bg-white transition"
+                placeholder="Rechercher une histoire, un thème..."
+                className="w-full rounded-full border border-slate-200 bg-[#F4F7FA] pl-10 pr-4 py-2 text-xs font-medium text-[#0B2545] placeholder:text-slate-400 focus:border-[#00a86b] focus:bg-white focus:outline-none transition"
               />
             </div>
           )}
@@ -98,17 +96,18 @@ export default function StoriesShell({
         </div>
       </header>
 
-      {/* Corps : Sidebar gauche sur PC + Contenu principal */}
+      {/* Corps : Sidebar gauche PC + Contenu principal */}
       <div className="mx-auto flex w-full max-w-7xl flex-1">
-        <aside className="hidden lg:flex w-64 shrink-0 flex-col justify-between border-r border-[#dfe5d8] bg-white/70 p-4 sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto">
+        <aside className="hidden lg:flex w-64 shrink-0 flex-col justify-between border-r border-slate-200/70 bg-white p-4 sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto">
           <div className="space-y-6">
             <nav className="space-y-1" aria-label="Navigation Histoires">
               <Link
                 href="/histoires"
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition ${
+                onClick={() => onSelectTheme?.("")}
+                className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
                   pathname === "/histoires" && !activeTheme
-                    ? "bg-[#00a86b]/15 text-[#008b58]"
-                    : "text-slate-700 hover:bg-slate-100"
+                    ? "bg-[#0B2545] text-white shadow-sm"
+                    : "text-slate-700 hover:bg-[#F4F7FA]"
                 }`}
               >
                 <Compass size={16} /> Découvrir
@@ -117,46 +116,46 @@ export default function StoriesShell({
                 type="button"
                 onClick={handleDiscover}
                 disabled={discovering}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-[#008b58] transition"
+                className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-[#F4F7FA] transition disabled:opacity-50 text-left"
               >
                 <Shuffle size={16} className="text-[#00a86b]" />
-                {discovering ? "Sélection..." : "Me surprendre"}
+                {discovering ? "Recherche..." : "Me surprendre"}
               </button>
               <Link
                 href="/histoires#series"
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
+                className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-[#F4F7FA] transition"
               >
-                <Layers3 size={16} /> Séries à épisodes
+                <Layers3 size={16} className="text-indigo-600" /> Séries à épisodes
               </Link>
             </nav>
 
             <div>
               <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Thèmes populaires
+                Thèmes
               </p>
               <div className="mt-2 space-y-1">
-                {SIDEBAR_THEMES.map((theme) => {
-                  const isActive = activeTheme === theme;
+                {SIDEBAR_THEMES.map((t) => {
+                  const selected = activeTheme === t;
                   return onSelectTheme ? (
                     <button
-                      key={theme}
+                      key={t}
                       type="button"
-                      onClick={() => onSelectTheme(isActive ? "" : theme)}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                        isActive
-                          ? "bg-slate-900 text-white"
-                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                      onClick={() => onSelectTheme(selected ? "" : t)}
+                      className={`w-full text-left rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                        selected
+                          ? "bg-[#00a86b] text-white shadow-xs"
+                          : "text-slate-600 hover:bg-[#F4F7FA]"
                       }`}
                     >
-                      <span>{THEME_LABELS[theme]}</span>
+                      {THEME_LABELS[t]}
                     </button>
                   ) : (
                     <Link
-                      key={theme}
-                      href={`/histoires?theme=${encodeURIComponent(theme)}`}
-                      className="flex items-center rounded-xl px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-950 transition"
+                      key={t}
+                      href={`/histoires?theme=${t}`}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-[#F4F7FA]"
                     >
-                      {THEME_LABELS[theme]}
+                      {THEME_LABELS[t]}
                     </Link>
                   );
                 })}
@@ -164,32 +163,30 @@ export default function StoriesShell({
             </div>
           </div>
 
-          {/* Passerelle discrète vers KORYXA Formation */}
-          <div className="mt-6 rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-3.5">
-            <p className="text-[11px] font-extrabold text-slate-900 flex items-center gap-1.5">
-              <GraduationCap size={14} className="text-[#00a86b]" /> KORYXA Formation
-            </p>
-            <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">
-              Envie d&apos;apprendre Python, Excel ou la Data gratuitement ?
-            </p>
-            <div className="mt-2.5 flex flex-col gap-1.5">
-              <Link
-                href="/formation-gratuite"
-                className="inline-flex items-center justify-center rounded-lg bg-[#00a86b] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#008b58] transition"
-              >
-                Essai gratuit (0 FCFA)
-              </Link>
-              <Link
-                href="/"
-                className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-[#008b58]"
-              >
-                <BookOpen size={12} /> Voir le catalogue
-              </Link>
+          <div className="rounded-2xl bg-gradient-to-br from-[#0B2545] to-[#133b6b] p-4 text-white space-y-2.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+              <GraduationCap size={16} />
+              <span>KORYXA Formation</span>
             </div>
+            <p className="text-[11px] leading-relaxed text-slate-200">
+              Découvre notre formation Data &amp; Python offerte (0 FCFA).
+            </p>
+            <Link
+              href="/formation-gratuite"
+              className="block w-full rounded-xl bg-[#00a86b] py-2 text-center text-xs font-bold text-white hover:bg-[#008b58] transition"
+            >
+              Essai gratuit
+            </Link>
+            <Link
+              href="/"
+              className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-300 hover:text-white"
+            >
+              <BookOpen size={12} /> Voir les formations
+            </Link>
           </div>
         </aside>
 
-        <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 sm:py-8 pb-24 md:pb-12">
+        <main className="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 md:pb-12">
           {children}
         </main>
       </div>

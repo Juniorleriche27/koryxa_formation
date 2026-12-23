@@ -16,7 +16,7 @@ export default function MobileBottomNav() {
   const items = [
     {
       href: "/",
-      label: "Catalogue",
+      label: "Formations",
       icon: LayoutGrid,
       active: pathname === "/" || pathname.startsWith("/formations"),
     },
@@ -47,29 +47,29 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Navigation principale mobile"
-      className="md:hidden fixed bottom-0 inset-x-0 z-[60] border-t border-[#dfe5d8] bg-white/95 backdrop-blur-lg shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-[60] bg-[#0B2545] text-white shadow-[0_-8px_28px_rgba(11,37,69,0.22)] pb-[env(safe-area-inset-bottom)] rounded-t-2xl"
     >
-      <div className="grid grid-cols-4 h-16 max-w-lg mx-auto px-1">
+      <div className="grid grid-cols-4 h-16 max-w-lg mx-auto px-2">
         {items.map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-1 rounded-xl transition-colors ${
+              className={`flex flex-col items-center justify-center gap-1 transition-colors ${
                 item.active
-                  ? "text-[#008b58]"
-                  : "text-slate-500 hover:text-slate-900"
+                  ? "text-[#34d399]"
+                  : "text-slate-300/80 hover:text-white"
               }`}
             >
               <span
-                className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                  item.active ? "bg-[#00a86b]/15 text-[#008b58]" : ""
+                className={`flex h-7 w-11 items-center justify-center rounded-full transition-all ${
+                  item.active ? "bg-[#00a86b]/25 text-[#34d399]" : ""
                 }`}
               >
-                <Icon size={18} strokeWidth={item.active ? 2.4 : 2} />
+                <Icon size={19} strokeWidth={item.active ? 2.4 : 1.9} />
               </span>
-              <span className={`text-[10px] leading-none ${item.active ? "font-extrabold" : "font-semibold"}`}>
+              <span className={`text-[10px] leading-none tracking-tight ${item.active ? "font-bold text-white" : "font-medium"}`}>
                 {item.label}
               </span>
             </Link>
