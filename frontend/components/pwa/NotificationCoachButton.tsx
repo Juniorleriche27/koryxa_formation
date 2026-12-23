@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Bell, BellOff, BellRing, Check, Flame, Loader2, Send, Sparkles, X } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
 
@@ -167,7 +168,7 @@ export default function NotificationCoachButton({ compact = false }: { compact?:
         kind: "ok",
         text:
           targetMode === "duolingo"
-            ? "Mode Coach Duolingo activé 🔥 ! Tu recevras nos rappels (Bonjour, cours, bonne nuit)."
+            ? "Mode Coach Quotidien activé 🔥 ! Tu recevras nos rappels (Bonjour, cours, bonne nuit)."
             : "Mode Équilibré activé ✨ ! Tu recevras 1 rappel motivant par jour.",
       });
     } catch {
@@ -225,143 +226,146 @@ export default function NotificationCoachButton({ compact = false }: { compact?:
         )}
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="w-full max-w-md rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+            onClick={() => setOpen(false)}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008b58]">
-                  <BellRing size={12} /> Coach KORYXA
-                </span>
-                <h3 className="mt-2 text-lg font-extrabold text-slate-950 leading-snug">
-                  Ne lâche plus jamais ta formation
-                </h3>
-                <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                  Reçois des messages chaleureux et motivants directement sur ton téléphone ou PC (même quand l&apos;app est fermée).
-                </p>
+            <div
+              className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008b58]">
+                    <BellRing size={12} /> Coach KORYXA
+                  </span>
+                  <h3 className="mt-2 text-lg font-extrabold text-slate-950 leading-snug">
+                    Ne lâche plus jamais ta formation
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                    Reçois des messages chaleureux et motivants directement sur ton téléphone ou PC (même quand l&apos;app est fermée).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Fermer"
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X size={18} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Fermer"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X size={18} />
-              </button>
+
+              {!supported ? (
+                <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 leading-relaxed">
+                  <strong>Astuce iPhone / iPad :</strong> installe d&apos;abord KORYXA sur ton écran d&apos;accueil (<em>Partager → Sur l&apos;écran d&apos;accueil</em>), puis ouvre l&apos;application pour activer les notifications push.
+                </div>
+              ) : (
+                <div className="mt-4 space-y-2.5">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => saveSubscription("duolingo", !subscribed)}
+                    className={`w-full text-left rounded-2xl border p-3.5 transition ${
+                      subscribed && mode === "duolingo"
+                        ? "border-2 border-[#00a86b] bg-emerald-50/70"
+                        : "border-[#dfe5d8] bg-[#faf9f5] hover:border-[#00a86b]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-950">
+                        <Flame size={15} className="text-amber-500" /> Mode Coach Quotidien (Recommandé)
+                      </span>
+                      {subscribed && mode === "duolingo" && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#00a86b] px-2 py-0.5 text-[10px] font-bold text-white">
+                          <Check size={11} /> Actif
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">
+                      Bonjour le matin ☀️, rappel de cours &amp; relance si tu t&apos;arrêtes 👀, bonne nuit le soir 🌙 et partage hebdo.
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => saveSubscription("balanced", !subscribed)}
+                    className={`w-full text-left rounded-2xl border p-3.5 transition ${
+                      subscribed && mode === "balanced"
+                        ? "border-2 border-[#00a86b] bg-emerald-50/70"
+                        : "border-[#dfe5d8] bg-[#faf9f5] hover:border-[#00a86b]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-950">
+                        <Sparkles size={15} className="text-[#00a86b]" /> Mode Équilibré
+                      </span>
+                      {subscribed && mode === "balanced" && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#00a86b] px-2 py-0.5 text-[10px] font-bold text-white">
+                          <Check size={11} /> Actif
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">
+                      1 rappel motivant par jour en fin d&apos;après-midi + relance douce si tu t&apos;absentes.
+                    </p>
+                  </button>
+
+                  {subscribed && (
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={testing || busy}
+                        onClick={sendTest}
+                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 text-xs font-bold text-white hover:bg-[#00a86b] transition disabled:opacity-60"
+                      >
+                        {testing ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                        Recevoir une notif test
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => saveSubscription("off", false)}
+                        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-red-300 hover:text-red-600 transition"
+                      >
+                        <BellOff size={14} /> Couper
+                      </button>
+                    </div>
+                  )}
+
+                  {busy && (
+                    <div className="flex items-center justify-center gap-2 py-1 text-xs font-semibold text-slate-500">
+                      <Loader2 size={14} className="animate-spin text-[#00a86b]" /> Activation en cours...
+                    </div>
+                  )}
+
+                  {permission === "denied" && (
+                    <p className="text-[11px] font-semibold text-amber-700">
+                      Les notifications sont bloquées par ton navigateur : clique sur le cadenas à côté de l&apos;adresse du site pour les autoriser.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {feedback && (
+                <div
+                  className={`mt-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
+                    feedback.kind === "ok"
+                      ? "border border-emerald-200 bg-emerald-50 text-[#008b58]"
+                      : "border border-red-200 bg-red-50 text-red-700"
+                  }`}
+                >
+                  {feedback.text}
+                </div>
+              )}
             </div>
-
-            {!supported ? (
-              <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 leading-relaxed">
-                <strong>Astuce iPhone / iPad :</strong> installe d&apos;abord KORYXA sur ton écran d&apos;accueil (<em>Partager → Sur l&apos;écran d&apos;accueil</em>), puis ouvre l&apos;application pour activer les notifications push.
-              </div>
-            ) : (
-              <div className="mt-4 space-y-2.5">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => saveSubscription("duolingo", !subscribed)}
-                  className={`w-full text-left rounded-2xl border p-3.5 transition ${
-                    subscribed && mode === "duolingo"
-                      ? "border-2 border-[#00a86b] bg-emerald-50/70"
-                      : "border-[#dfe5d8] bg-[#faf9f5] hover:border-[#00a86b]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-950">
-                      <Flame size={15} className="text-amber-500" /> Mode Coach Duolingo (Recommandé)
-                    </span>
-                    {subscribed && mode === "duolingo" && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#00a86b] px-2 py-0.5 text-[10px] font-bold text-white">
-                        <Check size={11} /> Actif
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">
-                    Bonjour le matin ☀️, rappel de cours &amp; relance si tu t&apos;arrêtes 👀, bonne nuit le soir 🌙 et partage hebdo.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => saveSubscription("balanced", !subscribed)}
-                  className={`w-full text-left rounded-2xl border p-3.5 transition ${
-                    subscribed && mode === "balanced"
-                      ? "border-2 border-[#00a86b] bg-emerald-50/70"
-                      : "border-[#dfe5d8] bg-[#faf9f5] hover:border-[#00a86b]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-950">
-                      <Sparkles size={15} className="text-[#00a86b]" /> Mode Équilibré
-                    </span>
-                    {subscribed && mode === "balanced" && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#00a86b] px-2 py-0.5 text-[10px] font-bold text-white">
-                        <Check size={11} /> Actif
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">
-                    1 rappel motivant par jour en fin d&apos;après-midi + relance douce si tu t&apos;absentes.
-                  </p>
-                </button>
-
-                {subscribed && (
-                  <div className="flex items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      disabled={testing || busy}
-                      onClick={sendTest}
-                      className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 text-xs font-bold text-white hover:bg-[#00a86b] transition disabled:opacity-60"
-                    >
-                      {testing ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                      Recevoir une notif test
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => saveSubscription("off", false)}
-                      className="inline-flex min-h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 hover:border-red-300 hover:text-red-600 transition"
-                    >
-                      <BellOff size={14} /> Couper
-                    </button>
-                  </div>
-                )}
-
-                {busy && (
-                  <div className="flex items-center justify-center gap-2 py-1 text-xs font-semibold text-slate-500">
-                    <Loader2 size={14} className="animate-spin text-[#00a86b]" /> Activation en cours...
-                  </div>
-                )}
-
-                {permission === "denied" && (
-                  <p className="text-[11px] font-semibold text-amber-700">
-                    Les notifications sont bloquées par ton navigateur : clique sur le cadenas à côté de l&apos;adresse du site pour les autoriser.
-                  </p>
-                )}
-              </div>
-            )}
-
-            {feedback && (
-              <div
-                className={`mt-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
-                  feedback.kind === "ok"
-                    ? "border border-emerald-200 bg-emerald-50 text-[#008b58]"
-                    : "border border-red-200 bg-red-50 text-red-700"
-                }`}
-              >
-                {feedback.text}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
