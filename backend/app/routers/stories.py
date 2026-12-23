@@ -26,6 +26,7 @@ from app.services.stories_repository import (
     get_admin_story_detail,
     get_published_series_detail,
     get_published_story_detail,
+    is_authorized_story_admin_email,
     list_admin_stories,
     list_import_batches,
     list_published_series,
@@ -37,13 +38,22 @@ from app.services.stories_repository import (
 router = APIRouter()
 
 
-def _require_stories_admin(x_koryxa_bridge_key: str | None) -> None:
+def _require_stories_admin(
+    x_koryxa_bridge_key: str | None,
+    x_koryxa_admin_email: str | None = None,
+) -> None:
     expected = (settings.KORYXA_IDENTITY_BRIDGE_KEY or "").strip()
     if not expected or not x_koryxa_bridge_key or not hmac.compare_digest(expected, x_koryxa_bridge_key.strip()):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Accès administration Histoires refusé.",
         )
+    if x_koryxa_admin_email is not None:
+        if not is_authorized_story_admin_email(x_koryxa_admin_email):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cet email n'est pas déclaré dans la base de données des administrateurs Histoires.",
+            )
 
 
 # ============================================================
@@ -115,6 +125,17 @@ def post_story_event(payload: StoryEventInput):
 # ============================================================
 # ROUTES D'ADMINISTRATION (protégées)
 # ============================================================
+
+
+@router.post("/admin/auth/verify")
+def admin_verify_story_email(
+    payload: dict,
+    x_koryxa_bridge_key: str | None = Header(default=None),
+):
+    _require_stories_admin(x_koryxa_bridge_key)
+    email = str((payload or {}).get("email") or "").strip().lower()
+    authorized = is_authorized_story_admin_email(email)
+    return {"authorized": authorized, "email": email}
 
 
 @router.post("/admin/import")

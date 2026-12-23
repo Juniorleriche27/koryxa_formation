@@ -337,6 +337,14 @@ class StoriesModuleVerificationTests(unittest.TestCase):
         self.assertEqual(res["attempts"][1]["status"], "success")
         self.assertEqual(len(called_urls), 2)
 
+    def test_08_db_admin_email_allowlist(self):
+        from app.services.stories_repository import add_story_admin_email, is_authorized_story_admin_email
+
+        self.assertFalse(is_authorized_story_admin_email("intrus@example.com", db_path=self.db_path))
+        add_story_admin_email("Fondateur@Koryxa.fr", notes="Admin principal", db_path=self.db_path)
+        self.assertTrue(is_authorized_story_admin_email("fondateur@koryxa.fr", db_path=self.db_path))
+        self.assertFalse(is_authorized_story_admin_email("autre@koryxa.fr", db_path=self.db_path))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -218,6 +218,14 @@ def init_stories_db(db_path: Path | None = None) -> None:
                 CREATE INDEX IF NOT EXISTS idx_events_story ON story_events(story_id, event_name);
                 CREATE INDEX IF NOT EXISTS idx_events_session ON story_events(session_id, occurred_at);
                 CREATE INDEX IF NOT EXISTS idx_history_session ON story_reading_history(session_id, last_read_at);
+
+                CREATE TABLE IF NOT EXISTS story_admin_emails (
+                    email TEXT PRIMARY KEY,
+                    role TEXT NOT NULL DEFAULT 'admin',
+                    is_active INTEGER NOT NULL DEFAULT 1,
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             conn.commit()
@@ -694,6 +702,66 @@ def update_story_content_admin(story_id: str, updates: dict[str, Any], db_path: 
     from app.services.stories_supabase_sync import push_story_to_supabase
     push_story_to_supabase(_connect, story_id, db_path)
     return get_admin_story_detail(story_id, db_path)
+
+
+def is_authorized_story_admin_email(email: str | None, db_path: Path | None = None) -> bool:
+    """
+    Vérifie si l'email est explicitement déclaré et actif dans la table story_admin_emails.
+    En mode production (STORIES_STORAGE_BACKEND=supabase), lit directement Supabase en temps réel.
+    """
+    normalized = (email or "").strip().lower()
+    if not normalized or "@" not in normalized:
+        return False
+
+    from app.services.stories_supabase_sync import is_supabase_stories_enabled
+
+    if is_supabase_stories_enabled():
+        try:
+            from app.database import get_service_supabase
+
+            client = get_service_supabase()
+            res = (
+                client.table("story_admin_emails")
+                .select("email,is_active")
+                .eq("email", normalized)
+                .eq("is_active", True)
+                .limit(1)
+                .execute()
+            )
+            return bool(res.data)
+        except Exception:
+            return False
+
+    init_stories_db(db_path)
+    conn = _connect(db_path)
+    try:
+        row = conn.execute(
+            "SELECT email FROM story_admin_emails WHERE lower(email) = ? AND is_active = 1",
+            (normalized,),
+        ).fetchone()
+        return row is not None
+    finally:
+        conn.close()
+
+
+def add_story_admin_email(email: str, role: str = "admin", notes: str = "", db_path: Path | None = None) -> dict[str, Any]:
+    normalized = email.strip().lower()
+    now = _utc_now_iso()
+    init_stories_db(db_path)
+    conn = _connect(db_path)
+    try:
+        conn.execute(
+            """
+            INSERT INTO story_admin_emails (email, role, is_active, notes, created_at)
+            VALUES (?, ?, 1, ?, ?)
+            ON CONFLICT(email) DO UPDATE SET is_active = 1, role = excluded.role, notes = excluded.notes
+            """,
+            (normalized, role, notes, now),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return {"email": normalized, "role": role, "is_active": True}
 
 
 def list_import_batches(limit: int = 30, db_path: Path | None = None) -> list[dict[str, Any]]:

@@ -212,3 +212,18 @@ CREATE POLICY "Service role full access stories" ON public.stories FOR ALL USING
 
 DROP POLICY IF EXISTS "Service role full access internal" ON public.story_internal_metadata;
 CREATE POLICY "Service role full access internal" ON public.story_internal_metadata FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- 11. Liste blanche des emails autorisés à accéder à /admin/histoires
+CREATE TABLE IF NOT EXISTS public.story_admin_emails (
+    email TEXT PRIMARY KEY,
+    role TEXT NOT NULL DEFAULT 'admin',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.story_admin_emails ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Service role full access story_admin_emails" ON public.story_admin_emails;
+CREATE POLICY "Service role full access story_admin_emails" ON public.story_admin_emails
+    FOR ALL USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');

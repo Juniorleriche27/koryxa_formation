@@ -1,15 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ADMIN_COOKIE_NAME, getAdminSessionEmail } from "@/lib/adminAuth";
+import {
+  STORIES_ADMIN_COOKIE_NAME,
+  verifyEmailInDatabase,
+  verifyStoriesAdminToken,
+} from "@/lib/storiesAdminAuth";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
 
 async function proxyStoriesAdmin(request: NextRequest, params: { path: string[] }) {
-  const sessionCookie = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
-  const adminEmail = await getAdminSessionEmail(sessionCookie);
+  const sessionCookie = request.cookies.get(STORIES_ADMIN_COOKIE_NAME)?.value;
+  const adminEmail = await verifyStoriesAdminToken(sessionCookie);
 
   if (!adminEmail) {
     return NextResponse.json({ detail: "Session administrateur requise." }, { status: 401 });
+  }
+
+  const stillAllowed = await verifyEmailInDatabase(adminEmail);
+  if (!stillAllowed) {
+    return NextResponse.json(
+      { detail: "Cet email n'est plus autorisé dans story_admin_emails." },
+      { status: 403 }
+    );
   }
 
   const bridgeKey = (process.env.KORYXA_IDENTITY_BRIDGE_KEY || "").trim();

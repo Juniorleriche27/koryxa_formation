@@ -139,7 +139,7 @@ export default function AdminHistoiresPage() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/admin/session", { cache: "no-store" })
+    fetch("/api/admin/stories-session", { cache: "no-store" })
       .then(async (res) => {
         if (res.ok) {
           const d = await res.json();
@@ -171,7 +171,7 @@ export default function AdminHistoiresPage() {
   async function handleAdminLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoginError("");
-    const res = await fetch("/api/admin/session", {
+    const res = await fetch("/api/admin/stories-session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: loginEmail, secret: loginSecret }),
@@ -183,6 +183,12 @@ export default function AdminHistoiresPage() {
     }
     setAdminEmail(data.email || loginEmail);
     await loadStories();
+  }
+
+  async function handleAdminLogout() {
+    await fetch("/api/admin/stories-session", { method: "DELETE" });
+    setAdminEmail(null);
+    setStories([]);
   }
 
   async function handleImport(dryRun: boolean) {
@@ -322,6 +328,9 @@ export default function AdminHistoiresPage() {
             <LockKeyhole size={12} /> Administration Histoires
           </span>
           <h1 className="font-serif text-2xl font-black text-slate-950">Connexion éditoriale</h1>
+          <p className="text-xs text-slate-500">
+            Accès réservé uniquement aux emails déclarés dans la table <code>story_admin_emails</code> de la base de données.
+          </p>
           <label className="block text-xs font-bold text-slate-700">
             Email administrateur
             <input
@@ -363,7 +372,12 @@ export default function AdminHistoiresPage() {
               <ArrowLeft size={14} /> Voir l&apos;espace public Histoires
             </Link>
             <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-black">Studio &amp; Pilotage Histoires</h1>
-            <p className="text-xs text-slate-500">Connecté en tant que {adminEmail}</p>
+            <p className="text-xs text-slate-500">
+              Connecté en tant que {adminEmail} ·{" "}
+              <button type="button" onClick={handleAdminLogout} className="underline hover:text-red-600">
+                Déconnexion
+              </button>
+            </p>
           </div>
           <div className="inline-flex flex-wrap rounded-xl bg-white border border-[#dfe5d8] p-1">
             {[
