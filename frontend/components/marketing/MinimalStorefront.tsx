@@ -338,15 +338,10 @@ export default function MinimalStorefront() {
       {/* 2. Main Storefront Container */}
       <main className="flex-1 px-3.5 py-4 sm:px-6 sm:py-6 lg:py-8 max-w-7xl mx-auto w-full pb-24 md:pb-10">
         {/* Compact App Header + Horizontal Tabs */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#0B2545] tracking-tight leading-tight">
-              Formations Data &amp; IA
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
-              Projets réels dans le navigateur · Paiement Mobile Money &amp; CB
-            </p>
-          </div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#0B2545] tracking-tight leading-tight">
+            Formations Data &amp; IA
+          </h1>
 
           {/* Pilules de navigation horizontales défilables au pouce */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
