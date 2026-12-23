@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { MessageCircle } from "lucide-react";
 import ApiWakeStatus from "@/components/layout/ApiWakeStatus";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import PwaProvider from "@/components/pwa/PwaProvider";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -18,6 +20,15 @@ export const metadata: Metadata = {
   description:
     "Portail officiel des formations KORYXA en intelligence artificielle, data analyse, automatisation IA et métiers augmentés.",
   applicationName: "KORYXA Formation",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "KORYXA",
+  },
+  formatDetection: {
+    telephone: false,
+  },
   authors: [{ name: "KORYXA" }],
   creator: "KORYXA",
   publisher: "KORYXA",
@@ -56,7 +67,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#faf9f5",
+  viewportFit: "cover",
+  themeColor: "#00a86b",
 };
 
 import { ClerkProvider } from "@clerk/nextjs";
@@ -65,20 +77,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
   const content = (
-    <>
+    <PwaProvider>
       {children}
+      <MobileBottomNav />
       <a
         href="https://assistant-formation.koryxa.fr"
         target="_blank"
         rel="noreferrer"
         aria-label="Besoin d’aide ?"
         title="Besoin d'aide ?"
-        className="fixed bottom-5 right-5 z-[70] inline-flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-emerald-400/30 bg-[#00a86b] text-white shadow-xl shadow-emerald-900/25 transition-all duration-200 hover:-translate-y-1 hover:bg-[#008b58] hover:shadow-2xl hover:shadow-emerald-900/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a86b] focus-visible:ring-offset-2"
+        className="fixed bottom-20 right-4 md:bottom-5 md:right-5 z-[70] inline-flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-emerald-400/30 bg-[#00a86b] text-white shadow-xl shadow-emerald-900/25 transition-all duration-200 hover:-translate-y-1 hover:bg-[#008b58] hover:shadow-2xl hover:shadow-emerald-900/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a86b] focus-visible:ring-offset-2"
       >
-        <MessageCircle size={26} aria-hidden="true" />
+        <MessageCircle size={24} aria-hidden="true" />
       </a>
       <ApiWakeStatus />
-    </>
+    </PwaProvider>
   );
 
   return (

@@ -24,6 +24,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
+import InstallAppButton from "@/components/pwa/InstallAppButton";
 
 interface CourseItem {
   id: string;
@@ -293,6 +294,12 @@ const PACKS: CareerPack[] = [
 
 export default function MinimalStorefront() {
   const [activeTab, setActiveTab] = useState<"courses" | "packs">("courses");
+  const [selectedCategory, setSelectedCategory] = useState<"Toutes" | CourseItem["category"]>("Toutes");
+
+  const filteredCourses =
+    selectedCategory === "Toutes"
+      ? COURSES
+      : COURSES.filter((course) => course.category === selectedCategory);
 
   return (
     <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col justify-between antialiased selection:bg-[#00a86b]/20 selection:text-slate-950">
@@ -318,8 +325,9 @@ export default function MinimalStorefront() {
             </div>
           </Link>
 
-          {/* Profil utilisateur / Connexion uniquement (Chemin unique) */}
-          <div className="flex items-center gap-2.5">
+          {/* Profil utilisateur / Connexion + Installer l'app */}
+          <div className="flex items-center gap-2">
+            <InstallAppButton compact />
             <KoryxaUserNav variant="desktop" />
           </div>
         </div>
@@ -453,9 +461,31 @@ export default function MinimalStorefront() {
               </div>
             </div>
 
-            {/* Grille des 8 cartes */}
+            {/* Filtres rapides par catégorie (Mobile & PC) */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {(["Toutes", "Fondamentaux", "Analytics & Data", "IA & Ingénierie"] as const).map((cat) => {
+                const count = cat === "Toutes" ? COURSES.length : COURSES.filter((c) => c.category === cat).length;
+                const active = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+                      active
+                        ? "bg-slate-900 text-white shadow-xs"
+                        : "border border-[#dfe5d8] bg-white text-slate-600 hover:border-[#00a86b] hover:text-[#008b58]"
+                    }`}
+                  >
+                    {cat} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Grille des cartes */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-            {COURSES.map((c) => {
+            {filteredCourses.map((c) => {
               const Icon = c.icon;
               return (
                 <div
@@ -783,7 +813,7 @@ export default function MinimalStorefront() {
       </main>
 
       {/* 6. Footer Minimal */}
-      <footer className="border-t border-[#dfe5d8] bg-white px-4 py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-[#dfe5d8] bg-white px-4 py-4 pb-24 md:pb-4 text-center text-xs text-slate-500">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-2">
           <p>© {new Date().getFullYear()} KORYXA — Pôle Formation. Tous droits réservés.</p>
           <div className="flex items-center gap-4 text-slate-600 font-medium">

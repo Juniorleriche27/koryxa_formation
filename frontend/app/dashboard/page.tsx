@@ -13,6 +13,7 @@ import ModuleCard from "@/components/modules/ModuleCard";
 import LearnerCourseContext from "@/components/learner/LearnerCourseContext";
 import Footer from "@/components/layout/Footer";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
+import InstallAppButton from "@/components/pwa/InstallAppButton";
 
 const RECOMMENDED_ORDER: CourseSlug[] = [
   "excel-data-analyst",
@@ -86,7 +87,8 @@ export default function DashboardPage() {
               </div>
             </Link>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
+              <InstallAppButton compact />
               <span className="hidden sm:inline-block rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-[#008b58]">
                 Espace Apprenant Central
               </span>
