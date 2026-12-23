@@ -12,7 +12,9 @@ import {
   FileUp,
   Flame,
   LockKeyhole,
+  PenLine,
   Star,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { FORMAT_LABELS, THEME_LABELS, TONE_LABELS } from "@/lib/storiesApi";
@@ -86,10 +88,19 @@ export default function AdminHistoiresPage() {
   const [authorized, setAuthorized] = useState(false);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
 
-  const [tab, setTab] = useState<"catalog" | "studio" | "import" | "analytics">("catalog");
+  const [tab, setTab] = useState<"catalog" | "write" | "studio" | "import" | "analytics">("catalog");
   const [stories, setStories] = useState<AdminStory[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [includeDemoAnalytics, setIncludeDemoAnalytics] = useState(false);
+
+  const [manualTitle, setManualTitle] = useState("");
+  const [manualHook, setManualHook] = useState("");
+  const [manualBody, setManualBody] = useState("");
+  const [manualTheme, setManualTheme] = useState("couple");
+  const [manualTone, setManualTone] = useState("humor");
+  const [manualStyle, setManualStyle] = useState<"linear" | "narrative_dialogue" | "chat">("linear");
+  const [manualSetting, setManualSetting] = useState("");
+  const [manualBusy, setManualBusy] = useState(false);
 
   const [providersStatus, setProvidersStatus] = useState<{
     generation_enabled: boolean;
@@ -99,7 +110,7 @@ export default function AdminHistoiresPage() {
   } | null>(null);
   const [genTheme, setGenTheme] = useState("couple");
   const [genTone, setGenTone] = useState("humor");
-  const [genFormat, setGenFormat] = useState<"narrative_dialogue" | "dialogue" | "chat">("narrative_dialogue");
+  const [genFormat, setGenFormat] = useState<"linear" | "narrative_dialogue" | "dialogue" | "chat">("linear");
   const [genInstruction, setGenInstruction] = useState("");
   const [genProvider, setGenProvider] = useState("");
   const [studioBusy, setStudioBusy] = useState(false);
@@ -300,6 +311,84 @@ export default function AdminHistoiresPage() {
     }
   }
 
+  async function handleDeleteStory(storyId: string) {
+    if (!window.confirm(`Supprimer définitivement l'histoire ${storyId} ?`)) return;
+    const res = await fetch(`/api/admin/stories/stories/${encodeURIComponent(storyId)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setStudioMessage(`Histoire ${storyId} supprimée.`);
+      await loadStories();
+    }
+  }
+
+  async function handleResetCatalogue() {
+    if (!window.confirm("Remettre tout le catalogue d'histoires à zéro (0) ? Cette action supprime toutes les histoires enregistrées.")) {
+      return;
+    }
+    setBulkBusy(true);
+    setStudioMessage("");
+    try {
+      const res = await fetch("/api/admin/stories/stories/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setStudioMessage(`Catalogue remis à zéro (${data.deleted_count || 0} histoires supprimées).`);
+        await loadStories();
+      } else {
+        setStudioMessage(`Erreur remise à zéro : ${data.detail || "échec"}`);
+      }
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function handleSaveManualStory(publishNow: boolean) {
+    if (!manualTitle.trim() || manualBody.trim().length < 20) {
+      setStudioMessage("Ajoute un titre et au moins quelques phrases pour ton histoire.");
+      return;
+    }
+    setManualBusy(true);
+    setStudioMessage("");
+    try {
+      const res = await fetch("/api/admin/stories/stories/create-manual", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: manualTitle.trim(),
+          hook: manualHook.trim() || null,
+          body_text: manualBody.trim(),
+          primary_theme: manualTheme,
+          primary_tone: manualTone,
+          writing_style: manualStyle,
+          setting: manualSetting.trim(),
+          publish_now: publishNow,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setStudioMessage(
+          publishNow
+            ? `Histoire « ${manualTitle.trim()} » enregistrée et publiée immédiatement !`
+            : `Histoire « ${manualTitle.trim()} » enregistrée en brouillon !`
+        );
+        setManualTitle("");
+        setManualHook("");
+        setManualBody("");
+        setManualSetting("");
+        await loadStories();
+        setTab("catalog");
+      } else {
+        setStudioMessage(`Erreur enregistrement : ${typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)}`);
+      }
+    } finally {
+      setManualBusy(false);
+    }
+  }
+
   async function handleGenerateStory(e: React.FormEvent) {
     e.preventDefault();
     setStudioBusy(true);
@@ -311,7 +400,8 @@ export default function AdminHistoiresPage() {
         body: JSON.stringify({
           theme: genTheme,
           tone: genTone,
-          narrative_format: genFormat,
+          narrative_format: genFormat === "linear" ? "narrative_dialogue" : genFormat,
+          writing_style: genFormat === "linear" ? "linear" : "standard",
           idempotency_key: `admin-gen-${Date.now()}`,
           custom_instruction: genInstruction.trim() || null,
           preferred_provider: genProvider || null,
@@ -408,6 +498,7 @@ export default function AdminHistoiresPage() {
             <div className="inline-flex flex-wrap rounded-xl bg-white border border-[#dfe5d8] p-1">
               {[
                 { id: "catalog", label: `Catalogue (${stories.length})`, icon: BookOpen },
+                { id: "write", label: "Écrire / Coller", icon: PenLine },
                 { id: "studio", label: "Studio Humour", icon: Flame },
                 { id: "import", label: "Import JSON", icon: Upload },
                 { id: "analytics", label: "Pilotage", icon: BarChart3 },
@@ -489,6 +580,14 @@ export default function AdminHistoiresPage() {
                         Tout dépublier
                       </button>
                     )}
+                    <button
+                      type="button"
+                      disabled={bulkBusy}
+                      onClick={handleResetCatalogue}
+                      className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                    >
+                      <Trash2 size={13} /> Remettre à 0
+                    </button>
                   </div>
                 </div>
               );
@@ -601,16 +700,130 @@ export default function AdminHistoiresPage() {
                         <button
                           type="button"
                           onClick={() => updateStatus(s.id, "archived")}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:text-red-600"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:text-amber-700"
                         >
                           <Archive size={13} /> Archiver
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteStory(s.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 size={13} /> Supprimer
+                      </button>
                     </div>
                   </div>
                 </div>
               ))
             )}
+          </section>
+        )}
+
+        {/* TAB ÉCRIRE / COLLER UNE HISTOIRE */}
+        {tab === "write" && (
+          <section className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 space-y-5">
+            <div>
+              <h2 className="font-serif text-xl font-black text-slate-950">Écrire ou coller une histoire</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Écris directement ton histoire ou colle n&apos;importe quel texte ci-dessous (sans JSON). En mode <strong>Histoire linéaire</strong>, chaque paragraphe s&apos;affiche comme un vrai récit fluide.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <label className="text-xs font-bold text-slate-700">
+                Style d&apos;affichage
+                <select
+                  value={manualStyle}
+                  onChange={(e) => setManualStyle(e.target.value as typeof manualStyle)}
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                >
+                  <option value="linear">Histoire linéaire (Récit continu)</option>
+                  <option value="narrative_dialogue">Récit &amp; Dialogues (Prénom : texte)</option>
+                  <option value="chat">Conversation Chat (Prénom : message)</option>
+                </select>
+              </label>
+
+              <label className="text-xs font-bold text-slate-700">
+                Thème
+                <select
+                  value={manualTheme}
+                  onChange={(e) => setManualTheme(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                >
+                  {Object.entries(THEME_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>{v}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-xs font-bold text-slate-700">
+                Tonalité
+                <select
+                  value={manualTone}
+                  onChange={(e) => setManualTone(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                >
+                  {Object.entries(TONE_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>{v}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="text-xs font-bold text-slate-700">
+                Titre de l&apos;histoire *
+                <input
+                  type="text"
+                  value={manualTitle}
+                  onChange={(e) => setManualTitle(e.target.value)}
+                  placeholder="Ex : Le jour où j'ai envoyé le mauvais vocal..."
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3.5 py-2.5 text-sm"
+                />
+              </label>
+
+              <label className="text-xs font-bold text-slate-700">
+                Accroche (optionnel — sinon prise du 1er paragraphe)
+                <input
+                  type="text"
+                  value={manualHook}
+                  onChange={(e) => setManualHook(e.target.value)}
+                  placeholder="Une phrase courte qui donne envie d'ouvrir..."
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3.5 py-2.5 text-sm"
+                />
+              </label>
+            </div>
+
+            <label className="block text-xs font-bold text-slate-700">
+              Texte de l&apos;histoire * (sépare les paragraphes par une ligne vide)
+              <textarea
+                rows={12}
+                value={manualBody}
+                onChange={(e) => setManualBody(e.target.value)}
+                placeholder="Colle ou écris ton histoire ici..."
+                className="mt-1 w-full rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-4 text-sm leading-relaxed focus:bg-white focus:border-[#00a86b]"
+              />
+            </label>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={manualBusy}
+                onClick={() => handleSaveManualStory(false)}
+                className="rounded-xl border border-[#dfe5d8] bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:border-[#00a86b] disabled:opacity-50"
+              >
+                {manualBusy ? "Enregistrement..." : "Enregistrer en brouillon"}
+              </button>
+              <button
+                type="button"
+                disabled={manualBusy}
+                onClick={() => handleSaveManualStory(true)}
+                className="rounded-xl bg-[#00a86b] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#008b58] disabled:opacity-50"
+              >
+                {manualBusy ? "Publication..." : "Enregistrer et publier maintenant"}
+              </button>
+            </div>
           </section>
         )}
 
@@ -671,6 +884,7 @@ export default function AdminHistoiresPage() {
                   onChange={(e) => setGenFormat(e.target.value as typeof genFormat)}
                   className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
                 >
+                  <option value="linear">Histoire linéaire (Récit continu)</option>
                   {Object.entries(FORMAT_LABELS).map(([k, v]) => (
                     <option key={k} value={k}>{v}</option>
                   ))}

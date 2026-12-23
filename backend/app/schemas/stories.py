@@ -211,10 +211,22 @@ class GenerationJobRequest(BaseModel):
     theme: PrimaryTheme
     tone: PrimaryTone
     narrative_format: NarrativeFormat = "narrative_dialogue"
+    writing_style: Literal["linear", "standard"] = "standard"
     idempotency_key: str = Field(min_length=4, max_length=120)
     custom_instruction: str | None = Field(default=None, max_length=400)
     preferred_provider: str | None = Field(default=None, max_length=40)
     use_simulated_provider: bool = False
+
+
+class ManualStoryCreateSchema(BaseModel):
+    title: str = Field(min_length=2, max_length=MAX_TITLE_LENGTH)
+    hook: str | None = Field(default=None, max_length=MAX_HOOK_LENGTH)
+    body_text: str = Field(min_length=20, max_length=40000)
+    primary_theme: PrimaryTheme = "couple"
+    primary_tone: PrimaryTone = "humor"
+    writing_style: Literal["linear", "narrative_dialogue", "chat"] = "linear"
+    setting: str = Field(default="", max_length=300)
+    publish_now: bool = False
 
 
 class SpiceUpStoryRequest(BaseModel):

@@ -602,6 +602,192 @@ def get_admin_story_detail(story_id: str, db_path: Path | None = None) -> dict[s
     }
 
 
+def delete_story_admin(story_id: str, db_path: Path | None = None) -> bool:
+    init_stories_db(db_path)
+    conn = _connect(db_path)
+    try:
+        cur = conn.execute("DELETE FROM stories WHERE id = ?", (story_id,))
+        conn.commit()
+        deleted = cur.rowcount > 0
+    finally:
+        conn.close()
+
+    if deleted:
+        invalidate_public_stories_cache()
+        from app.services.stories_supabase_sync import is_supabase_stories_enabled
+
+        if is_supabase_stories_enabled():
+            try:
+                from app.database import get_service_supabase
+
+                get_service_supabase().table("stories").delete().eq("id", story_id).execute()
+            except Exception:
+                pass
+    return deleted
+
+
+def reset_all_stories_admin(db_path: Path | None = None) -> dict[str, Any]:
+    init_stories_db(db_path)
+    conn = _connect(db_path)
+    try:
+        count = conn.execute("SELECT COUNT(*) FROM stories").fetchone()[0]
+        with conn:
+            conn.execute("DELETE FROM story_blocks")
+            conn.execute("DELETE FROM story_characters")
+            conn.execute("DELETE FROM story_internal_metadata")
+            conn.execute("DELETE FROM story_reading_history")
+            conn.execute("DELETE FROM story_events")
+            conn.execute("DELETE FROM stories")
+            conn.execute("DELETE FROM story_series")
+            conn.execute("DELETE FROM story_import_batches")
+    finally:
+        conn.close()
+
+    invalidate_public_stories_cache()
+
+    from app.services.stories_supabase_sync import is_supabase_stories_enabled
+
+    if is_supabase_stories_enabled():
+        try:
+            from app.database import get_service_supabase
+
+            client = get_service_supabase()
+            client.table("stories").delete().neq("id", "").execute()
+            client.table("story_series").delete().neq("id", "").execute()
+            client.table("story_import_batches").delete().neq("batch_id", "").execute()
+        except Exception:
+            pass
+
+    return {"deleted_count": int(count)}
+
+
+def create_manual_story_admin(
+    title: str,
+    body_text: str,
+    primary_theme: str = "couple",
+    primary_tone: str = "humor",
+    writing_style: str = "linear",
+    hook: str | None = None,
+    setting: str = "",
+    publish_now: bool = False,
+    created_by: str = "admin",
+    db_path: Path | None = None,
+) -> dict[str, Any]:
+    import hashlib
+    import re
+
+    init_stories_db(db_path)
+    now = _utc_now_iso()
+    story_id = f"KXF-M-{uuid.uuid4().hex[:6].upper()}"
+
+    raw_paragraphs = [p.strip() for p in re.split(r"\n\s*\n|\r\n\s*\r\n", body_text.strip()) if p.strip()]
+    if len(raw_paragraphs) == 1 and "\n" in raw_paragraphs[0]:
+        raw_paragraphs = [line.strip() for line in raw_paragraphs[0].splitlines() if line.strip()]
+
+    characters: list[dict[str, Any]] = []
+    char_by_name: dict[str, str] = {}
+    blocks: list[dict[str, Any]] = []
+
+    if writing_style == "linear":
+        narrative_format = "narrative_dialogue"
+        for p in raw_paragraphs:
+            blocks.append({"type": "narration", "speaker_id": None, "text": p})
+    else:
+        narrative_format = "chat" if writing_style == "chat" else "narrative_dialogue"
+        for p in raw_paragraphs:
+            m = re.match(r"^([A-Za-zÀ-ÿ0-9 _-]{2,28})\s*[:\-]\s+(.+)$", p)
+            if m:
+                sp_name = m.group(1).strip()
+                sp_text = m.group(2).strip()
+                key = sp_name.lower()
+                if key not in char_by_name:
+                    cid = f"CHAR-{story_id}-{len(characters) + 1:02d}"
+                    char_by_name[key] = cid
+                    characters.append({"id": cid, "name": sp_name, "role": "Personnage", "traits": []})
+                btype = "message" if writing_style == "chat" else "dialogue"
+                blocks.append({"type": btype, "speaker_id": char_by_name[key], "text": sp_text})
+            else:
+                if writing_style == "chat":
+                    if not characters:
+                        cid = f"CHAR-{story_id}-01"
+                        char_by_name["narrateur"] = cid
+                        characters.append({"id": cid, "name": "Narrateur", "role": "Personnage", "traits": []})
+                    blocks.append({"type": "message", "speaker_id": characters[0]["id"], "text": p})
+                else:
+                    blocks.append({"type": "narration", "speaker_id": None, "text": p})
+
+    clean_hook = (hook or "").strip()
+    if not clean_hook and blocks:
+        first_txt = blocks[0]["text"]
+        clean_hook = first_txt[:180].rstrip() + ("…" if len(first_txt) > 180 else "")
+
+    all_text = " ".join([title.strip(), clean_hook, *(b["text"] for b in blocks)])
+    words = len(re.findall(r"\S+", all_text))
+    minutes = max(1, round(words / 200))
+    content_hash = hashlib.sha256(all_text.encode("utf-8")).hexdigest()
+    editorial_status = "published" if publish_now else "draft"
+    published_at = now if publish_now else None
+
+    provenance = {"source": "manual_editor", "created_by": created_by, "writing_style": writing_style}
+
+    conn = _connect(db_path)
+    try:
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO stories (
+                    id, version, language, title, hook, story_type, narrative_format,
+                    primary_theme, secondary_themes_json, primary_tone, humor_devices_json,
+                    setting, series_id, episode_number, previous_episode_id, next_episode_id,
+                    ending_type, keywords_json, content_warnings_json, editorial_status,
+                    is_featured, featured_rank, word_count, reading_time_minutes,
+                    content_hash, provenance_json, imported_at, published_at, is_demo,
+                    created_at, updated_at
+                ) VALUES (?, 1, 'fr', ?, ?, 'standalone', ?, ?, '[]', ?, '[]', ?, NULL, NULL, NULL, NULL, 'comic_reversal', '[]', '[]', ?, 0, 0, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                """,
+                (
+                    story_id,
+                    title.strip(),
+                    clean_hook,
+                    narrative_format,
+                    primary_theme,
+                    primary_tone,
+                    setting.strip(),
+                    editorial_status,
+                    words,
+                    minutes,
+                    content_hash,
+                    json.dumps(provenance, ensure_ascii=False),
+                    now,
+                    published_at,
+                    now,
+                    now,
+                ),
+            )
+            for idx, ch in enumerate(characters):
+                conn.execute(
+                    "INSERT INTO story_characters (story_id, id, name, role, traits_json, order_index) VALUES (?, ?, ?, ?, '[]', ?)",
+                    (story_id, ch["id"], ch["name"], ch["role"], idx),
+                )
+            for idx, blk in enumerate(blocks):
+                conn.execute(
+                    "INSERT INTO story_blocks (id, story_id, order_index, block_type, speaker_id, text) VALUES (?, ?, ?, ?, ?, ?)",
+                    (str(uuid.uuid4()), story_id, idx, blk["type"], blk["speaker_id"], blk["text"]),
+                )
+            conn.execute(
+                "INSERT INTO story_internal_metadata (story_id, internal_summary, plot_signature, source_batch_id, similarity_warnings_json, updated_at) VALUES (?, '', ?, 'MANUAL', '[]', ?)",
+                (story_id, f"manual-{story_id}", now),
+            )
+    finally:
+        conn.close()
+
+    invalidate_public_stories_cache()
+    from app.services.stories_supabase_sync import push_story_to_supabase
+
+    push_story_to_supabase(_connect, story_id, db_path)
+    return get_admin_story_detail(story_id, db_path) or {"id": story_id}
+
+
 def bulk_update_stories_status(
     editorial_status: str,
     from_status: str | None = "draft",

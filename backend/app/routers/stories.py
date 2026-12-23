@@ -8,6 +8,7 @@ from app.schemas.stories import (
     GenerationJobRequest,
     ImportBatchRequest,
     MAX_IMPORT_PAYLOAD_BYTES,
+    ManualStoryCreateSchema,
     SpiceUpStoryRequest,
     StoryEventInput,
     StoryStatusUpdateSchema,
@@ -24,6 +25,8 @@ from app.services.stories_import_service import import_gemini_batch
 from app.services.stories_recommendation_service import discover_one_story, recommend_stories
 from app.services.stories_repository import (
     bulk_update_stories_status,
+    create_manual_story_admin,
+    delete_story_admin,
     get_admin_story_detail,
     get_published_series_detail,
     get_published_story_detail,
@@ -32,6 +35,7 @@ from app.services.stories_repository import (
     list_import_batches,
     list_published_series,
     list_published_stories,
+    reset_all_stories_admin,
     update_story_content_admin,
     update_story_status,
 )
@@ -194,6 +198,51 @@ def admin_update_story(
     if not updated:
         raise HTTPException(status_code=404, detail="Histoire introuvable.")
     return updated
+
+
+@router.post("/admin/stories/create-manual")
+def admin_create_manual_story(
+    payload: ManualStoryCreateSchema,
+    x_koryxa_bridge_key: str | None = Header(default=None),
+    x_koryxa_admin_email: str | None = Header(default=None),
+):
+    _require_stories_admin(x_koryxa_bridge_key, x_koryxa_admin_email)
+    return create_manual_story_admin(
+        title=payload.title,
+        hook=payload.hook,
+        body_text=payload.body_text,
+        primary_theme=payload.primary_theme,
+        primary_tone=payload.primary_tone,
+        writing_style=payload.writing_style,
+        setting=payload.setting,
+        publish_now=payload.publish_now,
+        created_by=(x_koryxa_admin_email or "admin").strip(),
+    )
+
+
+@router.post("/admin/stories/reset")
+def admin_reset_all_stories(
+    payload: dict,
+    x_koryxa_bridge_key: str | None = Header(default=None),
+    x_koryxa_admin_email: str | None = Header(default=None),
+):
+    _require_stories_admin(x_koryxa_bridge_key, x_koryxa_admin_email)
+    if not (payload or {}).get("confirm"):
+        raise HTTPException(status_code=400, detail="Confirmation requise pour remettre le catalogue à zéro.")
+    return reset_all_stories_admin()
+
+
+@router.delete("/admin/stories/{story_id}")
+def admin_delete_story(
+    story_id: str,
+    x_koryxa_bridge_key: str | None = Header(default=None),
+    x_koryxa_admin_email: str | None = Header(default=None),
+):
+    _require_stories_admin(x_koryxa_bridge_key, x_koryxa_admin_email)
+    deleted = delete_story_admin(story_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Histoire introuvable.")
+    return {"deleted": True, "story_id": story_id}
 
 
 @router.post("/admin/stories/bulk-status")

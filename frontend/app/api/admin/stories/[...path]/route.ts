@@ -60,3 +60,7 @@ export async function POST(request: NextRequest, context: { params: { path: stri
 export async function PATCH(request: NextRequest, context: { params: { path: string[] } }) {
   return proxyStoriesAdmin(request, context.params);
 }
+
+export async function DELETE(request: NextRequest, context: { params: { path: string[] } }) {
+  return proxyStoriesAdmin(request, context.params);
+}

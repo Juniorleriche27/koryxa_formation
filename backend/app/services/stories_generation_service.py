@@ -428,11 +428,17 @@ class MultiProviderStoryLLMProvider(StoryGenerationProvider):
         story_id = f"KXF-AI-{suffix}"
 
         user_prompt = (
-            f"Écris une histoire courte très drôle en français.\n"
+            f"Écris une histoire courte très drôle et ultra-réaliste en français.\n"
             f"- Thème principal : {request.theme}\n"
             f"- Tonalité : {request.tone}\n"
             f"- Format narratif : {request.narrative_format}\n"
         )
+        if request.writing_style == "linear":
+            user_prompt += (
+                "- STYLE OBLIGATOIRE : HISTOIRE LINÉAIRE (récit continu comme une vraie nouvelle / chronique).\n"
+                "  Écris 6 à 9 paragraphes narratifs fluides et vivants (type='narration', speaker_id=null) qui racontent toute l'histoire du début à la chute finale.\n"
+                "  Tu peux intégrer quelques paroles directement dans les paragraphes avec des guillemets (« ... »), mais NE fais PAS une suite de bulles de chat.\n"
+            )
         if request.custom_instruction:
             user_prompt += f"- Consigne spéciale de l'éditeur : {request.custom_instruction.strip()}\n"
 
