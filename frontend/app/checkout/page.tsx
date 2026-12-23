@@ -282,22 +282,64 @@ function CheckoutContent() {
   const packSlug = searchParams.get("pack");
   const challengeSlug = searchParams.get("challenge");
   const partnerCode = searchParams.get("ref");
+  const returnedPaymentId = searchParams.get("payment_id") || searchParams.get("paymentId");
+  const returnedOrderId = searchParams.get("order_id") || searchParams.get("orderId");
+  const returnedStatus = (searchParams.get("status") || searchParams.get("payment") || "").toLowerCase();
 
   const packInfo = packSlug ? careerPacksConfig[packSlug] : null;
   const challengeInfo = challengeSlug ? challengesConfig[challengeSlug] : null;
   const activeSlug = challengeSlug || packSlug || courseSlug || "python-data-analyst";
 
   const courseInfo = (courseCatalog as Record<string, { title: string }>)[activeSlug];
+  const [confirmingPayment, setConfirmingPayment] = useState(false);
+  const [confirmedPaid, setConfirmedPaid] = useState(
+    returnedStatus === "succeeded" || returnedStatus === "paid" || returnedStatus === "success"
+  );
+  const [enrolledCourses, setEnrolledCourses] = useState<string[]>([]);
+
   const order: Order = {
     id: `${challengeSlug ? "challenge" : packSlug ? "pack" : "course"}-${activeSlug}`,
     course_slug: activeSlug,
     course_title: challengeInfo?.title || packInfo?.title || courseInfo?.title || "Formation KORYXA",
     amount: challengeInfo?.price || packInfo?.price || coursePrices[activeSlug] || 29000,
     currency: "XOF",
-    status: "pending",
+    status: confirmedPaid ? "paid" : "pending",
   };
-  const loading = false;
+  const loading = confirmingPayment;
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!returnedPaymentId || !returnedOrderId) return;
+    let cancelled = false;
+    setConfirmingPayment(true);
+    setError("");
+    commerceAPI
+      .confirmKoryxaPayCallback({
+        event: "payment.success",
+        payment_id: returnedPaymentId,
+        order_id: returnedOrderId,
+        status: returnedStatus || "succeeded",
+      })
+      .then(({ data }) => {
+        if (cancelled) return;
+        if (data?.success) {
+          setConfirmedPaid(true);
+          if (Array.isArray(data.enrolled_courses)) {
+            setEnrolledCourses(data.enrolled_courses);
+          }
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(getApiErrorMessage(err));
+      })
+      .finally(() => {
+        if (!cancelled) setConfirmingPayment(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [returnedPaymentId, returnedOrderId, returnedStatus]);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [purchaseAttemptId, setPurchaseAttemptId] = useState("");
@@ -500,10 +542,12 @@ function CheckoutContent() {
                     </div>
                     <h2 className="mt-5 font-serif text-2xl font-black text-slate-950">Paiement validé avec succès !</h2>
                     <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                      Votre accès à la formation est activé. Vous pouvez dès maintenant commencer vos cours.
+                      {enrolledCourses.length > 1
+                        ? `Vos ${enrolledCourses.length} formations sont activées à vie sur votre compte KORYXA. Vous pouvez commencer dès maintenant.`
+                        : "Votre accès à la formation est activé à vie. Vous pouvez dès maintenant commencer vos cours."}
                     </p>
                     <Link
-                      href={`/dashboard?course=${encodeURIComponent(activeSlug)}`}
+                      href={packSlug || enrolledCourses.length > 1 ? "/dashboard" : `/dashboard?course=${encodeURIComponent(activeSlug)}`}
                       className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
                     >
                       Ouvrir mon espace apprenant

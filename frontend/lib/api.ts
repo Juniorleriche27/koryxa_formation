@@ -101,8 +101,12 @@ export const commerceAPI = {
   createOrder: (payload: { course_slug: string; partner_code?: string | null }) => api.post("/commerce/orders", payload),
   listOrders: () => api.get("/commerce/orders"),
   listEnrollments: () => api.get("/commerce/enrollments"),
+  listMyActiveCourseSlugs: () =>
+    internalApi.get<{ active_course_slugs: string[] }>("/api/commerce/enrollments"),
   initiateKoryxaPay: (payload: { product_code: string; item_type?: "course" | "pack" | "challenge"; partner_code?: string | null; customer_name: string; customer_phone: string; purchase_attempt_id: string }) =>
     internalApi.post<{ checkout_url?: string; checkout_id?: string; success?: boolean }>("/api/commerce/koryxa-pay/initiate", payload),
+  confirmKoryxaPayCallback: (payload: { event: string; payment_id: string; order_id: string; status: string }) =>
+    api.post<{ success?: boolean; enrolled_courses?: string[]; item_type?: string; item_slug?: string }>("/commerce/koryxa-pay/callback", payload),
 };
 
 export type AccessUser = {

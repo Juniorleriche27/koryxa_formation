@@ -204,6 +204,52 @@ def list_enrollments(user) -> list[dict]:
     return enrollments
 
 
+def list_active_course_slugs_for_identity(identity_user_id: str | None = None, email: str | None = None) -> list[str]:
+    db = get_service_supabase()
+    profile_id: str | None = None
+
+    clean_identity = (identity_user_id or "").strip()
+    clean_email = (email or "").strip().lower()
+
+    if clean_identity:
+        res = (
+            db.table("profiles")
+            .select("id")
+            .eq("koryxa_identity_user_id", clean_identity)
+            .limit(1)
+            .execute()
+        )
+        if res.data:
+            profile_id = str(res.data[0]["id"])
+
+    if not profile_id and clean_email:
+        res = db.table("profiles").select("id").ilike("email", clean_email).limit(1).execute()
+        if res.data:
+            profile_id = str(res.data[0]["id"])
+
+    if not profile_id:
+        return []
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    enroll_res = (
+        db.table("formation_enrollments")
+        .select("status,access_until,courses(slug)")
+        .eq("learner_user_id", profile_id)
+        .eq("status", "active")
+        .execute()
+    )
+
+    slugs: list[str] = []
+    for row in enroll_res.data or []:
+        access_until = row.get("access_until")
+        if access_until and str(access_until) < now_iso:
+            continue
+        slug = (row.get("courses") or {}).get("slug")
+        if slug and slug not in slugs:
+            slugs.append(slug)
+    return slugs
+
+
 CAREER_PACKS = {
     "full-stack-data-analyst": {
         "title": "Pack Full-Stack Data Analyst",

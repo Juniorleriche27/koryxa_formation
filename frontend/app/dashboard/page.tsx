@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Flame, GraduationCap, Layers, Sparkles } from "lucide-react";
-import { modulesAPI } from "@/lib/api";
+import { ArrowRight, BookOpen, CheckCircle2, Flame, GraduationCap, Layers, Lock, Sparkles } from "lucide-react";
+import { commerceAPI, modulesAPI } from "@/lib/api";
 import { courseCatalog, courseRoutes, readCourseSlug, DEFAULT_COURSE_SLUG, type CourseSlug } from "@/lib/courseConfig";
 import { useProgress } from "@/hooks/useProgress";
 import type { Module } from "@/types";
@@ -14,10 +14,22 @@ import LearnerCourseContext from "@/components/learner/LearnerCourseContext";
 import Footer from "@/components/layout/Footer";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 
+const RECOMMENDED_ORDER: CourseSlug[] = [
+  "excel-data-analyst",
+  "sql-data-analyst",
+  "power-bi-data-analyst",
+  "python-data-analyst",
+  "statistics-data-science-python",
+  "machine-learning-python",
+  "data-engineering-python-sql",
+  "llm-rag",
+];
+
 export default function DashboardPage() {
   const [modules, setModules] = useState<Module[]>([]);
   const [courseSlug, setCourseSlug] = useState<string>(DEFAULT_COURSE_SLUG);
   const [hasExplicitCourse, setHasExplicitCourse] = useState(false);
+  const [activeCourseSlugs, setActiveCourseSlugs] = useState<string[]>([]);
   const { isCompleted } = useProgress();
 
   useEffect(() => {
@@ -34,6 +46,14 @@ export default function DashboardPage() {
         .getAll(selectedCourse)
         .then((response) => setModules(response.data))
         .catch(() => undefined);
+    } else {
+      commerceAPI
+        .listMyActiveCourseSlugs()
+        .then((response) => {
+          const slugs = response.data?.active_course_slugs;
+          if (Array.isArray(slugs)) setActiveCourseSlugs(slugs);
+        })
+        .catch(() => undefined);
     }
   }, []);
 
@@ -45,7 +65,10 @@ export default function DashboardPage() {
 
   // Vue 1 : Hub général quand aucun cours n'est précisé dans l'URL
   if (!hasExplicitCourse) {
-    const coursesList = Object.entries(courseCatalog);
+    const activeSet = new Set(activeCourseSlugs);
+    const orderedCourses = RECOMMENDED_ORDER.map((slug) => [slug, courseCatalog[slug]] as const);
+    const myActiveCourses = orderedCourses.filter(([slug]) => activeSet.has(slug));
+    const otherCourses = orderedCourses.filter(([slug]) => !activeSet.has(slug));
 
     return (
       <div className="min-h-screen bg-[#faf9f5] text-slate-950 flex flex-col antialiased">
@@ -84,60 +107,146 @@ export default function DashboardPage() {
                 Vos parcours de formation KORYXA
               </h1>
               <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-                Sélectionnez le parcours que vous souhaitez travailler pour accéder directement à vos leçons, vos laboratoires interactifs et vos certifications.
+                {myActiveCourses.length > 0
+                  ? `Vous avez ${myActiveCourses.length} formation${myActiveCourses.length > 1 ? "s" : ""} active${myActiveCourses.length > 1 ? "s" : ""} à vie. Les parcours sont classés dans l'ordre recommandé.`
+                  : "Sélectionnez le parcours que vous souhaitez travailler pour accéder directement à vos leçons, vos laboratoires interactifs et vos certifications."}
               </p>
             </div>
           </section>
 
-          {/* Grille des parcours */}
-          <section className="kx-container py-10 sm:py-14">
-            <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Catalogue certifiant</p>
-                <h2 className="mt-1 font-serif text-2xl font-bold text-slate-950">Choisissez votre parcours actif</h2>
+          {/* Section 1 : Formations actives de l'apprenant */}
+          {myActiveCourses.length > 0 && (
+            <section className="kx-container pt-10 sm:pt-14">
+              <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Accès illimité à vie</p>
+                  <h2 className="mt-1 font-serif text-2xl font-bold text-slate-950">
+                    Mes formations actives ({myActiveCourses.length})
+                  </h2>
+                </div>
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-bold text-[#008b58]">
+                  Ordre recommandé
+                </span>
               </div>
-              <span className="rounded-full border border-[#dfe5d8] bg-white px-3.5 py-1 text-xs font-semibold text-slate-600">
-                {coursesList.length} formations certifiantes
-              </span>
-            </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {coursesList.map(([slug, course]) => (
-                <div
-                  key={slug}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#dfe5d8] bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-[#00a86b]/60 hover:shadow-md"
-                >
-                  <div>
-                    <div className="mb-4 flex items-center justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00a86b]/10 text-[#008b58]">
-                        <GraduationCap size={20} />
-                      </span>
-                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008b58]">
-                        Certifiant
-                      </span>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {myActiveCourses.map(([slug, course], index) => (
+                  <div
+                    key={slug}
+                    className="group flex flex-col justify-between rounded-2xl border-2 border-[#00a86b]/40 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-[#00a86b] hover:shadow-md"
+                  >
+                    <div>
+                      <div className="mb-4 flex items-center justify-between">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00a86b]/15 text-[#008b58] font-black text-sm">
+                          #{index + 1}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008b58]">
+                          <CheckCircle2 size={12} /> Accès actif
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif text-xl font-bold text-slate-950 transition group-hover:text-[#008b58]">
+                        {course.title}
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                        {course.shortDescription}
+                      </p>
                     </div>
 
-                    <h3 className="font-serif text-xl font-bold text-slate-950 transition group-hover:text-[#008b58]">
-                      {course.title}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                      {course.shortDescription}
-                    </p>
+                    <div className="mt-6 border-t border-[#dfe5d8] pt-4">
+                      <Link
+                        href={courseRoutes.dashboard(slug)}
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
+                      >
+                        <span>Continuer cette formation</span>
+                        <ArrowRight size={14} />
+                      </Link>
+                    </div>
                   </div>
+                ))}
+              </div>
+            </section>
+          )}
 
-                  <div className="mt-6 border-t border-[#dfe5d8] pt-4">
-                    <Link
-                      href={courseRoutes.dashboard(slug)}
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
-                    >
-                      <span>Entrer dans la formation</span>
-                      <ArrowRight size={14} />
-                    </Link>
-                  </div>
+          {/* Section 2 : Autres formations du catalogue */}
+          {otherCourses.length > 0 && (
+            <section className="kx-container py-10 sm:py-14">
+              <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Catalogue certifiant</p>
+                  <h2 className="mt-1 font-serif text-2xl font-bold text-slate-950">
+                    {myActiveCourses.length > 0 ? "Compléter mon parcours" : "Choisissez votre parcours actif"}
+                  </h2>
                 </div>
-              ))}
-            </div>
-          </section>
+                <span className="rounded-full border border-[#dfe5d8] bg-white px-3.5 py-1 text-xs font-semibold text-slate-600">
+                  {otherCourses.length} formation{otherCourses.length > 1 ? "s" : ""} disponible{otherCourses.length > 1 ? "s" : ""}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {otherCourses.map(([slug, course]) => (
+                  <div
+                    key={slug}
+                    className="group flex flex-col justify-between rounded-2xl border border-[#dfe5d8] bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-[#00a86b]/60 hover:shadow-md"
+                  >
+                    <div>
+                      <div className="mb-4 flex items-center justify-between">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00a86b]/10 text-[#008b58]">
+                          {myActiveCourses.length > 0 ? <Lock size={18} /> : <GraduationCap size={20} />}
+                        </span>
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                          Certifiant
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif text-xl font-bold text-slate-950 transition group-hover:text-[#008b58]">
+                        {course.title}
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                        {course.shortDescription}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 border-t border-[#dfe5d8] pt-4 flex flex-col gap-2">
+                      {myActiveCourses.length > 0 ? (
+                        <>
+                          <Link
+                            href={`/checkout?course=${encodeURIComponent(slug)}`}
+                            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#00a86b]"
+                          >
+                            <span>Débloquer cette formation</span>
+                            <ArrowRight size={14} />
+                          </Link>
+                          <Link
+                            href={course.landingPath}
+                            className="inline-flex min-h-9 w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-[11px] font-bold text-slate-700 transition hover:border-[#00a86b] hover:bg-white hover:text-[#008b58]"
+                          >
+                            Voir le programme détaillé →
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          <Link
+                            href={courseRoutes.dashboard(slug)}
+                            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
+                          >
+                            <span>Entrer dans la formation</span>
+                            <ArrowRight size={14} />
+                          </Link>
+                          <Link
+                            href={course.landingPath}
+                            className="inline-flex min-h-9 w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-[11px] font-bold text-slate-700 transition hover:border-[#00a86b] hover:bg-white hover:text-[#008b58]"
+                          >
+                            Voir le programme détaillé →
+                          </Link>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </main>
         <Footer />
       </div>

@@ -1,5 +1,5 @@
 import hmac
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from app.config import settings
 from app.middleware.auth import get_current_user
 from app.database import get_service_supabase
@@ -15,6 +15,7 @@ from app.services.commerce_service import (
     CAREER_PACKS,
     confirm_payment_and_enroll,
     get_or_create_order,
+    list_active_course_slugs_for_identity,
     list_enrollments,
     list_orders,
     process_koryxa_pay_webhook,
@@ -43,6 +44,17 @@ def get_orders(user=Depends(get_current_user)):
 @router.get("/enrollments")
 def get_enrollments(user=Depends(get_current_user)):
     return list_enrollments(user)
+
+
+@router.get("/internal/enrollments")
+def get_internal_enrollments(
+    identity_user_id: str | None = Query(default=None),
+    email: str | None = Query(default=None),
+    x_koryxa_bridge_key: str | None = Header(default=None),
+):
+    _require_internal_bridge(x_koryxa_bridge_key)
+    slugs = list_active_course_slugs_for_identity(identity_user_id=identity_user_id, email=email)
+    return {"active_course_slugs": slugs}
 
 
 @router.post("/internal/payments/confirm")

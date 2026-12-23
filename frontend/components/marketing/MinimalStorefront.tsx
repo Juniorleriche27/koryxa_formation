@@ -53,7 +53,7 @@ const COURSES: CourseItem[] = [
     title: "Excel Data Analyst",
     category: "Fondamentaux",
     tagline: "Tableaux croisés, formules avancées, Power Query & Dashboard commercial en 1 clic.",
-    duration: "28h pratique",
+    duration: "28h · 12 modules",
     modulesCount: 12,
     price: "5 000 FCFA",
     priceUsd: "10 $",
@@ -72,7 +72,7 @@ const COURSES: CourseItem[] = [
     title: "SQL Data Analyst (PostgreSQL)",
     category: "Fondamentaux",
     tagline: "Requêtes d'entreprise, jointures, CTE, fonctions de fenêtre et vues analytiques.",
-    duration: "30h pratique",
+    duration: "26h · 12 modules",
     modulesCount: 12,
     price: "5 000 FCFA",
     priceUsd: "10 $",
@@ -93,8 +93,8 @@ const COURSES: CourseItem[] = [
     title: "Python Data Analyst",
     category: "Analytics & Data",
     tagline: "Manipulation de données avec Pandas & NumPy, nettoyage et analyses exploratoires.",
-    duration: "25h pratique",
-    modulesCount: 7,
+    duration: "59h · 8 modules",
+    modulesCount: 8,
     price: "8 000 FCFA",
     priceUsd: "16 $",
     oldPrice: "25 000 FCFA",
@@ -112,7 +112,7 @@ const COURSES: CourseItem[] = [
     title: "Power BI Data Analyst",
     category: "Analytics & Data",
     tagline: "Modélisation en étoile, DAX avancé, KPIs exécutifs et rapports interactifs.",
-    duration: "32h pratique",
+    duration: "32h · 12 modules",
     modulesCount: 12,
     price: "8 000 FCFA",
     priceUsd: "16 $",
@@ -131,7 +131,7 @@ const COURSES: CourseItem[] = [
     title: "Statistiques & Data Science",
     category: "Analytics & Data",
     tagline: "Inférence statistique, segmentation RFM, tests d'hypothèses et séries temporelles.",
-    duration: "35h pratique",
+    duration: "62h · 12 modules",
     modulesCount: 12,
     price: "8 000 FCFA",
     priceUsd: "16 $",
@@ -151,7 +151,7 @@ const COURSES: CourseItem[] = [
     title: "Machine Learning avec Python",
     category: "IA & Ingénierie",
     tagline: "Algorithmes prédictifs avec scikit-learn, optimisation, SHAP et cas réel de churn.",
-    duration: "36h pratique",
+    duration: "60h · 12 modules",
     modulesCount: 12,
     price: "12 000 FCFA",
     priceUsd: "24 $",
@@ -170,7 +170,7 @@ const COURSES: CourseItem[] = [
     title: "Data Engineering (Python & SQL)",
     category: "IA & Ingénierie",
     tagline: "Pipelines de données robustes, PostgreSQL, dbt Core, Airflow, Docker et qualité.",
-    duration: "40h pratique",
+    duration: "64h · 12 modules",
     modulesCount: 12,
     price: "12 000 FCFA",
     priceUsd: "24 $",
@@ -189,7 +189,7 @@ const COURSES: CourseItem[] = [
     title: "LLM RAG Developer",
     category: "IA & Ingénierie",
     tagline: "Assistants de recherche sur documents privés avec Qdrant, embeddings, Streamlit et RAGAS.",
-    duration: "35h pratique",
+    duration: "30h · 12 modules",
     modulesCount: 12,
     price: "12 000 FCFA",
     priceUsd: "24 $",
@@ -210,6 +210,8 @@ interface CareerPack {
   eyebrow: string;
   badge: string;
   description: string;
+  durationSummary: string;
+  clarityNote?: string;
   courses: string[];
   price: string;
   priceUsd: string;
@@ -228,6 +230,7 @@ const PACKS: CareerPack[] = [
     eyebrow: "Essentiel Entreprise",
     badge: "3 Formations Clés",
     description: "La chaîne d'analyse complète : tableur avancé Excel, requêtes SQL PostgreSQL et reporting exécutif Power BI.",
+    durationSummary: "~86h de pratique · 36 modules · 3 projets finaux",
     courses: [
       "Excel Data Analyst (Power Query & TCD)",
       "SQL Data Analyst (PostgreSQL & CTE)",
@@ -248,6 +251,7 @@ const PACKS: CareerPack[] = [
     eyebrow: "Le Plus Populaire",
     badge: "4 Formations Spécialisées",
     description: "Le cursus complet pour concevoir des modèles prédictifs, maîtriser les statistiques et déployer des agents IA documentaires.",
+    durationSummary: "~211h de pratique · 44 modules · 4 projets finaux",
     courses: [
       "Python Data Analyst (Pandas & EDA)",
       "Statistiques & Data Science (RFM & Prévision)",
@@ -269,6 +273,8 @@ const PACKS: CareerPack[] = [
     eyebrow: "Tout le Catalogue",
     badge: "Les 8 Formations Incluses",
     description: "Accès total et illimité aux 8 parcours de formation, tous les classeurs réels, projets portfolios et certifications officielles.",
+    durationSummary: "~360h de pratique · 92 modules · 8 projets finaux",
+    clarityNote: "Inclut déjà les 2 autres packs + Data Engineering — inutile d'acheter les autres packs.",
     courses: [
       "Les 8 parcours complets (Excel, SQL, Python, Power BI, Stats, ML, RAG, Data Eng)",
       "Tous les projets portfolios avec corrigés détaillés",
@@ -370,7 +376,7 @@ export default function MinimalStorefront() {
               <Flame size={15} className="text-amber-600" />
               Challenges
               <span className="rounded-full bg-[#00a86b] text-white text-[10px] font-black px-1.5 py-0.2">
-                12–22 déc.
+                7 projets
               </span>
             </Link>
           </div>
@@ -468,9 +474,11 @@ export default function MinimalStorefront() {
                     </div>
 
                     {/* Title & Tagline */}
-                    <h2 className="text-base font-bold text-slate-900 leading-snug group-hover:text-[#008b58] transition-colors">
-                      {c.title}
-                    </h2>
+                    <Link href={c.detailUrl} className="block">
+                      <h2 className="text-base font-bold text-slate-900 leading-snug group-hover:text-[#008b58] transition-colors">
+                        {c.title}
+                      </h2>
+                    </Link>
                     <p className="mt-1 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                       {c.tagline}
                     </p>
@@ -507,12 +515,20 @@ export default function MinimalStorefront() {
                       </span>
                     </div>
 
-                    <Link
-                      href={c.checkoutUrl}
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-3 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#008b58] transition-all"
-                    >
-                      S&apos;inscrire ({c.price} • {c.priceUsd}) <ArrowRight size={15} />
-                    </Link>
+                    <div className="flex flex-col gap-2">
+                      <Link
+                        href={c.checkoutUrl}
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-3 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#008b58] transition-all"
+                      >
+                        S&apos;inscrire ({c.price} • {c.priceUsd}) <ArrowRight size={15} />
+                      </Link>
+                      <Link
+                        href={c.detailUrl}
+                        className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:border-[#00a86b] hover:bg-white hover:text-[#008b58] transition-all"
+                      >
+                        Voir le programme détaillé →
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );
@@ -523,100 +539,133 @@ export default function MinimalStorefront() {
 
         {/* 4. View B: 3 Career Packs Cards */}
         {activeTab === "packs" && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            {PACKS.map((pack) => (
-              <div
-                key={pack.slug}
-                className={`relative flex flex-col justify-between rounded-3xl border p-5 sm:p-6 transition-all ${
-                  pack.featured
-                    ? "border-2 border-[#00a86b] bg-white shadow-xl ring-4 ring-[#00a86b]/10"
-                    : "border-[#dfe5d8] bg-white shadow-xs hover:border-[#00a86b]/60"
-                }`}
-              >
-                {pack.featured && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#00a86b] px-3.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
-                    Recommandé Métier
-                  </div>
-                )}
+          <div className="space-y-4 sm:space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+              {PACKS.map((pack) => (
+                <div
+                  key={pack.slug}
+                  className={`relative flex flex-col justify-between rounded-3xl border p-5 sm:p-6 transition-all ${
+                    pack.featured
+                      ? "border-2 border-[#00a86b] bg-white shadow-xl ring-4 ring-[#00a86b]/10"
+                      : "border-[#dfe5d8] bg-white shadow-xs hover:border-[#00a86b]/60"
+                  }`}
+                >
+                  {pack.featured && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#00a86b] px-3.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+                      Recommandé Métier
+                    </div>
+                  )}
 
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#008b58]">
-                      {pack.eyebrow}
-                    </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
-                      {pack.badge}
-                    </span>
-                  </div>
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#008b58]">
+                        {pack.eyebrow}
+                      </span>
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
+                        {pack.badge}
+                      </span>
+                    </div>
 
-                  <h2 className="mt-3 text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                    {pack.title}
-                  </h2>
-                  <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
-                    {pack.description}
-                  </p>
-
-                  <div className="my-4 border-t border-slate-100 pt-3.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-                      Formations incluses dans ce pack :
+                    <h2 className="mt-3 text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                      {pack.title}
+                    </h2>
+                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                      {pack.description}
                     </p>
-                    <ul className="space-y-1.5 text-xs text-slate-700">
-                      {pack.courses.map((course, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <CheckCircle2 size={14} className="text-[#00a86b] shrink-0 mt-0.5" />
-                          <span>{course}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <p className="mt-2 inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                      {pack.durationSummary}
+                    </p>
+                    {pack.clarityNote && (
+                      <p className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-[11px] font-semibold text-[#008b58] leading-snug">
+                        ✓ {pack.clarityNote}
+                      </p>
+                    )}
+
+                    <div className="my-4 border-t border-slate-100 pt-3.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                        Formations incluses dans ce pack :
+                      </p>
+                      <ul className="space-y-1.5 text-xs text-slate-700">
+                        {pack.courses.map((course, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <CheckCircle2 size={14} className="text-[#00a86b] shrink-0 mt-0.5" />
+                            <span>{course}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 border-t border-slate-100 pt-4">
+                    <div className="flex items-baseline justify-between gap-2 mb-3">
+                      <div>
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+                            {pack.price}
+                          </span>
+                          <span className="text-xs text-slate-400 line-through font-bold">
+                            {pack.oldPrice}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs font-extrabold text-[#008b58]">
+                          ≈ {pack.priceUsd} USD{" "}
+                          <span className="font-semibold text-slate-400 line-through">
+                            ({pack.oldPriceUsd})
+                          </span>
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-emerald-100 text-[#008b58] text-[10px] font-bold px-2 py-0.5 text-right">
+                        {pack.saving}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <Link
+                        href={pack.checkoutUrl}
+                        className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                          pack.featured
+                            ? "bg-[#00a86b] text-white shadow-md hover:bg-[#008b58]"
+                            : "bg-slate-900 text-white hover:bg-[#00a86b]"
+                        }`}
+                      >
+                        Commander ce Pack ({pack.price} • {pack.priceUsd}) <ArrowRight size={15} />
+                      </Link>
+                      <a
+                        href={pack.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-center text-[11px] font-medium text-slate-500 hover:text-[#008b58] transition-colors"
+                      >
+                        Commander via WhatsApp →
+                      </a>
+                    </div>
                   </div>
                 </div>
+              ))}
+            </div>
 
-                <div className="mt-4 border-t border-slate-100 pt-4">
-                  <div className="flex items-baseline justify-between gap-2 mb-3">
-                    <div>
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                          {pack.price}
-                        </span>
-                        <span className="text-xs text-slate-400 line-through font-bold">
-                          {pack.oldPrice}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs font-extrabold text-[#008b58]">
-                        ≈ {pack.priceUsd} USD{" "}
-                        <span className="font-semibold text-slate-400 line-through">
-                          ({pack.oldPriceUsd})
-                        </span>
-                      </p>
-                    </div>
-                    <span className="rounded-full bg-emerald-100 text-[#008b58] text-[10px] font-bold px-2 py-0.5 text-right">
-                      {pack.saving}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <Link
-                      href={pack.checkoutUrl}
-                      className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
-                        pack.featured
-                          ? "bg-[#00a86b] text-white shadow-md hover:bg-[#008b58]"
-                          : "bg-slate-900 text-white hover:bg-[#00a86b]"
-                      }`}
-                    >
-                      Commander ce Pack ({pack.price} • {pack.priceUsd}) <ArrowRight size={15} />
-                    </Link>
-                    <a
-                      href={pack.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-center text-[11px] font-medium text-slate-500 hover:text-[#008b58] transition-colors"
-                    >
-                      Commander via WhatsApp →
-                    </a>
-                  </div>
+            {/* Bandeau Essai Gratuit dans l'onglet Packs */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3.5 sm:px-5">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00a86b] text-white">
+                  <GraduationCap size={18} />
+                </span>
+                <div>
+                  <p className="text-xs sm:text-sm font-extrabold text-slate-900">
+                    Envie de tester la qualité de nos formations avant de choisir un pack ?
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-slate-600">
+                    Essayez gratuitement nos 10 modules interactifs Python dans le navigateur (0 FCFA / 0 $, sans CB).
+                  </p>
                 </div>
               </div>
-            ))}
+              <Link
+                href="/formation-gratuite"
+                className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#008b58] transition"
+              >
+                Tester gratuitement <ArrowRight size={14} />
+              </Link>
+            </div>
           </div>
         )}
 
@@ -626,7 +675,7 @@ export default function MinimalStorefront() {
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
-                  <Flame size={12} /> Édition Décembre • 12 au 22 déc. 2026
+                  <Flame size={12} /> Challenge Pratique • Accès Auto-rythmé
                 </span>
                 <span className="text-[11px] font-bold text-[#008b58]">
                   Un jour. Une compétence. Un projet avec l&apos;IA.
