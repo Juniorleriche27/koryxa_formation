@@ -323,7 +323,7 @@ class StoriesModuleVerificationTests(unittest.TestCase):
              patch.object(gen_svc.httpx, "Client", _FakeClient):
             res = gen_svc.spice_up_existing_story(
                 story_id=env.stories[0].id,
-                request=SpiceUpStoryRequest(humor_style="everyday_african"),
+                request=SpiceUpStoryRequest(humor_style="everyday_african", preferred_provider="cohere"),
                 created_by="admin@koryxa.fr",
                 db_path=self.db_path,
             )

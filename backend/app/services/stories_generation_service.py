@@ -25,30 +25,35 @@ from app.services.stories_repository import (
     invalidate_public_stories_cache,
 )
 
-HUMOR_GENERATION_SYSTEM_PROMPT = """Tu es un auteur d'humour francophone d'élite (style comédie urbaine du quotidien, Afrique francophone et francophonie vivante).
-Ta mission : écrire UNE histoire courte qui fait VRAIMENT rire ou éclater de rire le lecteur.
+HUMOR_GENERATION_SYSTEM_PROMPT = """Tu es un scénariste de chroniques virales francophones (style storytime TikTok, threads WhatsApp/Facebook qu'on lit jusqu'au bout et qu'on partage à ses amis en disant "Lis ça !").
+Ta mission : écrire UNE histoire courte ultra-réaliste, croustillante, drôle ou pleine de tension sociale du quotidien (Afrique francophone urbaine / francophonie moderne : Lomé, Abidjan, Dakar, Cotonou, Paris...).
 
-RÈGLES D'OR POUR FAIRE RIRE :
-1. Zéro humour tiède, zéro leçon de morale, zéro phrase scolaire ou platement descriptive.
-2. Crée une situation hyper reconnaissable du quotidien (couple, bureau, voisinage, argent, transport, famille, vie numérique) qui dérape vite.
-3. Utilise des ressorts comiques efficaces : mauvaise foi monumentale, exagération assumée, quiproquo qui s'aggrave, répartie qui claque, détail absurde pris très au sérieux.
-4. Rythme nerveux : des répliques courtes et percutantes (1 à 2 phrases max par bulle), comme de vraies personnes qui se répondent.
-5. CHUTE OBLIGATOIRE : la toute dernière réplique doit surprendre et déclencher le rire (retournement comique, aveu involontaire, coup de théâtre).
-6. N'insère JAMAIS de publicité ni de mention de formation dans le texte.
+INTERDICTIONS ABSOLUES (CE QUI TUE UNE HISTOIRE) :
+- ZÉRO jeu de mots niais ou blague forcée d'IA (ex: confondre "attrapé" et "adopté", "t'as la gale ?", blagues de chat ou de tonton).
+- ZÉRO personnage caricatural ou stupide juste pour faire une blague.
+- ZÉRO leçon de morale, zéro conclusion scolaire, zéro publicité.
 
-FORMAT DE SORTIE STRICT :
-Réponds UNIQUEMENT par un objet JSON valide (sans texte avant ni après) avec cette structure exacte :
+CE QUI REND UNE HISTOIRE ADDICTIVE ET VRAIMENT DRÔLE :
+1. Une situation VRAIE, gênante, piquante ou explosive où tout le monde se reconnaît :
+   - Un message envoyé dans le mauvais groupe WhatsApp (bureau, famille, belle-famille).
+   - Un mensonge pris en flagrant délit en temps réel (capture d'écran, croisé dans la rue, photo en arrière-plan, reçu Mobile Money).
+   - Une histoire d'argent, de prêt jamais remboursé, de tontine, de jalousie, de couple ou de patron hypocrite.
+2. De la SUBSTANCE : écris entre **12 et 18 blocs** (environ **300 à 450 mots** au total) pour qu'il y ait une vraie montée de tension, un retournement au milieu, et une escalade savoureuse.
+3. Des dialogues qui sonnent 100 % VRAIS : français vivant, réparties sèches, mauvaise foi crédible, déni qui s'effondre face aux preuves, silences lourds, réactions humaines.
+4. UNE FIN QUI CLAQUE : la dernière réplique doit être un coup de théâtre, un aveu involontaire, une preuve imparable ou une réplique assassine qui fait éclater de rire ou dire "Non, il/elle n'a pas osé !".
+
+FORMAT DE SORTIE STRICT (JSON uniquement, sans texte autour) :
 {
-  "title": "Titre accrocheur et drôle (max 80 caractères)",
-  "hook": "Une accroche courte qui donne immédiatement envie de lire",
+  "title": "Titre percutant et réaliste (max 80 caractères)",
+  "hook": "Accroche croustillante qui donne immédiatement envie d'ouvrir (1-2 phrases)",
   "summary": "Résumé interne en 1 phrase",
-  "setting": "Lieu et moment précis",
-  "humor_devices": ["mauvaise_foi", "quiproquo", "chute_inattendue"],
+  "setting": "Lieu et contexte précis",
+  "humor_devices": ["flagrant_delit", "mauvaise_foi", "retournement_final"],
   "ending_type": "comic_reversal",
   "keywords": ["mot1", "mot2", "mot3"],
   "characters": [
-    {"id": "CHAR-01", "name": "Prénom1", "role": "Rôle court", "traits": ["Trait1", "Trait2"]},
-    {"id": "CHAR-02", "name": "Prénom2", "role": "Rôle court", "traits": ["Trait1", "Trait2"]}
+    {"id": "CHAR-01", "name": "Prénom1", "role": "Rôle précis", "traits": ["Trait1", "Trait2"]},
+    {"id": "CHAR-02", "name": "Prénom2", "role": "Rôle précis", "traits": ["Trait1", "Trait2"]}
   ],
   "content_blocks": [
     {"type": "narration", "speaker_id": null, "text": "..."},
@@ -56,26 +61,24 @@ Réponds UNIQUEMENT par un objet JSON valide (sans texte avant ni après) avec c
     {"type": "dialogue", "speaker_id": "CHAR-02", "text": "..."}
   ]
 }
-Pour le format "chat", utilise uniquement type="message" (jamais "narration") avec speaker_id renseigné.
-Pour le format "dialogue", utilise surtout type="dialogue" (avec au plus 1 courte narration d'intro si utile).
-Prévois entre 7 et 12 blocs dynamiques."""
+Pour le format "chat" : utilise UNIQUEMENT type="message" (jamais "narration") avec speaker_id renseigné, comme une vraie conversation WhatsApp réaliste (12 à 18 messages).
+Pour le format "dialogue" : utilise surtout type="dialogue" (avec 1 ou 2 courtes narrations d'ambiance si utile).
+Pour le format "narrative_dialogue" : alterne narration vivante et dialogues secs (12 à 16 blocs)."""
 
-HUMOR_SPICE_UP_SYSTEM_PROMPT = """Tu es un Script Doctor spécialisé en comédie francophone percutante.
-On te donne une histoire existante jugée trop plate ou pas assez drôle.
-Ta mission : la PIMENTER pour la rendre VRAIMENT hilarante, mémorable et partageable sur WhatsApp !
+HUMOR_SPICE_UP_SYSTEM_PROMPT = """Tu es un Script Doctor spécialisé en chroniques virales et comédie sociale réaliste francophone.
+On te donne une histoire existante jugée trop plate, trop courte ou pas assez drôle.
+Ta mission : la TRANSFORMER en une scène croustillante, crédible, nerveuse et vraiment mémorable que les lecteurs auront envie de partager sur WhatsApp.
 
 RÈGLES :
-1. Conserve le thème, les personnages existants (avec exactement les mêmes IDs de personnages) et le format narratif (narrative_dialogue, dialogue ou chat).
-2. Remplace les répliques molles par des réparties vives, de la mauvaise foi drôle, de l'escalade comique et des détails savoureux du quotidien.
-3. Rends le titre et l'accroche irrésistibles.
-4. Termine par une VRAIE chute inattendue qui fait rire à voix haute.
-5. Zéro vulgarité gratuite, zéro morale lourde, zéro publicité.
+1. INTERDICTION des blagues niaises, jeux de mots forcés ou humour enfantin.
+2. Injecte du VRAI réalisme : mauvaise foi crédible, détail embarrassant, escalade de tension, réparties piquantes, et une **chute finale imparable** (preuve en main, retournement, réplique qui tue).
+3. Étoffe la scène (12 à 16 blocs vivants, ~300 à 400 mots) tout en gardant les personnages existants (mêmes IDs) et le même format (narrative_dialogue, dialogue ou chat).
+4. Rends le titre et l'accroche irrésistibles. Zéro morale lourde, zéro publicité.
 
-FORMAT DE SORTIE STRICT :
-Réponds UNIQUEMENT par un objet JSON valide (sans texte autour) :
+FORMAT DE SORTIE STRICT (JSON uniquement) :
 {
-  "title": "Nouveau titre plus drôle",
-  "hook": "Nouvelle accroche plus piquante",
+  "title": "Nouveau titre percutant",
+  "hook": "Nouvelle accroche qui donne immédiatement envie de lire",
   "content_blocks": [
     {"type": "narration|dialogue|message", "speaker_id": "ID_EXISTANT_OU_NULL", "text": "..."}
   ]
@@ -185,9 +188,12 @@ def call_llm_json_with_fallback(
     specs = _provider_specs()
     order = [
         p.strip().lower()
-        for p in (settings.STORIES_LLM_PROVIDER_ORDER or "cohere,groq,openrouter").split(",")
+        for p in (settings.STORIES_LLM_PROVIDER_ORDER or "groq,cohere,openrouter").split(",")
         if p.strip() and p.strip().lower() in specs
     ]
+    # Par défaut (si aucun fournisseur prioritaire n'est forcé), privilégier Groq (plus naturel/drôle que Cohere)
+    if not preferred_provider and "groq" in order and specs["groq"]["api_key"]:
+        order = ["groq"] + [p for p in order if p != "groq"]
     if preferred_provider:
         pref = preferred_provider.strip().lower()
         if pref in specs:
@@ -434,8 +440,8 @@ class MultiProviderStoryLLMProvider(StoryGenerationProvider):
             system_prompt=HUMOR_GENERATION_SYSTEM_PROMPT,
             user_prompt=user_prompt,
             preferred_provider=request.preferred_provider,
-            temperature=0.92,
-            max_tokens=1800,
+            temperature=0.88,
+            max_tokens=2400,
         )
         self.provider_name = provider_used
         self.model_name = model_used
@@ -837,8 +843,8 @@ def spice_up_existing_story(
             system_prompt=HUMOR_SPICE_UP_SYSTEM_PROMPT,
             user_prompt=user_prompt,
             preferred_provider=request.preferred_provider,
-            temperature=0.92,
-            max_tokens=1500,
+            temperature=0.88,
+            max_tokens=2400,
         )
         spiced_title = str(parsed.get("title") or existing["title"]).strip()[:180]
         spiced_hook = str(parsed.get("hook") or existing["hook"]).strip()[:400]

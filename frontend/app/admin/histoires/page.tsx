@@ -533,10 +533,9 @@ export default function AdminHistoiresPage() {
         {tab === "studio" && (
           <section className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 space-y-5">
             <div>
-              <h2 className="font-serif text-xl font-black text-slate-950">Studio Humour (Bascule Cohere → Groq → OpenRouter)</h2>
+              <h2 className="font-serif text-xl font-black text-slate-950">Studio Humour (Bascule Groq → Cohere → OpenRouter)</h2>
               <p className="mt-1 text-xs text-slate-500">
-                Génère une histoire vraiment drôle en brouillon ou pimente une histoire existante depuis l&apos;onglet Catalogue.
-                Si le quota Cohere est atteint, la plateforme bascule automatiquement sur Groq puis OpenRouter. Zéro appel API côté lecteur.
+                Génère une scène réaliste, croustillante et drôle en brouillon (Groq en priorité, puis bascule automatique sur Cohere et OpenRouter en cas de quota). Zéro appel API côté lecteur.
               </p>
             </div>
 
@@ -613,9 +612,9 @@ export default function AdminHistoiresPage() {
                   onChange={(e) => setGenProvider(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
                 >
-                  <option value="">Ordre automatique (Cohere → Groq → OpenRouter)</option>
+                  <option value="">Ordre automatique (Groq → Cohere → OpenRouter)</option>
+                  <option value="groq">Groq d&apos;abord (Recommandé)</option>
                   <option value="cohere">Cohere d&apos;abord</option>
-                  <option value="groq">Groq d&apos;abord</option>
                   <option value="openrouter">OpenRouter d&apos;abord</option>
                 </select>
               </label>
