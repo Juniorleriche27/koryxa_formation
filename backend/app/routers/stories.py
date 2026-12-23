@@ -31,6 +31,7 @@ from app.services.stories_repository import (
     get_published_series_detail,
     get_published_story_detail,
     is_authorized_story_admin_email,
+    list_admin_series,
     list_admin_stories,
     list_import_batches,
     list_published_series,
@@ -200,6 +201,15 @@ def admin_update_story(
     return updated
 
 
+@router.get("/admin/series")
+def admin_list_series(
+    x_koryxa_bridge_key: str | None = Header(default=None),
+    x_koryxa_admin_email: str | None = Header(default=None),
+):
+    _require_stories_admin(x_koryxa_bridge_key, x_koryxa_admin_email)
+    return {"items": list_admin_series()}
+
+
 @router.post("/admin/stories/create-manual")
 def admin_create_manual_story(
     payload: ManualStoryCreateSchema,
@@ -216,6 +226,11 @@ def admin_create_manual_story(
         writing_style=payload.writing_style,
         setting=payload.setting,
         publish_now=payload.publish_now,
+        is_series_episode=payload.is_series_episode,
+        series_id=payload.series_id,
+        new_series_title=payload.new_series_title,
+        new_series_premise=payload.new_series_premise,
+        episode_number=payload.episode_number,
         created_by=(x_koryxa_admin_email or "admin").strip(),
     )
 

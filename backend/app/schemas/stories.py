@@ -227,6 +227,11 @@ class ManualStoryCreateSchema(BaseModel):
     writing_style: Literal["linear", "narrative_dialogue", "chat"] = "linear"
     setting: str = Field(default="", max_length=300)
     publish_now: bool = False
+    is_series_episode: bool = False
+    series_id: str | None = Field(default=None, max_length=80)
+    new_series_title: str | None = Field(default=None, max_length=180)
+    new_series_premise: str = Field(default="", max_length=500)
+    episode_number: int | None = Field(default=None, ge=1, le=500)
 
 
 class SpiceUpStoryRequest(BaseModel):

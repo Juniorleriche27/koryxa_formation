@@ -661,6 +661,26 @@ def reset_all_stories_admin(db_path: Path | None = None) -> dict[str, Any]:
     return {"deleted_count": int(count)}
 
 
+def list_admin_series(db_path: Path | None = None) -> list[dict[str, Any]]:
+    init_stories_db(db_path)
+    conn = _connect(db_path)
+    try:
+        rows = conn.execute(
+            """
+            SELECT s.id, s.title, s.premise, s.editorial_status,
+                   COUNT(st.id) AS episodes_count,
+                   COALESCE(MAX(st.episode_number), 0) AS max_episode_number
+            FROM story_series s
+            LEFT JOIN stories st ON st.series_id = s.id
+            GROUP BY s.id
+            ORDER BY s.updated_at DESC
+            """
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
 def create_manual_story_admin(
     title: str,
     body_text: str,
@@ -670,6 +690,11 @@ def create_manual_story_admin(
     hook: str | None = None,
     setting: str = "",
     publish_now: bool = False,
+    is_series_episode: bool = False,
+    series_id: str | None = None,
+    new_series_title: str | None = None,
+    new_series_premise: str = "",
+    episode_number: int | None = None,
     created_by: str = "admin",
     db_path: Path | None = None,
 ) -> dict[str, Any]:
@@ -730,9 +755,70 @@ def create_manual_story_admin(
 
     provenance = {"source": "manual_editor", "created_by": created_by, "writing_style": writing_style}
 
+    resolved_series_id: str | None = None
+    resolved_ep_num: int | None = None
+    prev_ep_id: str | None = None
+    story_type = "standalone"
+    series_row_for_sync: dict[str, Any] | None = None
+
     conn = _connect(db_path)
     try:
         with conn:
+            if is_series_episode:
+                story_type = "series_episode"
+                if series_id and series_id.strip():
+                    existing_ser = conn.execute(
+                        "SELECT * FROM story_series WHERE id = ?", (series_id.strip(),)
+                    ).fetchone()
+                    if existing_ser:
+                        resolved_series_id = existing_ser["id"]
+                        if publish_now and existing_ser["editorial_status"] == "draft":
+                            conn.execute(
+                                "UPDATE story_series SET editorial_status = 'published', updated_at = ? WHERE id = ?",
+                                (now, resolved_series_id),
+                            )
+                if not resolved_series_id:
+                    resolved_series_id = f"KXF-SER-{uuid.uuid4().hex[:6].upper()}"
+                    ser_title = (new_series_title or "").strip() or title.strip()
+                    ser_premise = (new_series_premise or "").strip() or clean_hook
+                    ser_status = "published" if publish_now else "draft"
+                    conn.execute(
+                        """
+                        INSERT INTO story_series (
+                            id, title, premise, setting, characters_json,
+                            relationship_notes_internal, continuity_facts_internal,
+                            episode_outline_json, editorial_status, is_demo, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, '[]', '[]', '[]', '[]', ?, 0, ?, ?)
+                        """,
+                        (resolved_series_id, ser_title, ser_premise, setting.strip(), ser_status, now, now),
+                    )
+                    series_row_for_sync = {
+                        "id": resolved_series_id,
+                        "title": ser_title,
+                        "premise": ser_premise,
+                        "setting": setting.strip(),
+                        "characters": [],
+                        "relationship_notes_internal": [],
+                        "continuity_facts_internal": [],
+                        "episode_outline": [],
+                        "editorial_status": ser_status,
+                        "is_demo": False,
+                        "created_at": now,
+                        "updated_at": now,
+                    }
+
+                max_ep_row = conn.execute(
+                    "SELECT id, episode_number FROM stories WHERE series_id = ? ORDER BY episode_number DESC LIMIT 1",
+                    (resolved_series_id,),
+                ).fetchone()
+                resolved_ep_num = episode_number or ((int(max_ep_row["episode_number"]) + 1) if max_ep_row and max_ep_row["episode_number"] else 1)
+                if max_ep_row:
+                    prev_ep_id = max_ep_row["id"]
+                    conn.execute(
+                        "UPDATE stories SET next_episode_id = ?, updated_at = ? WHERE id = ?",
+                        (story_id, now, prev_ep_id),
+                    )
+
             conn.execute(
                 """
                 INSERT INTO stories (
@@ -743,16 +829,20 @@ def create_manual_story_admin(
                     is_featured, featured_rank, word_count, reading_time_minutes,
                     content_hash, provenance_json, imported_at, published_at, is_demo,
                     created_at, updated_at
-                ) VALUES (?, 1, 'fr', ?, ?, 'standalone', ?, ?, '[]', ?, '[]', ?, NULL, NULL, NULL, NULL, 'comic_reversal', '[]', '[]', ?, 0, 0, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                ) VALUES (?, 1, 'fr', ?, ?, ?, ?, ?, '[]', ?, '[]', ?, ?, ?, ?, NULL, 'cliffhanger', '[]', '[]', ?, 0, 0, ?, ?, ?, ?, ?, ?, 0, ?, ?)
                 """,
                 (
                     story_id,
                     title.strip(),
                     clean_hook,
+                    story_type,
                     narrative_format,
                     primary_theme,
                     primary_tone,
                     setting.strip(),
+                    resolved_series_id,
+                    resolved_ep_num,
+                    prev_ep_id,
                     editorial_status,
                     words,
                     minutes,
@@ -782,9 +872,19 @@ def create_manual_story_admin(
         conn.close()
 
     invalidate_public_stories_cache()
-    from app.services.stories_supabase_sync import push_story_to_supabase
+    from app.services.stories_supabase_sync import is_supabase_stories_enabled, push_story_to_supabase
 
-    push_story_to_supabase(_connect, story_id, db_path)
+    if is_supabase_stories_enabled():
+        if series_row_for_sync:
+            try:
+                from app.database import get_service_supabase
+
+                get_service_supabase().table("story_series").upsert(series_row_for_sync).execute()
+            except Exception:
+                pass
+        push_story_to_supabase(_connect, story_id, db_path)
+        if prev_ep_id:
+            push_story_to_supabase(_connect, prev_ep_id, db_path)
     return get_admin_story_detail(story_id, db_path) or {"id": story_id}
 
 

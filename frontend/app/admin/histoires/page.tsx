@@ -100,6 +100,14 @@ export default function AdminHistoiresPage() {
   const [manualTone, setManualTone] = useState("humor");
   const [manualStyle, setManualStyle] = useState<"linear" | "narrative_dialogue" | "chat">("linear");
   const [manualSetting, setManualSetting] = useState("");
+  const [manualIsSeries, setManualIsSeries] = useState(false);
+  const [manualSeriesId, setManualSeriesId] = useState("");
+  const [manualNewSeriesTitle, setManualNewSeriesTitle] = useState("");
+  const [manualNewSeriesPremise, setManualNewSeriesPremise] = useState("");
+  const [manualEpisodeNumber, setManualEpisodeNumber] = useState("");
+  const [adminSeriesList, setAdminSeriesList] = useState<
+    Array<{ id: string; title: string; episodes_count: number; max_episode_number: number }>
+  >([]);
   const [manualBusy, setManualBusy] = useState(false);
 
   const [providersStatus, setProvidersStatus] = useState<{
@@ -197,6 +205,14 @@ export default function AdminHistoiresPage() {
     }
   }, []);
 
+  const loadAdminSeries = useCallback(async () => {
+    const res = await fetch("/api/admin/stories/series", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      setAdminSeriesList(data.items || []);
+    }
+  }, []);
+
   useEffect(() => {
     if (authorized && tab === "analytics") {
       loadAnalytics(includeDemoAnalytics);
@@ -204,7 +220,10 @@ export default function AdminHistoiresPage() {
     if (authorized && tab === "studio") {
       loadProvidersStatus();
     }
-  }, [authorized, tab, includeDemoAnalytics, loadAnalytics, loadProvidersStatus]);
+    if (authorized && tab === "write") {
+      loadAdminSeries();
+    }
+  }, [authorized, tab, includeDemoAnalytics, loadAnalytics, loadProvidersStatus, loadAdminSeries]);
 
   async function handleImport(dryRun: boolean) {
     setImportError("");
@@ -366,6 +385,11 @@ export default function AdminHistoiresPage() {
           writing_style: manualStyle,
           setting: manualSetting.trim(),
           publish_now: publishNow,
+          is_series_episode: manualIsSeries,
+          series_id: manualIsSeries && manualSeriesId ? manualSeriesId : null,
+          new_series_title: manualIsSeries && !manualSeriesId ? manualNewSeriesTitle.trim() || null : null,
+          new_series_premise: manualIsSeries && !manualSeriesId ? manualNewSeriesPremise.trim() : "",
+          episode_number: manualIsSeries && manualEpisodeNumber ? Number(manualEpisodeNumber) : null,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -379,7 +403,9 @@ export default function AdminHistoiresPage() {
         setManualHook("");
         setManualBody("");
         setManualSetting("");
+        setManualEpisodeNumber("");
         await loadStories();
+        await loadAdminSeries();
         setTab("catalog");
       } else {
         setStudioMessage(`Erreur enregistrement : ${typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)}`);
@@ -732,6 +758,89 @@ export default function AdminHistoiresPage() {
                 Écris directement ton histoire ou colle n&apos;importe quel texte ci-dessous (sans JSON). En mode <strong>Histoire linéaire</strong>, chaque paragraphe s&apos;affiche comme un vrai récit fluide.
               </p>
             </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setManualIsSeries(false)}
+                className={`rounded-xl px-4 py-2 text-xs font-bold border transition ${
+                  !manualIsSeries
+                    ? "border-slate-900 bg-slate-900 text-white"
+                    : "border-[#dfe5d8] bg-[#faf9f5] text-slate-700"
+                }`}
+              >
+                Histoire autonome
+              </button>
+              <button
+                type="button"
+                onClick={() => setManualIsSeries(true)}
+                className={`rounded-xl px-4 py-2 text-xs font-bold border transition ${
+                  manualIsSeries
+                    ? "border-[#00a86b] bg-[#00a86b] text-white"
+                    : "border-[#dfe5d8] bg-[#faf9f5] text-slate-700"
+                }`}
+              >
+                Épisode d&apos;une série
+              </button>
+            </div>
+
+            {manualIsSeries && (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="text-xs font-bold text-slate-700">
+                    Série
+                    <select
+                      value={manualSeriesId}
+                      onChange={(e) => setManualSeriesId(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-white px-3 py-2 text-xs font-bold"
+                    >
+                      <option value="">+ Créer une nouvelle série</option>
+                      {adminSeriesList.map((ser) => (
+                        <option key={ser.id} value={ser.id}>
+                          {ser.title} ({ser.episodes_count} ép.)
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-xs font-bold text-slate-700">
+                    Numéro d&apos;épisode (optionnel — auto si vide)
+                    <input
+                      type="number"
+                      min={1}
+                      value={manualEpisodeNumber}
+                      onChange={(e) => setManualEpisodeNumber(e.target.value)}
+                      placeholder="Ex : 1, 2, 3..."
+                      className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-white px-3 py-2 text-xs"
+                    />
+                  </label>
+                </div>
+
+                {!manualSeriesId && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="text-xs font-bold text-slate-700">
+                      Titre de la nouvelle série *
+                      <input
+                        type="text"
+                        value={manualNewSeriesTitle}
+                        onChange={(e) => setManualNewSeriesTitle(e.target.value)}
+                        placeholder="Ex : Les secrets du 3e étage"
+                        className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-white px-3 py-2 text-xs"
+                      />
+                    </label>
+                    <label className="text-xs font-bold text-slate-700">
+                      Résumé court de la série (optionnel)
+                      <input
+                        type="text"
+                        value={manualNewSeriesPremise}
+                        onChange={(e) => setManualNewSeriesPremise(e.target.value)}
+                        placeholder="De quoi parle la série..."
+                        className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-white px-3 py-2 text-xs"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <label className="text-xs font-bold text-slate-700">
