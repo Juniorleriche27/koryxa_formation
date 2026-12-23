@@ -1,0 +1,353 @@
+{
+  "schema_version": "1.0",
+  "batch_id": "KXF-DEMO-001",
+  "batch_manifest": {
+    "purpose": "Jeu de démonstration local isolé (hors données de production)",
+    "is_demo": true,
+    "created_for": "v1_local_verification"
+  },
+  "series": [
+    {
+      "id": "KXF-SER-DEMO-01",
+      "title": "Les Voisins de la Cour 14",
+      "premise": "Dans une cour commune animée de Lomé, une panne de compteur prépayé révèle qui paie vraiment quoi — et qui branche son congélateur en douce.",
+      "setting": "Cour commune du quartier Adidogomé, Lomé",
+      "characters": [
+        {
+          "id": "CHAR-SER-01-AWA",
+          "name": "Awa",
+          "role": "Commerçante organisée",
+          "traits": ["Observatrice", "Franche"]
+        },
+        {
+          "id": "CHAR-SER-01-YAO",
+          "name": "Yao",
+          "role": "Voisin informaticien",
+          "traits": ["Calme", "Ironique"]
+        },
+        {
+          "id": "CHAR-SER-01-TANTIE",
+          "name": "Tantie Akossiwa",
+          "role": "Doyenne de la cour",
+          "traits": ["Malicieuse", "Directe"]
+        }
+      ],
+      "relationship_notes": [
+        "Awa et Yao s'entendent bien mais soupçonnent Tantie Akossiwa de cacher un deuxième congélateur."
+      ],
+      "continuity_facts": [
+        "Le compteur Cashpower de la cour tombe toujours en panne le dimanche soir."
+      ],
+      "episode_outline": [
+        {
+          "episode_number": 1,
+          "story_id": "KXF-DEMO-SER-01",
+          "premise": "Le compteur bippe à 20h pendant le match.",
+          "continuity_changes": ["La cour décide de faire un audit des appareils."]
+        },
+        {
+          "episode_number": 2,
+          "story_id": "KXF-DEMO-SER-02",
+          "premise": "L'enquête sur la rallonge mystérieuse.",
+          "continuity_changes": ["Le vrai coupable n'est pas celui qu'on croyait."]
+        },
+        {
+          "episode_number": 3,
+          "story_id": "KXF-DEMO-SER-03",
+          "premise": "Épisode futur non encore importé (ne doit pas créer de lien cassé).",
+          "continuity_changes": []
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "KXF-DEMO-H-0001",
+      "version": 1,
+      "language": "fr",
+      "title": "Le devis qui a fait taire toute la réunion",
+      "hook": "Un client demande « juste un petit truc rapide » à 17h55. La réponse de Nadia va devenir légendaire au bureau.",
+      "summary": "Résumé interne : renversement comique au bureau sur un client qui sous-estime le travail.",
+      "story_type": "standalone",
+      "narrative_format": "narrative_dialogue",
+      "primary_theme": "work",
+      "secondary_themes": ["money"],
+      "primary_tone": "humor",
+      "humor_devices": ["chute_inattendue", "ironie_professionnelle"],
+      "setting": "Salle de réunion, vendredi 17h55",
+      "characters": [
+        {
+          "id": "CHAR-KXF-DEMO-01-01",
+          "name": "Nadia",
+          "role": "Cheffe de projet",
+          "traits": ["Posée", "Précise"]
+        },
+        {
+          "id": "CHAR-KXF-DEMO-01-02",
+          "name": "M. Mensah",
+          "role": "Client pressé",
+          "traits": ["Impatient", "Optimiste"]
+        }
+      ],
+      "content_blocks": [
+        {
+          "type": "narration",
+          "speaker_id": null,
+          "text": "Il est 17h55 un vendredi. Tout le monde a déjà rangé son chargeur quand M. Mensah rouvre son carnet avec un grand sourire."
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "CHAR-KXF-DEMO-01-02",
+          "text": "Juste un dernier petit détail, Nadia. Vous pouvez aussi ajouter une application mobile complète d'ici lundi matin ? C'est trois fois rien, non ?"
+        },
+        {
+          "type": "narration",
+          "speaker_id": null,
+          "text": "Un silence glacial tombe sur la table. Deux stagiaires arrêtent carrément de respirer."
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "CHAR-KXF-DEMO-01-01",
+          "text": "Bien sûr, Monsieur Mensah. On peut même livrer dimanche soir. Par contre, lundi matin vous me construisez un immeuble de trois étages sur mon terrain ? C'est juste des briques empilées, non ?"
+        },
+        {
+          "type": "narration",
+          "speaker_id": null,
+          "text": "M. Mensah cligne deux fois des yeux, éclate de rire, et referme son carnet."
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "CHAR-KXF-DEMO-01-02",
+          "text": "D'accord, d'accord… Envoyez-moi un vrai devis pour le mois prochain !"
+        }
+      ],
+      "series_id": null,
+      "episode_number": null,
+      "previous_episode_id": null,
+      "next_episode_id": null,
+      "ending_type": "comic_reversal",
+      "plot_signature": "demo-work-devis-immeuble-reunion",
+      "keywords": ["bureau", "client", "devis", "humour", "vendredi"],
+      "content_warnings": [],
+      "editorial_status": "draft",
+      "provenance": {
+        "source": "demo_fixture",
+        "author": "KORYXA Demo"
+      }
+    },
+    {
+      "id": "KXF-DEMO-H-0002",
+      "version": 1,
+      "language": "fr",
+      "title": "« Tu es où ? » — Chronique d'un retard légendaire",
+      "hook": "14 messages WhatsApp entre Koffi et Bénédicte pour 500 mètres de trajet.",
+      "summary": "Résumé interne : format chat sur les excuses de retard au rendez-vous.",
+      "story_type": "standalone",
+      "narrative_format": "chat",
+      "primary_theme": "couple",
+      "secondary_themes": ["transport", "digital_life"],
+      "primary_tone": "humor",
+      "humor_devices": ["escalade", "mauvaise_foi"],
+      "setting": "Conversation WhatsApp, samedi 19h10",
+      "characters": [
+        {
+          "id": "CHAR-KXF-DEMO-02-01",
+          "name": "Bénédicte",
+          "role": "Déjà arrivée au restaurant",
+          "traits": ["Ponctuelle", "Lucide"]
+        },
+        {
+          "id": "CHAR-KXF-DEMO-02-02",
+          "name": "Koffi",
+          "role": "En route (soi-disant)",
+          "traits": ["Optimiste", "Éternel retardataire"]
+        }
+      ],
+      "content_blocks": [
+        {
+          "type": "message",
+          "speaker_id": "CHAR-KXF-DEMO-02-01",
+          "text": "Koffi, il est 19h15. Tu es où ?"
+        },
+        {
+          "type": "message",
+          "speaker_id": "CHAR-KXF-DEMO-02-02",
+          "text": "J'arrive ! Je suis littéralement au carrefour juste avant le resto."
+        },
+        {
+          "type": "message",
+          "speaker_id": "CHAR-KXF-DEMO-02-01",
+          "text": "Super. Envoie une photo du carrefour alors."
+        },
+        {
+          "type": "message",
+          "speaker_id": "CHAR-KXF-DEMO-02-02",
+          "text": "Ma caméra bugge depuis hier soir 😭"
+        },
+        {
+          "type": "message",
+          "speaker_id": "CHAR-KXF-DEMO-02-01",
+          "text": "Koffi, je viens de croiser ton petit frère devant le resto. Il m'a dit que tu cherchais encore ta chaussure gauche il y a 4 minutes."
+        },
+        {
+          "type": "message",
+          "speaker_id": "CHAR-KXF-DEMO-02-02",
+          "text": "…Je l'ai trouvée ! Je commande un zémidjan là, j'offre le dessert !"
+        }
+      ],
+      "series_id": null,
+      "episode_number": null,
+      "previous_episode_id": null,
+      "next_episode_id": null,
+      "ending_type": "misunderstanding_resolved",
+      "plot_signature": "demo-couple-chat-retard-chaussure",
+      "keywords": ["couple", "retard", "whatsapp", "rendez-vous", "humour"],
+      "content_warnings": [],
+      "editorial_status": "draft",
+      "provenance": {
+        "source": "demo_fixture",
+        "author": "KORYXA Demo"
+      }
+    },
+    {
+      "id": "KXF-DEMO-SER-01",
+      "version": 1,
+      "language": "fr",
+      "title": "Épisode 1 : Le bip du dimanche soir",
+      "hook": "88e minute du match, et soudain le compteur Cashpower décide de chanter son solo.",
+      "summary": "Résumé interne : épisode 1 de la série Cour 14, coupure de courant.",
+      "story_type": "series_episode",
+      "narrative_format": "dialogue",
+      "primary_theme": "neighborhood",
+      "secondary_themes": ["money", "collective_life"],
+      "primary_tone": "humor",
+      "humor_devices": ["quiproquo", "situation_collective"],
+      "setting": "Cour 14, dimanche 20h45",
+      "characters": [
+        {
+          "id": "CHAR-SER-01-AWA",
+          "name": "Awa",
+          "role": "Commerçante organisée",
+          "traits": ["Observatrice", "Franche"]
+        },
+        {
+          "id": "CHAR-SER-01-YAO",
+          "name": "Yao",
+          "role": "Voisin informaticien",
+          "traits": ["Calme", "Ironique"]
+        },
+        {
+          "id": "CHAR-SER-01-TANTIE",
+          "name": "Tantie Akossiwa",
+          "role": "Doyenne de la cour",
+          "traits": ["Malicieuse", "Directe"]
+        }
+      ],
+      "content_blocks": [
+        {
+          "type": "narration",
+          "speaker_id": null,
+          "text": "BIP… BIP… BIP ! Le son que redoute toute la Cour 14 résonne juste avant le penalty décisif."
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "CHAR-SER-01-YAO",
+          "text": "Attendez ! On a mis 20 000 francs mardi ! Comment les unités peuvent déjà être à zéro ?"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "CHAR-SER-01-AWA",
+          "text": "Moi je n'ai qu'un ventilateur et une ampoule économique. Par contre, j'entends un ronronnement suspect vers la chambre 3…"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "CHAR-SER-01-TANTIE",
+          "text": "Awa ! Ce que tu entends chez moi, c'est mon vieux ventilateur qui tousse. Demain matin à 7h, on ouvre toutes les portes et on vérifie !"
+        }
+      ],
+      "series_id": "KXF-SER-DEMO-01",
+      "episode_number": 1,
+      "previous_episode_id": null,
+      "next_episode_id": "KXF-DEMO-SER-02",
+      "ending_type": "cliffhanger",
+      "plot_signature": "demo-cour14-ep1-compteur-bip",
+      "keywords": ["voisinage", "compteur", "cour commune", "série", "humour"],
+      "content_warnings": [],
+      "editorial_status": "draft",
+      "provenance": {
+        "source": "demo_fixture",
+        "author": "KORYXA Demo"
+      }
+    },
+    {
+      "id": "KXF-DEMO-SER-02",
+      "version": 1,
+      "language": "fr",
+      "title": "Épisode 2 : La rallonge qui venait du toit",
+      "hook": "L'inspection matinale commence, et un câble noir intrigue toute la cour.",
+      "summary": "Résumé interne : épisode 2 de la série Cour 14, découverte comique.",
+      "story_type": "series_episode",
+      "narrative_format": "narrative_dialogue",
+      "primary_theme": "neighborhood",
+      "secondary_themes": ["collective_life"],
+      "primary_tone": "light_suspense",
+      "humor_devices": ["renversement"],
+      "setting": "Cour 14, lundi 7h05",
+      "characters": [
+        {
+          "id": "CHAR-SER-01-AWA",
+          "name": "Awa",
+          "role": "Commerçante organisée",
+          "traits": ["Observatrice", "Franche"]
+        },
+        {
+          "id": "CHAR-SER-01-YAO",
+          "name": "Yao",
+          "role": "Voisin informaticien",
+          "traits": ["Calme", "Ironique"]
+        },
+        {
+          "id": "CHAR-SER-01-TANTIE",
+          "name": "Tantie Akossiwa",
+          "role": "Doyenne de la cour",
+          "traits": ["Malicieuse", "Directe"]
+        }
+      ],
+      "content_blocks": [
+        {
+          "type": "narration",
+          "speaker_id": null,
+          "text": "À 7h05, toute la cour est alignée devant le compteur comme pour un conseil de famille."
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "CHAR-SER-01-YAO",
+          "text": "Regardez là-haut ! Il y a un câble noir qui part de notre boîte et qui traverse le mur vers la boutique d'à côté."
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "CHAR-SER-01-TANTIE",
+          "text": "Aha ! Le coiffeur d'à côté qui nous offrait toujours de l'eau glacée… C'était NOTRE électricité qui glaçait son eau !"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "CHAR-SER-01-AWA",
+          "text": "Bon, Tantie, je te présente mes excuses… Et ce soir, toute la cour va se faire coiffer gratuitement !"
+        }
+      ],
+      "series_id": "KXF-SER-DEMO-01",
+      "episode_number": 2,
+      "previous_episode_id": "KXF-DEMO-SER-01",
+      "next_episode_id": "KXF-DEMO-SER-03",
+      "ending_type": "comic_reversal",
+      "plot_signature": "demo-cour14-ep2-rallonge-coiffeur",
+      "keywords": ["voisinage", "enquête", "cour commune", "série", "chute"],
+      "content_warnings": [],
+      "editorial_status": "draft",
+      "provenance": {
+        "source": "demo_fixture",
+        "author": "KORYXA Demo"
+      }
+    }
+  ]
+}

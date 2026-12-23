@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const isDev = process.env.NODE_ENV !== "production";
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -13,7 +15,9 @@ const securityHeaders = [
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob:",
       "font-src 'self' data:",
-      "connect-src 'self' https:",
+      isDev
+        ? "connect-src 'self' https: http://localhost:8000 http://127.0.0.1:8000 ws://localhost:3000"
+        : "connect-src 'self' https:",
       "frame-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com",
       "worker-src 'self' blob:",
       "frame-ancestors 'none'",

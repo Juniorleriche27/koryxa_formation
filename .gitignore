@@ -33,3 +33,6 @@ desktop.ini
 
 # ── Rapports locaux ──────────────────────────────
 qa-final-report.json
+
+# Local SQLite database for Stories local verification
+backend/data/*.db

@@ -13,6 +13,13 @@ class Settings(BaseSettings):
     )
     COHERE_API_KEY: str = ""
     COHERE_MODEL: str = "command-r-08-2024"
+    COHERE_COMPAT_BASE_URL: str = "https://api.cohere.ai/compatibility/v1"
+    GROQ_API_KEY: str = ""
+    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    OPENROUTER_API_KEY: str = ""
+    OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
+    OPENROUTER_MODEL: str = "openrouter/free"
     QDRANT_URL: str = ""
     QDRANT_API_KEY: str = ""
     QDRANT_COLLECTION: str = "koryxa_llm_rag"
@@ -32,6 +39,14 @@ class Settings(BaseSettings):
     VAPID_PUBLIC_KEY: str = ""
     VAPID_PRIVATE_KEY: str = ""
     VAPID_SUBJECT: str = "mailto:contact@koryxa.fr"
+    STORIES_STORAGE_BACKEND: str = "sqlite"
+    STORIES_SQLITE_PATH: str = "./data/stories_local.db"
+    STORIES_GENERATION_ENABLED: bool = False
+    STORIES_GENERATION_PROVIDER: str = "auto"
+    STORIES_LLM_PROVIDER_ORDER: str = "cohere,groq,openrouter"
+    STORIES_LLM_TIMEOUT_SECONDS: int = 45
+    STORIES_GENERATION_DAILY_LIMIT: int = 25
+    STORIES_GENERATION_MAX_ATTEMPTS: int = 3
 
     @field_validator("RAG_RUNTIME_MODE")
     @classmethod

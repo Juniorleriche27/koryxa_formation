@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from "next/server";
+import { ADMIN_COOKIE_NAME, getAdminSessionEmail } from "@/lib/adminAuth";
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+
+async function proxyStoriesAdmin(request: NextRequest, params: { path: string[] }) {
+  const sessionCookie = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const adminEmail = await getAdminSessionEmail(sessionCookie);
+
+  if (!adminEmail) {
+    return NextResponse.json({ detail: "Session administrateur requise." }, { status: 401 });
+  }
+
+  const bridgeKey = (process.env.KORYXA_IDENTITY_BRIDGE_KEY || "").trim();
+  if (!bridgeKey) {
+    return NextResponse.json({ detail: "KORYXA_IDENTITY_BRIDGE_KEY manquante." }, { status: 503 });
+  }
+
+  const subpath = (params.path || []).map(encodeURIComponent).join("/");
+  const search = request.nextUrl.search || "";
+  const targetUrl = `${API_BASE_URL}/stories/admin/${subpath}${search}`;
+
+  const body =
+    request.method === "GET" || request.method === "HEAD" ? undefined : await request.text();
+
+  const res = await fetch(targetUrl, {
+    method: request.method,
+    headers: {
+      "Content-Type": request.headers.get("content-type") || "application/json",
+      "x-koryxa-bridge-key": bridgeKey,
+      "x-koryxa-admin-email": adminEmail,
+    },
+    body,
+    cache: "no-store",
+  });
+
+  const text = await res.text();
+  return new NextResponse(text, {
+    status: res.status,
+    headers: { "Content-Type": res.headers.get("content-type") || "application/json" },
+  });
+}
+
+export async function GET(request: NextRequest, context: { params: { path: string[] } }) {
+  return proxyStoriesAdmin(request, context.params);
+}
+
+export async function POST(request: NextRequest, context: { params: { path: string[] } }) {
+  return proxyStoriesAdmin(request, context.params);
+}
+
+export async function PATCH(request: NextRequest, context: { params: { path: string[] } }) {
+  return proxyStoriesAdmin(request, context.params);
+}

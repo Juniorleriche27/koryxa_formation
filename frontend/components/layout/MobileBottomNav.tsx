@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Flame, GraduationCap, LayoutGrid } from "lucide-react";
+import { BookOpen, Film, GraduationCap, LayoutGrid } from "lucide-react";
 
 const HIDDEN_PREFIXES = ["/checkout", "/login", "/register", "/admin"];
 
@@ -21,16 +21,16 @@ export default function MobileBottomNav() {
       active: pathname === "/" || pathname.startsWith("/formations"),
     },
     {
+      href: "/histoires",
+      label: "Histoires",
+      icon: Film,
+      active: pathname.startsWith("/histoires"),
+    },
+    {
       href: "/formation-gratuite",
       label: "Gratuit",
       icon: BookOpen,
       active: pathname.startsWith("/formation-gratuite"),
-    },
-    {
-      href: "/challenges",
-      label: "Challenges",
-      icon: Flame,
-      active: pathname.startsWith("/challenges"),
     },
     {
       href: "/dashboard",

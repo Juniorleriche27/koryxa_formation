@@ -389,6 +389,15 @@ export default function MinimalStorefront() {
                 7 projets
               </span>
             </Link>
+            <Link
+              href="/histoires"
+              className="flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:bg-white hover:text-[#008b58] transition-all"
+            >
+              Histoires
+              <span className="rounded-full bg-slate-900 text-white text-[10px] font-black px-1.5 py-0.2">
+                Nouveau
+              </span>
+            </Link>
           </div>
         </div>
 

@@ -1,0 +1,722 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import sqlite3
+import threading
+import time
+from typing import Any
+import uuid
+
+from app.config import settings
+
+_LOCK = threading.RLock()
+_PUBLIC_CACHE: dict[str, tuple[float, Any]] = {}
+_CACHE_TTL_SECONDS = 30.0
+
+
+def invalidate_public_stories_cache() -> None:
+    with _LOCK:
+        _PUBLIC_CACHE.clear()
+
+
+def _cache_get(key: str) -> Any | None:
+    with _LOCK:
+        entry = _PUBLIC_CACHE.get(key)
+        if not entry:
+            return None
+        expires_at, value = entry
+        if time.monotonic() > expires_at:
+            _PUBLIC_CACHE.pop(key, None)
+            return None
+        return value
+
+
+def _cache_set(key: str, value: Any) -> None:
+    with _LOCK:
+        _PUBLIC_CACHE[key] = (time.monotonic() + _CACHE_TTL_SECONDS, value)
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def get_sqlite_path() -> Path:
+    raw = (settings.STORIES_SQLITE_PATH or "./data/stories_local.db").strip()
+    path = Path(raw)
+    if not path.is_absolute():
+        backend_root = Path(__file__).resolve().parents[2]
+        path = (backend_root / path).resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _connect(db_path: Path | None = None) -> sqlite3.Connection:
+    target = db_path or get_sqlite_path()
+    conn = sqlite3.connect(str(target), check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
+
+
+def init_stories_db(db_path: Path | None = None) -> None:
+    with _LOCK:
+        conn = _connect(db_path)
+        try:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS story_series (
+                    id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    premise TEXT NOT NULL DEFAULT '',
+                    setting TEXT NOT NULL DEFAULT '',
+                    characters_json TEXT NOT NULL DEFAULT '[]',
+                    relationship_notes_internal TEXT NOT NULL DEFAULT '[]',
+                    continuity_facts_internal TEXT NOT NULL DEFAULT '[]',
+                    episode_outline_json TEXT NOT NULL DEFAULT '[]',
+                    editorial_status TEXT NOT NULL DEFAULT 'draft',
+                    is_demo INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS stories (
+                    id TEXT PRIMARY KEY,
+                    version INTEGER NOT NULL DEFAULT 1,
+                    language TEXT NOT NULL DEFAULT 'fr',
+                    title TEXT NOT NULL,
+                    hook TEXT NOT NULL,
+                    story_type TEXT NOT NULL,
+                    narrative_format TEXT NOT NULL,
+                    primary_theme TEXT NOT NULL,
+                    secondary_themes_json TEXT NOT NULL DEFAULT '[]',
+                    primary_tone TEXT NOT NULL,
+                    humor_devices_json TEXT NOT NULL DEFAULT '[]',
+                    setting TEXT NOT NULL DEFAULT '',
+                    series_id TEXT REFERENCES story_series(id) ON DELETE SET NULL,
+                    episode_number INTEGER,
+                    previous_episode_id TEXT,
+                    next_episode_id TEXT,
+                    ending_type TEXT NOT NULL,
+                    keywords_json TEXT NOT NULL DEFAULT '[]',
+                    content_warnings_json TEXT NOT NULL DEFAULT '[]',
+                    editorial_status TEXT NOT NULL DEFAULT 'draft',
+                    is_featured INTEGER NOT NULL DEFAULT 0,
+                    featured_rank INTEGER NOT NULL DEFAULT 0,
+                    word_count INTEGER NOT NULL DEFAULT 0,
+                    reading_time_minutes INTEGER NOT NULL DEFAULT 1,
+                    content_hash TEXT NOT NULL,
+                    provenance_json TEXT NOT NULL DEFAULT '{}',
+                    imported_at TEXT NOT NULL,
+                    published_at TEXT,
+                    is_demo INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS story_characters (
+                    story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+                    id TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    role TEXT NOT NULL DEFAULT '',
+                    traits_json TEXT NOT NULL DEFAULT '[]',
+                    order_index INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (story_id, id)
+                );
+
+                CREATE TABLE IF NOT EXISTS story_blocks (
+                    id TEXT PRIMARY KEY,
+                    story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+                    order_index INTEGER NOT NULL,
+                    block_type TEXT NOT NULL,
+                    speaker_id TEXT,
+                    text TEXT NOT NULL,
+                    UNIQUE (story_id, order_index)
+                );
+
+                CREATE TABLE IF NOT EXISTS story_internal_metadata (
+                    story_id TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE,
+                    internal_summary TEXT NOT NULL DEFAULT '',
+                    plot_signature TEXT NOT NULL DEFAULT '',
+                    source_batch_id TEXT,
+                    similarity_warnings_json TEXT NOT NULL DEFAULT '[]',
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS story_import_batches (
+                    id TEXT PRIMARY KEY,
+                    batch_id TEXT NOT NULL,
+                    schema_version TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    manifest_json TEXT NOT NULL DEFAULT '{}',
+                    report_json TEXT NOT NULL DEFAULT '{}',
+                    imported_by TEXT,
+                    is_demo INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS story_events (
+                    event_id TEXT PRIMARY KEY,
+                    event_name TEXT NOT NULL,
+                    occurred_at TEXT NOT NULL,
+                    session_id TEXT NOT NULL,
+                    user_ref TEXT,
+                    story_id TEXT REFERENCES stories(id) ON DELETE SET NULL,
+                    series_id TEXT REFERENCES story_series(id) ON DELETE SET NULL,
+                    navigation_source TEXT NOT NULL DEFAULT 'direct',
+                    suggestion_slot TEXT,
+                    recommendation_version TEXT,
+                    progress_milestone INTEGER,
+                    active_reading_seconds INTEGER,
+                    is_admin_traffic INTEGER NOT NULL DEFAULT 0,
+                    metadata_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS story_reading_history (
+                    session_id TEXT NOT NULL,
+                    story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+                    series_id TEXT REFERENCES story_series(id) ON DELETE SET NULL,
+                    episode_number INTEGER,
+                    max_progress_pct INTEGER NOT NULL DEFAULT 0,
+                    completed INTEGER NOT NULL DEFAULT 0,
+                    active_reading_seconds INTEGER NOT NULL DEFAULT 0,
+                    last_block_index INTEGER NOT NULL DEFAULT 0,
+                    started_at TEXT NOT NULL,
+                    completed_at TEXT,
+                    last_read_at TEXT NOT NULL,
+                    PRIMARY KEY (session_id, story_id)
+                );
+
+                CREATE TABLE IF NOT EXISTS story_generation_jobs (
+                    id TEXT PRIMARY KEY,
+                    idempotency_key TEXT NOT NULL UNIQUE,
+                    request_theme TEXT NOT NULL,
+                    request_tone TEXT NOT NULL,
+                    request_format TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    provider_name TEXT NOT NULL DEFAULT 'disabled',
+                    model_name TEXT,
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    max_attempts INTEGER NOT NULL DEFAULT 2,
+                    prompt_tokens INTEGER,
+                    completion_tokens INTEGER,
+                    estimated_cost_usd REAL,
+                    cost_status TEXT NOT NULL DEFAULT 'unknown',
+                    generated_story_id TEXT REFERENCES stories(id) ON DELETE SET NULL,
+                    error_message TEXT,
+                    created_by TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_stories_public ON stories(editorial_status, is_featured, published_at);
+                CREATE INDEX IF NOT EXISTS idx_stories_theme_tone ON stories(editorial_status, primary_theme, primary_tone);
+                CREATE INDEX IF NOT EXISTS idx_stories_series_ep ON stories(series_id, episode_number);
+                CREATE INDEX IF NOT EXISTS idx_stories_hash ON stories(content_hash);
+                CREATE INDEX IF NOT EXISTS idx_events_story ON story_events(story_id, event_name);
+                CREATE INDEX IF NOT EXISTS idx_events_session ON story_events(session_id, occurred_at);
+                CREATE INDEX IF NOT EXISTS idx_history_session ON story_reading_history(session_id, last_read_at);
+                """
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        from app.services.stories_supabase_sync import ensure_hydrated_from_supabase
+        ensure_hydrated_from_supabase(_connect, db_path)
+
+
+def _loads(raw: str | None, fallback: Any) -> Any:
+    if not raw:
+        return fallback
+    try:
+        return json.loads(raw)
+    except Exception:
+        return fallback
+
+
+def _public_story_card(row: sqlite3.Row) -> dict[str, Any]:
+    """Projection publique stricte : JAMAIS de plot_signature ni de summary interne."""
+    return {
+        "id": row["id"],
+        "version": row["version"],
+        "language": row["language"],
+        "title": row["title"],
+        "hook": row["hook"],
+        "story_type": row["story_type"],
+        "narrative_format": row["narrative_format"],
+        "primary_theme": row["primary_theme"],
+        "secondary_themes": _loads(row["secondary_themes_json"], []),
+        "primary_tone": row["primary_tone"],
+        "setting": row["setting"],
+        "series_id": row["series_id"],
+        "episode_number": row["episode_number"],
+        "ending_type": row["ending_type"],
+        "keywords": _loads(row["keywords_json"], []),
+        "content_warnings": _loads(row["content_warnings_json"], []),
+        "is_featured": bool(row["is_featured"]),
+        "word_count": row["word_count"],
+        "reading_time_minutes": row["reading_time_minutes"],
+        "published_at": row["published_at"],
+        "is_demo": bool(row["is_demo"]),
+    }
+
+
+def list_published_stories(
+    theme: str | None = None,
+    tone: str | None = None,
+    length: str | None = None,
+    narrative_format: str | None = None,
+    query: str | None = None,
+    featured_only: bool = False,
+    page: int = 1,
+    page_size: int = 12,
+    db_path: Path | None = None,
+) -> dict[str, Any]:
+    init_stories_db(db_path)
+    cache_key = f"pub_list:{db_path}:{theme}:{tone}:{length}:{narrative_format}:{query}:{featured_only}:{page}:{page_size}"
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
+
+    clauses = ["editorial_status = 'published'"]
+    params: list[Any] = []
+
+    if theme:
+        clauses.append("(primary_theme = ? OR secondary_themes_json LIKE ?)")
+        params.extend([theme, f'%"{theme}"%'])
+    if tone:
+        clauses.append("primary_tone = ?")
+        params.append(tone)
+    if narrative_format:
+        clauses.append("narrative_format = ?")
+        params.append(narrative_format)
+    if featured_only:
+        clauses.append("is_featured = 1")
+    if length == "short":
+        clauses.append("reading_time_minutes <= 2")
+    elif length == "medium":
+        clauses.append("reading_time_minutes BETWEEN 3 AND 5")
+    elif length == "long":
+        clauses.append("reading_time_minutes >= 6")
+    if query and query.strip():
+        q = f"%{query.strip().lower()}%"
+        clauses.append("(LOWER(title) LIKE ? OR LOWER(hook) LIKE ? OR LOWER(keywords_json) LIKE ?)")
+        params.extend([q, q, q])
+
+    where_sql = " AND ".join(clauses)
+    offset = max(0, (page - 1) * page_size)
+
+    conn = _connect(db_path)
+    try:
+        total = conn.execute(f"SELECT COUNT(*) FROM stories WHERE {where_sql}", params).fetchone()[0]
+        rows = conn.execute(
+            f"""
+            SELECT * FROM stories
+            WHERE {where_sql}
+            ORDER BY is_featured DESC, featured_rank ASC, published_at DESC, created_at DESC
+            LIMIT ? OFFSET ?
+            """,
+            [*params, page_size, offset],
+        ).fetchall()
+    finally:
+        conn.close()
+
+    result = {
+        "items": [_public_story_card(r) for r in rows],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "has_more": offset + len(rows) < total,
+    }
+    _cache_set(cache_key, result)
+    return result
+
+
+def get_published_story_detail(story_id: str, db_path: Path | None = None) -> dict[str, Any] | None:
+    init_stories_db(db_path)
+    cache_key = f"pub_story:{db_path}:{story_id}"
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
+
+    conn = _connect(db_path)
+    try:
+        row = conn.execute(
+            "SELECT * FROM stories WHERE id = ? AND editorial_status = 'published'",
+            (story_id,),
+        ).fetchone()
+        if not row:
+            return None
+
+        chars = conn.execute(
+            "SELECT id, name, role, traits_json FROM story_characters WHERE story_id = ? ORDER BY order_index ASC",
+            (story_id,),
+        ).fetchall()
+        blocks = conn.execute(
+            "SELECT order_index, block_type, speaker_id, text FROM story_blocks WHERE story_id = ? ORDER BY order_index ASC",
+            (story_id,),
+        ).fetchall()
+
+        # Résolution sécurisée des épisodes précédent/suivant : uniquement si PUBLIÉS !
+        prev_ep = None
+        next_ep = None
+        series_meta = None
+        if row["series_id"]:
+            s_row = conn.execute(
+                "SELECT id, title, premise FROM story_series WHERE id = ? AND editorial_status = 'published'",
+                (row["series_id"],),
+            ).fetchone()
+            if s_row:
+                series_meta = {"id": s_row["id"], "title": s_row["title"], "premise": s_row["premise"]}
+
+            published_eps = conn.execute(
+                """
+                SELECT id, title, episode_number FROM stories
+                WHERE series_id = ? AND editorial_status = 'published'
+                ORDER BY episode_number ASC
+                """,
+                (row["series_id"],),
+            ).fetchall()
+            ep_list = [dict(e) for e in published_eps]
+            for idx, ep in enumerate(ep_list):
+                if ep["id"] == story_id:
+                    if idx > 0:
+                        prev_ep = ep_list[idx - 1]
+                    if idx + 1 < len(ep_list):
+                        next_ep = ep_list[idx + 1]
+                    break
+    finally:
+        conn.close()
+
+    detail = {
+        **_public_story_card(row),
+        "characters": [
+            {"id": c["id"], "name": c["name"], "role": c["role"], "traits": _loads(c["traits_json"], [])}
+            for c in chars
+        ],
+        "content_blocks": [
+            {"order_index": b["order_index"], "type": b["block_type"], "speaker_id": b["speaker_id"], "text": b["text"]}
+            for b in blocks
+        ],
+        "series": series_meta,
+        "previous_episode": prev_ep,
+        "next_episode": next_ep,
+    }
+    _cache_set(cache_key, detail)
+    return detail
+
+
+def list_published_series(db_path: Path | None = None) -> list[dict[str, Any]]:
+    init_stories_db(db_path)
+    cache_key = f"pub_series_list:{db_path}"
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
+
+    conn = _connect(db_path)
+    try:
+        series_rows = conn.execute(
+            "SELECT * FROM story_series WHERE editorial_status = 'published' ORDER BY updated_at DESC"
+        ).fetchall()
+        items: list[dict[str, Any]] = []
+        for s in series_rows:
+            eps = conn.execute(
+                """
+                SELECT id, title, hook, episode_number, reading_time_minutes, narrative_format, primary_theme, primary_tone, published_at
+                FROM stories
+                WHERE series_id = ? AND editorial_status = 'published'
+                ORDER BY episode_number ASC
+                """,
+                (s["id"],),
+            ).fetchall()
+            if not eps:
+                continue
+            items.append(
+                {
+                    "id": s["id"],
+                    "title": s["title"],
+                    "premise": s["premise"],
+                    "setting": s["setting"],
+                    "published_episodes_count": len(eps),
+                    "first_episode_id": eps[0]["id"],
+                    "is_demo": bool(s["is_demo"]),
+                }
+            )
+    finally:
+        conn.close()
+
+    _cache_set(cache_key, items)
+    return items
+
+
+def get_published_series_detail(
+    series_id: str,
+    session_id: str | None = None,
+    db_path: Path | None = None,
+) -> dict[str, Any] | None:
+    init_stories_db(db_path)
+    conn = _connect(db_path)
+    try:
+        s = conn.execute(
+            "SELECT * FROM story_series WHERE id = ? AND editorial_status = 'published'",
+            (series_id,),
+        ).fetchone()
+        if not s:
+            return None
+
+        eps = conn.execute(
+            """
+            SELECT * FROM stories
+            WHERE series_id = ? AND editorial_status = 'published'
+            ORDER BY episode_number ASC
+            """,
+            (series_id,),
+        ).fetchall()
+        if not eps:
+            return None
+
+        resume_story_id = eps[0]["id"]
+        history_map: dict[str, dict[str, Any]] = {}
+        if session_id:
+            h_rows = conn.execute(
+                "SELECT story_id, completed, max_progress_pct, last_read_at FROM story_reading_history WHERE session_id = ? AND series_id = ?",
+                (session_id, series_id),
+            ).fetchall()
+            for hr in h_rows:
+                history_map[hr["story_id"]] = dict(hr)
+            # Reprise : premier épisode non terminé dans l'ordre
+            for ep in eps:
+                h = history_map.get(ep["id"])
+                if not h or not h["completed"]:
+                    resume_story_id = ep["id"]
+                    break
+    finally:
+        conn.close()
+
+    return {
+        "id": s["id"],
+        "title": s["title"],
+        "premise": s["premise"],
+        "setting": s["setting"],
+        "characters": _loads(s["characters_json"], []),
+        "is_demo": bool(s["is_demo"]),
+        "resume_story_id": resume_story_id,
+        "episodes": [
+            {
+                **_public_story_card(ep),
+                "reader_progress_pct": history_map.get(ep["id"], {}).get("max_progress_pct", 0),
+                "reader_completed": bool(history_map.get(ep["id"], {}).get("completed", 0)),
+            }
+            for ep in eps
+        ],
+    }
+
+
+def list_admin_stories(db_path: Path | None = None) -> list[dict[str, Any]]:
+    init_stories_db(db_path)
+    conn = _connect(db_path)
+    try:
+        rows = conn.execute(
+            """
+            SELECT s.*, m.internal_summary, m.plot_signature, m.source_batch_id, m.similarity_warnings_json
+            FROM stories s
+            LEFT JOIN story_internal_metadata m ON m.story_id = s.id
+            ORDER BY s.updated_at DESC
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+
+    return [
+        {
+            **_public_story_card(r),
+            "editorial_status": r["editorial_status"],
+            "featured_rank": r["featured_rank"],
+            "content_hash": r["content_hash"],
+            "provenance": _loads(r["provenance_json"], {}),
+            "imported_at": r["imported_at"],
+            "internal_summary": r["internal_summary"] or "",
+            "plot_signature": r["plot_signature"] or "",
+            "source_batch_id": r["source_batch_id"],
+            "similarity_warnings": _loads(r["similarity_warnings_json"], []),
+        }
+        for r in rows
+    ]
+
+
+def get_admin_story_detail(story_id: str, db_path: Path | None = None) -> dict[str, Any] | None:
+    init_stories_db(db_path)
+    conn = _connect(db_path)
+    try:
+        row = conn.execute(
+            """
+            SELECT s.*, m.internal_summary, m.plot_signature, m.source_batch_id, m.similarity_warnings_json
+            FROM stories s
+            LEFT JOIN story_internal_metadata m ON m.story_id = s.id
+            WHERE s.id = ?
+            """,
+            (story_id,),
+        ).fetchone()
+        if not row:
+            return None
+        chars = conn.execute(
+            "SELECT id, name, role, traits_json FROM story_characters WHERE story_id = ? ORDER BY order_index ASC",
+            (story_id,),
+        ).fetchall()
+        blocks = conn.execute(
+            "SELECT order_index, block_type, speaker_id, text FROM story_blocks WHERE story_id = ? ORDER BY order_index ASC",
+            (story_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    return {
+        **_public_story_card(row),
+        "editorial_status": row["editorial_status"],
+        "featured_rank": row["featured_rank"],
+        "content_hash": row["content_hash"],
+        "provenance": _loads(row["provenance_json"], {}),
+        "imported_at": row["imported_at"],
+        "internal_summary": row["internal_summary"] or "",
+        "plot_signature": row["plot_signature"] or "",
+        "source_batch_id": row["source_batch_id"],
+        "similarity_warnings": _loads(row["similarity_warnings_json"], []),
+        "characters": [
+            {"id": c["id"], "name": c["name"], "role": c["role"], "traits": _loads(c["traits_json"], [])}
+            for c in chars
+        ],
+        "content_blocks": [
+            {"order_index": b["order_index"], "type": b["block_type"], "speaker_id": b["speaker_id"], "text": b["text"]}
+            for b in blocks
+        ],
+    }
+
+
+def update_story_status(story_id: str, editorial_status: str, db_path: Path | None = None) -> dict[str, Any] | None:
+    init_stories_db(db_path)
+    now = _utc_now_iso()
+    conn = _connect(db_path)
+    try:
+        row = conn.execute("SELECT id, series_id, published_at FROM stories WHERE id = ?", (story_id,)).fetchone()
+        if not row:
+            return None
+        published_at = row["published_at"]
+        if editorial_status == "published" and not published_at:
+            published_at = now
+        conn.execute(
+            "UPDATE stories SET editorial_status = ?, published_at = ?, updated_at = ? WHERE id = ?",
+            (editorial_status, published_at, now, story_id),
+        )
+        # Si on publie un épisode d'une série encore en brouillon, on publie la série automatiquement
+        if editorial_status == "published" and row["series_id"]:
+            conn.execute(
+                "UPDATE story_series SET editorial_status = 'published', updated_at = ? WHERE id = ? AND editorial_status = 'draft'",
+                (now, row["series_id"]),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+    invalidate_public_stories_cache()
+    from app.services.stories_supabase_sync import push_story_to_supabase
+    push_story_to_supabase(_connect, story_id, db_path)
+    return get_admin_story_detail(story_id, db_path)
+
+
+def update_story_content_admin(story_id: str, updates: dict[str, Any], db_path: Path | None = None) -> dict[str, Any] | None:
+    init_stories_db(db_path)
+    now = _utc_now_iso()
+    conn = _connect(db_path)
+    try:
+        row = conn.execute("SELECT * FROM stories WHERE id = ?", (story_id,)).fetchone()
+        if not row:
+            return None
+
+        fields: list[str] = []
+        values: list[Any] = []
+        simple_map = {
+            "title": "title",
+            "hook": "hook",
+            "primary_theme": "primary_theme",
+            "primary_tone": "primary_tone",
+            "setting": "setting",
+            "featured_rank": "featured_rank",
+        }
+        for key, col in simple_map.items():
+            if updates.get(key) is not None:
+                fields.append(f"{col} = ?")
+                values.append(updates[key])
+        if updates.get("is_featured") is not None:
+            fields.append("is_featured = ?")
+            values.append(1 if updates["is_featured"] else 0)
+        for jkey, jcol in [
+            ("secondary_themes", "secondary_themes_json"),
+            ("keywords", "keywords_json"),
+            ("content_warnings", "content_warnings_json"),
+        ]:
+            if updates.get(jkey) is not None:
+                fields.append(f"{jcol} = ?")
+                values.append(json.dumps(updates[jkey], ensure_ascii=False))
+
+        if updates.get("characters") is not None:
+            conn.execute("DELETE FROM story_characters WHERE story_id = ?", (story_id,))
+            for idx, ch in enumerate(updates["characters"]):
+                conn.execute(
+                    "INSERT INTO story_characters (story_id, id, name, role, traits_json, order_index) VALUES (?, ?, ?, ?, ?, ?)",
+                    (story_id, ch["id"], ch["name"], ch.get("role", ""), json.dumps(ch.get("traits", []), ensure_ascii=False), idx),
+                )
+
+        if updates.get("content_blocks") is not None:
+            conn.execute("DELETE FROM story_blocks WHERE story_id = ?", (story_id,))
+            words = 0
+            for idx, blk in enumerate(updates["content_blocks"]):
+                text = blk["text"].strip()
+                words += len(text.split())
+                conn.execute(
+                    "INSERT INTO story_blocks (id, story_id, order_index, block_type, speaker_id, text) VALUES (?, ?, ?, ?, ?, ?)",
+                    (str(uuid.uuid4()), story_id, idx, blk["type"], blk.get("speaker_id"), text),
+                )
+            fields.append("word_count = ?")
+            values.append(words)
+            fields.append("reading_time_minutes = ?")
+            values.append(max(1, round(words / 200)))
+
+        fields.append("updated_at = ?")
+        values.append(now)
+        values.append(story_id)
+        conn.execute(f"UPDATE stories SET {', '.join(fields)} WHERE id = ?", values)
+        conn.commit()
+    finally:
+        conn.close()
+
+    invalidate_public_stories_cache()
+    from app.services.stories_supabase_sync import push_story_to_supabase
+    push_story_to_supabase(_connect, story_id, db_path)
+    return get_admin_story_detail(story_id, db_path)
+
+
+def list_import_batches(limit: int = 30, db_path: Path | None = None) -> list[dict[str, Any]]:
+    init_stories_db(db_path)
+    conn = _connect(db_path)
+    try:
+        rows = conn.execute(
+            "SELECT * FROM story_import_batches ORDER BY created_at DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    finally:
+        conn.close()
+    return [
+        {
+            "id": r["id"],
+            "batch_id": r["batch_id"],
+            "schema_version": r["schema_version"],
+            "status": r["status"],
+            "manifest": _loads(r["manifest_json"], {}),
+            "report": _loads(r["report_json"], {}),
+            "imported_by": r["imported_by"],
+            "is_demo": bool(r["is_demo"]),
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]

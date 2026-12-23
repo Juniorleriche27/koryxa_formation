@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/formations/python-data-analyst"],
+        allow: ["/", "/formations/python-data-analyst", "/histoires"],
         disallow: ["/access", "/login", "/register", "/dashboard", "/modules", "/certificate", "/admin", "/api"],
       },
     ],

@@ -1,0 +1,788 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  Archive,
+  ArrowLeft,
+  BarChart3,
+  BookOpen,
+  CheckCircle2,
+  Eye,
+  FileUp,
+  Flame,
+  LockKeyhole,
+  Star,
+  Upload,
+} from "lucide-react";
+import { FORMAT_LABELS, THEME_LABELS, TONE_LABELS } from "@/lib/storiesApi";
+
+type AdminStory = {
+  id: string;
+  version: number;
+  title: string;
+  hook: string;
+  primary_theme: string;
+  primary_tone: string;
+  narrative_format: string;
+  editorial_status: "draft" | "published" | "archived";
+  is_featured: boolean;
+  word_count: number;
+  reading_time_minutes: number;
+  imported_at: string;
+  published_at: string | null;
+  provenance: Record<string, unknown>;
+  plot_signature: string;
+  internal_summary: string;
+  similarity_warnings: { message: string }[];
+  is_demo: boolean;
+};
+
+type AnalyticsData = {
+  include_demo: boolean;
+  definitions: Record<string, string>;
+  summary: {
+    sessions_count: number;
+    returning_sessions_count: number;
+    stories_opened: number;
+    readings_started: number;
+    readings_completed: number;
+    completion_rate: { numerator: number; denominator: number; rate: number | null };
+    active_reading_seconds_total: number;
+    avg_active_reading_seconds: number | null;
+    shares_initiated: number;
+    links_copied: number;
+    suggestion_clicks: number;
+    free_course_clicks: number;
+    free_course_starts: number;
+    free_course_click_rate: { numerator: number; denominator: number; rate: number | null };
+  };
+  by_story: Array<{
+    story_id: string;
+    title: string;
+    primary_theme: string;
+    narrative_format: string;
+    editorial_status: string;
+    opens: number;
+    starts: number;
+    completions: number;
+    shares_initiated: number;
+    free_course_clicks: number;
+    completion_rate: { numerator: number; denominator: number; rate: number | null };
+  }>;
+  by_theme: Array<{ key: string; stories_count: number; starts: number; completions: number; shares_initiated: number; completion_rate: { numerator: number; denominator: number; rate: number | null } }>;
+  by_format: Array<{ key: string; stories_count: number; starts: number; completions: number; shares_initiated: number; completion_rate: { numerator: number; denominator: number; rate: number | null } }>;
+};
+
+function formatRate(r: { numerator: number; denominator: number; rate: number | null }) {
+  if (r.denominator === 0 || r.rate === null) return `— (0/0)`;
+  return `${r.rate}% (${r.numerator}/${r.denominator})`;
+}
+
+export default function AdminHistoiresPage() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginSecret, setLoginSecret] = useState("");
+  const [loginError, setLoginError] = useState("");
+
+  const [tab, setTab] = useState<"catalog" | "studio" | "import" | "analytics">("catalog");
+  const [stories, setStories] = useState<AdminStory[]>([]);
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
+  const [includeDemoAnalytics, setIncludeDemoAnalytics] = useState(false);
+
+  const [providersStatus, setProvidersStatus] = useState<{
+    generation_enabled: boolean;
+    daily_limit: number;
+    fallback_order: string[];
+    providers: Array<{ name: string; configured: boolean; model: string }>;
+  } | null>(null);
+  const [genTheme, setGenTheme] = useState("couple");
+  const [genTone, setGenTone] = useState("humor");
+  const [genFormat, setGenFormat] = useState<"narrative_dialogue" | "dialogue" | "chat">("narrative_dialogue");
+  const [genInstruction, setGenInstruction] = useState("");
+  const [genProvider, setGenProvider] = useState("");
+  const [studioBusy, setStudioBusy] = useState(false);
+  const [studioMessage, setStudioMessage] = useState<string>("");
+  const [spicingStoryId, setSpicingStoryId] = useState<string | null>(null);
+
+  const [jsonInput, setJsonInput] = useState("");
+  const [allowUpgrade, setAllowUpgrade] = useState(false);
+  const [importDemoFlag, setImportDemoFlag] = useState(false);
+  const [importResult, setImportResult] = useState<Record<string, unknown> | null>(null);
+  const [importError, setImportError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const [editing, setEditing] = useState<AdminStory | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editHook, setEditHook] = useState("");
+
+  const loadStories = useCallback(async () => {
+    const res = await fetch("/api/admin/stories/stories", { cache: "no-store" });
+    if (res.status === 401) {
+      setAdminEmail(null);
+      return;
+    }
+    if (res.ok) {
+      const data = await res.json();
+      setStories(data.items || []);
+    }
+  }, []);
+
+  const loadAnalytics = useCallback(async (incDemo: boolean) => {
+    const res = await fetch(`/api/admin/stories/analytics?include_demo=${incDemo ? "true" : "false"}`, {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      setAnalytics(await res.json());
+    }
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then(async (res) => {
+        if (res.ok) {
+          const d = await res.json();
+          if (d?.authenticated && d?.email) {
+            setAdminEmail(d.email);
+            await loadStories();
+          }
+        }
+      })
+      .finally(() => setAuthChecked(true));
+  }, [loadStories]);
+
+  const loadProvidersStatus = useCallback(async () => {
+    const res = await fetch("/api/admin/stories/generation-providers", { cache: "no-store" });
+    if (res.ok) {
+      setProvidersStatus(await res.json());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (adminEmail && tab === "analytics") {
+      loadAnalytics(includeDemoAnalytics);
+    }
+    if (adminEmail && tab === "studio") {
+      loadProvidersStatus();
+    }
+  }, [adminEmail, tab, includeDemoAnalytics, loadAnalytics, loadProvidersStatus]);
+
+  async function handleAdminLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setLoginError("");
+    const res = await fetch("/api/admin/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: loginEmail, secret: loginSecret }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setLoginError(data.detail || "Identifiants administrateur invalides.");
+      return;
+    }
+    setAdminEmail(data.email || loginEmail);
+    await loadStories();
+  }
+
+  async function handleImport(dryRun: boolean) {
+    setImportError("");
+    setImportResult(null);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(jsonInput);
+    } catch {
+      setImportError("JSON invalide : vérifiez la syntaxe du fichier.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/admin/stories/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          envelope: parsed,
+          dry_run: dryRun,
+          allow_version_upgrade: allowUpgrade,
+          is_demo: importDemoFlag,
+        }),
+      });
+      const data = await res.json().catch(() => ({ detail: "Erreur serveur" }));
+      if (!res.ok) {
+        setImportError(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+      } else {
+        setImportResult(data);
+        if (!dryRun && data.success) {
+          await loadStories();
+        }
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updateStatus(storyId: string, editorial_status: "draft" | "published" | "archived") {
+    await fetch(`/api/admin/stories/stories/${encodeURIComponent(storyId)}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ editorial_status }),
+    });
+    await loadStories();
+  }
+
+  async function toggleFeatured(story: AdminStory) {
+    await fetch(`/api/admin/stories/stories/${encodeURIComponent(story.id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_featured: !story.is_featured }),
+    });
+    await loadStories();
+  }
+
+  async function handleSpiceUp(storyId: string) {
+    setSpicingStoryId(storyId);
+    setStudioMessage("");
+    try {
+      const res = await fetch(`/api/admin/stories/stories/${encodeURIComponent(storyId)}/spice-up`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ humor_style: "everyday_african" }),
+      });
+      const data = await res.json().catch(() => ({ detail: "Erreur serveur" }));
+      if (!res.ok) {
+        setStudioMessage(`Erreur pimentage : ${typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)}`);
+      } else {
+        setStudioMessage(
+          `Histoire ${storyId} pimentée (v${data.story?.version}) via ${data.provider_used} (${data.model_used}) — repassée en brouillon pour relecture.`
+        );
+        await loadStories();
+      }
+    } finally {
+      setSpicingStoryId(null);
+    }
+  }
+
+  async function handleGenerateStory(e: React.FormEvent) {
+    e.preventDefault();
+    setStudioBusy(true);
+    setStudioMessage("");
+    try {
+      const res = await fetch("/api/admin/stories/generation-jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          theme: genTheme,
+          tone: genTone,
+          narrative_format: genFormat,
+          idempotency_key: `admin-gen-${Date.now()}`,
+          custom_instruction: genInstruction.trim() || null,
+          preferred_provider: genProvider || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({ detail: "Erreur serveur" }));
+      if (!res.ok) {
+        setStudioMessage(`Erreur génération : ${typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)}`);
+      } else if (data.job?.status === "draft_saved") {
+        setStudioMessage(
+          `Nouvelle histoire ${data.job.generated_story_id} générée en brouillon via ${data.job.provider_name} (${data.job.model_name}) !`
+        );
+        setGenInstruction("");
+        await loadStories();
+      } else {
+        setStudioMessage(`Statut job : ${data.job?.status} — ${data.job?.error_message || ""}`);
+      }
+    } finally {
+      setStudioBusy(false);
+    }
+  }
+
+  async function saveEdit() {
+    if (!editing) return;
+    await fetch(`/api/admin/stories/stories/${encodeURIComponent(editing.id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: editTitle, hook: editHook }),
+    });
+    setEditing(null);
+    await loadStories();
+  }
+
+  if (!authChecked) {
+    return <div className="min-h-screen bg-[#faf9f5] p-8 text-center text-xs font-bold text-slate-500">Vérification...</div>;
+  }
+
+  if (!adminEmail) {
+    return (
+      <main className="min-h-screen bg-[#faf9f5] flex items-center justify-center p-4">
+        <form
+          onSubmit={handleAdminLogin}
+          className="w-full max-w-md rounded-3xl border border-[#dfe5d8] bg-white p-6 sm:p-8 shadow-sm space-y-4"
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold text-white">
+            <LockKeyhole size={12} /> Administration Histoires
+          </span>
+          <h1 className="font-serif text-2xl font-black text-slate-950">Connexion éditoriale</h1>
+          <label className="block text-xs font-bold text-slate-700">
+            Email administrateur
+            <input
+              type="email"
+              required
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-[#dfe5d8] px-3.5 py-2.5 text-sm"
+            />
+          </label>
+          <label className="block text-xs font-bold text-slate-700">
+            Clé secrète admin
+            <input
+              type="password"
+              required
+              value={loginSecret}
+              onChange={(e) => setLoginSecret(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-[#dfe5d8] px-3.5 py-2.5 text-sm"
+            />
+          </label>
+          {loginError && <p className="text-xs font-bold text-red-600">{loginError}</p>}
+          <button
+            type="submit"
+            className="w-full rounded-xl bg-[#00a86b] py-3 text-sm font-bold text-white hover:bg-[#008b58]"
+          >
+            Ouvrir le back-office Histoires
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#faf9f5] text-slate-950 p-4 sm:p-8">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Link href="/histoires" className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#008b58]">
+              <ArrowLeft size={14} /> Voir l&apos;espace public Histoires
+            </Link>
+            <h1 className="mt-1 font-serif text-2xl sm:text-3xl font-black">Studio &amp; Pilotage Histoires</h1>
+            <p className="text-xs text-slate-500">Connecté en tant que {adminEmail}</p>
+          </div>
+          <div className="inline-flex flex-wrap rounded-xl bg-white border border-[#dfe5d8] p-1">
+            {[
+              { id: "catalog", label: `Catalogue (${stories.length})`, icon: BookOpen },
+              { id: "studio", label: "Studio Humour", icon: Flame },
+              { id: "import", label: "Import JSON", icon: Upload },
+              { id: "analytics", label: "Pilotage", icon: BarChart3 },
+            ].map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id as typeof tab)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                    tab === t.id ? "bg-[#00a86b] text-white" : "text-slate-600 hover:text-slate-950"
+                  }`}
+                >
+                  <Icon size={14} /> {t.label}
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        {studioMessage && (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900">
+            {studioMessage}
+          </div>
+        )}
+
+        {/* TAB 1 : CATALOGUE */}
+        {tab === "catalog" && (
+          <section className="space-y-3">
+            {stories.length === 0 ? (
+              <div className="rounded-2xl border border-[#dfe5d8] bg-white p-8 text-center text-xs text-slate-500">
+                Aucune histoire enregistrée. Utilisez l&apos;onglet « Import JSON » pour charger un lot Gemini.
+              </div>
+            ) : (
+              stories.map((s) => (
+                <div key={s.id} className="rounded-2xl border border-[#dfe5d8] bg-white p-4 sm:p-5 shadow-xs">
+                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">{s.id} · v{s.version}</span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 uppercase ${
+                            s.editorial_status === "published"
+                              ? "bg-emerald-100 text-[#008b58]"
+                              : s.editorial_status === "archived"
+                              ? "bg-slate-200 text-slate-600"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {s.editorial_status}
+                        </span>
+                        <span className="text-slate-500">
+                          {THEME_LABELS[s.primary_theme]} · {TONE_LABELS[s.primary_tone]} · {FORMAT_LABELS[s.narrative_format]} · {s.word_count} mots ({s.reading_time_minutes} min)
+                        </span>
+                        {s.is_demo && <span className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-amber-700">DÉMO</span>}
+                      </div>
+                      <h2 className="mt-2 font-serif text-lg font-extrabold text-slate-950">{s.title}</h2>
+                      <p className="mt-1 text-xs text-slate-600">{s.hook}</p>
+                      <p className="mt-2 text-[11px] text-slate-400">
+                        Signature interne : <code>{s.plot_signature || "—"}</code> · Provenance : <code>{String(s.provenance?.batch_id || "—")}</code>
+                      </p>
+                      {s.similarity_warnings?.length > 0 && (
+                        <p className="mt-1 text-[11px] font-bold text-amber-700">
+                          ⚠️ {s.similarity_warnings.map((w) => w.message).join(" | ")}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {s.editorial_status !== "published" ? (
+                        <button
+                          type="button"
+                          onClick={() => updateStatus(s.id, "published")}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#00a86b] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#008b58]"
+                        >
+                          <CheckCircle2 size={13} /> Publier
+                        </button>
+                      ) : (
+                        <>
+                          <Link
+                            href={`/histoires/${encodeURIComponent(s.id)}`}
+                            target="_blank"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-[#00a86b]"
+                          >
+                            <Eye size={13} /> Voir
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => updateStatus(s.id, "draft")}
+                            className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800"
+                          >
+                            Dépublier
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => toggleFeatured(s)}
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold ${
+                          s.is_featured ? "border-amber-400 bg-amber-50 text-amber-700" : "border-slate-200 text-slate-600"
+                        }`}
+                      >
+                        <Star size={13} /> {s.is_featured ? "En avant" : "Mettre en avant"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={spicingStoryId === s.id}
+                        onClick={() => handleSpiceUp(s.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-orange-300 bg-orange-50 px-2.5 py-1.5 text-xs font-bold text-orange-800 hover:bg-orange-100 disabled:opacity-50"
+                      >
+                        <Flame size={13} /> {spicingStoryId === s.id ? "Pimentage..." : "Pimenter"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(s);
+                          setEditTitle(s.title);
+                          setEditHook(s.hook);
+                        }}
+                        className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700"
+                      >
+                        Éditer
+                      </button>
+                      {s.editorial_status !== "archived" && (
+                        <button
+                          type="button"
+                          onClick={() => updateStatus(s.id, "archived")}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:text-red-600"
+                        >
+                          <Archive size={13} /> Archiver
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+        )}
+
+        {/* TAB STUDIO HUMOUR (Cohere -> Groq -> OpenRouter) */}
+        {tab === "studio" && (
+          <section className="rounded-3xl border border-[#dfe5d8] bg-white p-5 sm:p-6 space-y-5">
+            <div>
+              <h2 className="font-serif text-xl font-black text-slate-950">Studio Humour (Bascule Cohere → Groq → OpenRouter)</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Génère une histoire vraiment drôle en brouillon ou pimente une histoire existante depuis l&apos;onglet Catalogue.
+                Si le quota Cohere est atteint, la plateforme bascule automatiquement sur Groq puis OpenRouter. Zéro appel API côté lecteur.
+              </p>
+            </div>
+
+            {providersStatus && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span
+                  className={`rounded-full px-3 py-1 font-bold ${
+                    providersStatus.generation_enabled
+                      ? "bg-emerald-100 text-[#008b58]"
+                      : "bg-amber-100 text-amber-800"
+                  }`}
+                >
+                  {providersStatus.generation_enabled ? "API Active" : "API Désactivée (STORIES_GENERATION_ENABLED=false)"}
+                </span>
+                {providersStatus.providers.map((p, idx) => (
+                  <span
+                    key={p.name}
+                    className={`rounded-full border px-3 py-1 font-bold ${
+                      p.configured
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-slate-200 bg-slate-50 text-slate-400"
+                    }`}
+                  >
+                    {idx + 1}. {p.name.toUpperCase()} ({p.configured ? p.model : "clé manquante"})
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <form onSubmit={handleGenerateStory} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="text-xs font-bold text-slate-700">
+                Thème
+                <select
+                  value={genTheme}
+                  onChange={(e) => setGenTheme(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                >
+                  {Object.entries(THEME_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>{v}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-xs font-bold text-slate-700">
+                Format narratif
+                <select
+                  value={genFormat}
+                  onChange={(e) => setGenFormat(e.target.value as typeof genFormat)}
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                >
+                  {Object.entries(FORMAT_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>{v}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-xs font-bold text-slate-700">
+                Tonalité
+                <select
+                  value={genTone}
+                  onChange={(e) => setGenTone(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                >
+                  {Object.entries(TONE_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>{v}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-xs font-bold text-slate-700">
+                Fournisseur prioritaire (optionnel)
+                <select
+                  value={genProvider}
+                  onChange={(e) => setGenProvider(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2.5 text-xs font-bold"
+                >
+                  <option value="">Ordre automatique (Cohere → Groq → OpenRouter)</option>
+                  <option value="cohere">Cohere d&apos;abord</option>
+                  <option value="groq">Groq d&apos;abord</option>
+                  <option value="openrouter">OpenRouter d&apos;abord</option>
+                </select>
+              </label>
+
+              <label className="sm:col-span-2 text-xs font-bold text-slate-700">
+                Idée ou consigne humoristique (optionnel)
+                <input
+                  type="text"
+                  value={genInstruction}
+                  onChange={(e) => setGenInstruction(e.target.value)}
+                  placeholder="Ex : Un tonton qui négocie un taxi-moto comme un contrat de la Banque Mondiale..."
+                  className="mt-1 w-full rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3.5 py-2.5 text-xs"
+                />
+              </label>
+
+              <div className="sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={studioBusy}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#00a86b] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#008b58] disabled:opacity-50"
+                >
+                  <Flame size={14} /> {studioBusy ? "Génération en cours..." : "Générer une histoire drôle (brouillon)"}
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+
+        {/* TAB 2 : IMPORT JSON */}
+        {tab === "import" && (
+          <section className="rounded-3xl border border-[#dfe5d8] bg-white p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-serif text-xl font-black">Importer un lot JSON Gemini (schema_version 1.0)</h2>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#dfe5d8] bg-[#faf9f5] px-3 py-2 text-xs font-bold text-slate-700 hover:border-[#00a86b]">
+                <FileUp size={14} /> Charger un fichier .json
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    file.text().then(setJsonInput);
+                  }}
+                />
+              </label>
+            </div>
+
+            <textarea
+              rows={12}
+              value={jsonInput}
+              onChange={(e) => setJsonInput(e.target.value)}
+              placeholder='{"schema_version":"1.0","batch_id":"KXF-B-001","stories":[],"series":[],"batch_manifest":{}}'
+              className="w-full rounded-2xl border border-[#dfe5d8] bg-[#faf9f5] p-3.5 font-mono text-xs"
+            />
+
+            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-700">
+              <label className="inline-flex items-center gap-2">
+                <input type="checkbox" checked={allowUpgrade} onChange={(e) => setAllowUpgrade(e.target.checked)} />
+                Autoriser la mise à jour vers une version supérieure
+              </label>
+              <label className="inline-flex items-center gap-2">
+                <input type="checkbox" checked={importDemoFlag} onChange={(e) => setImportDemoFlag(e.target.checked)} />
+                Marquer ce lot comme démonstration (hors stats réelles)
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={busy || !jsonInput.trim()}
+                onClick={() => handleImport(true)}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:border-[#00a86b] disabled:opacity-50"
+              >
+                Prévisualiser (sans enregistrer)
+              </button>
+              <button
+                type="button"
+                disabled={busy || !jsonInput.trim()}
+                onClick={() => handleImport(false)}
+                className="rounded-xl bg-[#00a86b] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#008b58] disabled:opacity-50"
+              >
+                Importer le lot (en brouillon)
+              </button>
+            </div>
+
+            {importError && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">{importError}</div>}
+            {importResult && (
+              <pre className="overflow-x-auto rounded-2xl bg-slate-950 p-4 text-[11px] text-emerald-200">
+                {JSON.stringify(importResult, null, 2)}
+              </pre>
+            )}
+          </section>
+        )}
+
+        {/* TAB 3 : PILOTAGE */}
+        {tab === "analytics" && analytics && (
+          <section className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe5d8] bg-white p-4">
+              <p className="text-xs font-semibold text-slate-600">
+                Trafic d&apos;administration exclu. Les taux sans dénominateur affichent <strong>—</strong> (donnée absente).
+              </p>
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-800">
+                <input
+                  type="checkbox"
+                  checked={includeDemoAnalytics}
+                  onChange={(e) => setIncludeDemoAnalytics(e.target.checked)}
+                />
+                Inclure les contenus de démonstration
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              {[
+                { label: "Sessions lecteurs", value: analytics.summary.sessions_count },
+                { label: "Sessions récurrentes (2j+)", value: analytics.summary.returning_sessions_count },
+                { label: "Lectures commencées", value: analytics.summary.readings_started },
+                { label: "Taux de complétion", value: formatRate(analytics.summary.completion_rate) },
+                { label: "Temps actif total", value: `${analytics.summary.active_reading_seconds_total}s` },
+                { label: "Partages initiés (WhatsApp)", value: analytics.summary.shares_initiated },
+                { label: "Liens copiés", value: analytics.summary.links_copied },
+                { label: "Clics formation gratuite", value: formatRate(analytics.summary.free_course_click_rate) },
+              ].map((kpi) => (
+                <div key={kpi.label} className="rounded-2xl border border-[#dfe5d8] bg-white p-4 shadow-xs">
+                  <p className="text-[11px] font-bold text-slate-500">{kpi.label}</p>
+                  <p className="mt-1.5 text-xl font-black text-slate-950">{kpi.value}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-2xl border border-[#dfe5d8] bg-white p-5 overflow-x-auto">
+              <h3 className="font-serif text-lg font-black mb-3">Performance par histoire</h3>
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="py-2 pr-3">Histoire</th>
+                    <th className="py-2 px-2">Thème</th>
+                    <th className="py-2 px-2">Ouvertures</th>
+                    <th className="py-2 px-2">Débuts</th>
+                    <th className="py-2 px-2">Complétion</th>
+                    <th className="py-2 px-2">Partages initiés</th>
+                    <th className="py-2 pl-2">Clics formation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analytics.by_story.map((row) => (
+                    <tr key={row.story_id} className="border-b border-slate-100">
+                      <td className="py-2.5 pr-3 font-bold text-slate-900">{row.title}</td>
+                      <td className="py-2.5 px-2">{THEME_LABELS[row.primary_theme] || row.primary_theme}</td>
+                      <td className="py-2.5 px-2">{row.opens}</td>
+                      <td className="py-2.5 px-2">{row.starts}</td>
+                      <td className="py-2.5 px-2">{formatRate(row.completion_rate)}</td>
+                      <td className="py-2.5 px-2">{row.shares_initiated}</td>
+                      <td className="py-2.5 pl-2">{row.free_course_clicks}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* Modale d'édition rapide */}
+        {editing && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setEditing(null)}>
+            <div className="w-full max-w-lg rounded-3xl bg-white p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+              <h3 className="font-serif text-xl font-black">Éditer {editing.id}</h3>
+              <label className="block text-xs font-bold text-slate-700">
+                Titre
+                <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dfe5d8] px-3 py-2 text-sm" />
+              </label>
+              <label className="block text-xs font-bold text-slate-700">
+                Accroche
+                <textarea rows={3} value={editHook} onChange={(e) => setEditHook(e.target.value)} className="mt-1 w-full rounded-xl border border-[#dfe5d8] px-3 py-2 text-sm" />
+              </label>
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={() => setEditing(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold">
+                  Annuler
+                </button>
+                <button type="button" onClick={saveEdit} className="rounded-xl bg-[#00a86b] px-4 py-2 text-xs font-bold text-white">
+                  Enregistrer
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
