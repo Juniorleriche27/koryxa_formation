@@ -117,16 +117,22 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
 
 
 def _provider_specs() -> dict[str, dict[str, str]]:
+    cohere_model = (settings.COHERE_MODEL or "command-a-03-2025").strip()
+    if cohere_model == "command-r-08-2024":
+        cohere_model = "command-a-03-2025"
+    groq_model = (settings.GROQ_MODEL or "openai/gpt-oss-120b").strip()
+    if groq_model == "llama-3.3-70b-versatile":
+        groq_model = "openai/gpt-oss-120b"
     return {
         "cohere": {
             "api_key": (settings.COHERE_API_KEY or "").strip(),
-            "base_url": (settings.COHERE_COMPAT_BASE_URL or "https://api.cohere.ai/compatibility/v1").rstrip("/"),
-            "model": (settings.COHERE_MODEL or "command-r-08-2024").strip(),
+            "base_url": "https://api.cohere.com/v2",
+            "model": cohere_model,
         },
         "groq": {
             "api_key": (settings.GROQ_API_KEY or "").strip(),
             "base_url": (settings.GROQ_BASE_URL or "https://api.groq.com/openai/v1").rstrip("/"),
-            "model": (settings.GROQ_MODEL or "llama-3.3-70b-versatile").strip(),
+            "model": groq_model,
         },
         "openrouter": {
             "api_key": (settings.OPENROUTER_API_KEY or "").strip(),
@@ -204,7 +210,7 @@ def call_llm_json_with_fallback(
             headers["HTTP-Referer"] = settings.FRONTEND_URL or "https://formation.koryxa.fr"
             headers["X-Title"] = "KORYXA Formation Histoires"
 
-        payload = {
+        payload: dict[str, Any] = {
             "model": spec["model"],
             "messages": [
                 {"role": "system", "content": system_prompt},
@@ -213,10 +219,20 @@ def call_llm_json_with_fallback(
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
+        if provider_name in ("groq", "openrouter"):
+            payload["response_format"] = {"type": "json_object"}
+        elif provider_name == "cohere":
+            payload["response_format"] = {"type": "json_object"}
+
+        endpoint_url = (
+            f"{spec['base_url']}/chat"
+            if provider_name == "cohere"
+            else f"{spec['base_url']}/chat/completions"
+        )
 
         try:
             with httpx.Client(timeout=timeout) as client:
-                resp = client.post(f"{spec['base_url']}/chat/completions", json=payload, headers=headers)
+                resp = client.post(endpoint_url, json=payload, headers=headers)
 
             if resp.status_code in (402, 429):
                 attempts_log.append(
@@ -236,25 +252,45 @@ def call_llm_json_with_fallback(
                         "model": spec["model"],
                         "status": "http_error",
                         "http_status": resp.status_code,
-                        "detail": resp.text[:200],
+                        "detail": resp.text[:240],
                     }
                 )
                 continue
 
             data = resp.json()
-            content = (data.get("choices") or [{}])[0].get("message", {}).get("content", "")
-            if isinstance(content, list):
-                content = "".join(
-                    part.get("text", "") for part in content if isinstance(part, dict)
-                )
+            if provider_name == "cohere":
+                msg_content = (data.get("message") or {}).get("content") or []
+                if isinstance(msg_content, list):
+                    content = "".join(
+                        part.get("text", "") for part in msg_content if isinstance(part, dict)
+                    )
+                else:
+                    content = str(msg_content)
+                raw_usage = (data.get("usage") or {}).get("tokens") or {}
+                usage = {
+                    "prompt_tokens": raw_usage.get("input_tokens"),
+                    "completion_tokens": raw_usage.get("output_tokens"),
+                    "estimated_cost_usd": None,
+                    "cost_status": "unknown_pricing_not_configured",
+                }
+            else:
+                choice_msg = (data.get("choices") or [{}])[0].get("message") or {}
+                content = choice_msg.get("content") or ""
+                if isinstance(content, list):
+                    content = "".join(
+                        part.get("text", "") for part in content if isinstance(part, dict)
+                    )
+                if not str(content).strip() and choice_msg.get("reasoning"):
+                    content = str(choice_msg.get("reasoning"))
+                raw_usage = data.get("usage") or {}
+                usage = {
+                    "prompt_tokens": raw_usage.get("prompt_tokens"),
+                    "completion_tokens": raw_usage.get("completion_tokens"),
+                    "estimated_cost_usd": None,
+                    "cost_status": "unknown_pricing_not_configured",
+                }
+
             parsed = _extract_json_object(str(content))
-            raw_usage = data.get("usage") or {}
-            usage = {
-                "prompt_tokens": raw_usage.get("prompt_tokens"),
-                "completion_tokens": raw_usage.get("completion_tokens"),
-                "estimated_cost_usd": None,
-                "cost_status": "unknown_pricing_not_configured",
-            }
             actual_model = str(data.get("model") or spec["model"])
             attempts_log.append(
                 {

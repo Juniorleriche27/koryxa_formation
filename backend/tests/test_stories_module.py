@@ -308,7 +308,7 @@ class StoriesModuleVerificationTests(unittest.TestCase):
                     return _FakeResp(
                         200,
                         {
-                            "model": "llama-3.3-70b-versatile",
+                            "model": "openai/gpt-oss-120b",
                             "choices": [{"message": {"content": fake_groq_json}}],
                             "usage": {"prompt_tokens": 120, "completion_tokens": 95},
                         },
@@ -316,6 +316,7 @@ class StoriesModuleVerificationTests(unittest.TestCase):
                 return _FakeResp(500, {"error": "unexpected"})
 
         with patch.object(gen_svc.settings, "STORIES_GENERATION_ENABLED", True), \
+             patch.object(gen_svc.settings, "STORIES_LLM_PROVIDER_ORDER", "cohere,groq,openrouter"), \
              patch.object(gen_svc.settings, "COHERE_API_KEY", "test-cohere"), \
              patch.object(gen_svc.settings, "GROQ_API_KEY", "test-groq"), \
              patch.object(gen_svc.settings, "OPENROUTER_API_KEY", "test-openrouter"), \
@@ -328,7 +329,7 @@ class StoriesModuleVerificationTests(unittest.TestCase):
             )
 
         self.assertEqual(res["provider_used"], "groq")
-        self.assertEqual(res["model_used"], "llama-3.3-70b-versatile")
+        self.assertEqual(res["model_used"], "openai/gpt-oss-120b")
         self.assertEqual(res["story"]["version"], 2)
         self.assertEqual(res["story"]["editorial_status"], "draft")
         self.assertEqual(res["attempts"][0]["provider"], "cohere")

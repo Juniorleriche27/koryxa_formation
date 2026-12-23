@@ -12,11 +12,11 @@ class Settings(BaseSettings):
         "http://localhost:3000"
     )
     COHERE_API_KEY: str = ""
-    COHERE_MODEL: str = "command-r-08-2024"
-    COHERE_COMPAT_BASE_URL: str = "https://api.cohere.ai/compatibility/v1"
+    COHERE_MODEL: str = "command-a-03-2025"
+    COHERE_COMPAT_BASE_URL: str = "https://api.cohere.com/v2"
     GROQ_API_KEY: str = ""
     GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
     OPENROUTER_MODEL: str = "openrouter/free"
@@ -43,8 +43,8 @@ class Settings(BaseSettings):
     STORIES_SQLITE_PATH: str = "./data/stories_local.db"
     STORIES_GENERATION_ENABLED: bool = False
     STORIES_GENERATION_PROVIDER: str = "auto"
-    STORIES_LLM_PROVIDER_ORDER: str = "cohere,groq,openrouter"
-    STORIES_LLM_TIMEOUT_SECONDS: int = 45
+    STORIES_LLM_PROVIDER_ORDER: str = "groq,cohere,openrouter"
+    STORIES_LLM_TIMEOUT_SECONDS: int = 25
     STORIES_GENERATION_DAILY_LIMIT: int = 25
     STORIES_GENERATION_MAX_ATTEMPTS: int = 3
 
