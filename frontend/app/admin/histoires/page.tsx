@@ -116,6 +116,29 @@ export default function AdminHistoiresPage() {
   const [editing, setEditing] = useState<AdminStory | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editHook, setEditHook] = useState("");
+  const [previewStory, setPreviewStory] = useState<{
+    id: string;
+    title: string;
+    hook: string;
+    setting: string;
+    narrative_format: string;
+    editorial_status: string;
+    characters: Array<{ id: string; name: string; role: string }>;
+    content_blocks: Array<{ type: string; speaker_id: string | null; text: string }>;
+  } | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
+  async function openPreview(storyId: string) {
+    setPreviewLoading(true);
+    try {
+      const res = await fetch(`/api/admin/stories/stories/${encodeURIComponent(storyId)}`, { cache: "no-store" });
+      if (res.ok) {
+        setPreviewStory(await res.json());
+      }
+    } finally {
+      setPreviewLoading(false);
+    }
+  }
 
   const loadStories = useCallback(async () => {
     const res = await fetch("/api/admin/stories/stories", { cache: "no-store" });
@@ -427,6 +450,14 @@ export default function AdminHistoiresPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={previewLoading}
+                        onClick={() => openPreview(s.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 hover:border-[#00a86b]"
+                      >
+                        <Eye size={13} /> Lire
+                      </button>
                       {s.editorial_status !== "published" ? (
                         <button
                           type="button"
@@ -745,6 +776,88 @@ export default function AdminHistoiresPage() {
               </table>
             </div>
           </section>
+        )}
+
+        {/* Modale aperçu / lecture du brouillon */}
+        {previewStory && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+            onClick={() => setPreviewStory(null)}
+          >
+            <div
+              className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl bg-white p-6 space-y-4 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
+                    {previewStory.editorial_status === "published" ? "Publiée" : "Aperçu brouillon"}
+                  </span>
+                  <h3 className="mt-1 font-serif text-xl font-black text-slate-950">{previewStory.title}</h3>
+                  <p className="mt-1 text-xs text-slate-600">{previewStory.hook}</p>
+                  {previewStory.setting && (
+                    <p className="mt-1 text-[11px] text-slate-400">{previewStory.setting}</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewStory(null)}
+                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                >
+                  Fermer
+                </button>
+              </div>
+
+              <div className="space-y-2.5 border-t border-slate-100 pt-4">
+                {previewStory.content_blocks.map((blk, idx) => {
+                  const sp = previewStory.characters.find((c) => c.id === blk.speaker_id);
+                  if (blk.type === "narration") {
+                    return (
+                      <p key={idx} className="rounded-xl bg-[#faf9f5] px-4 py-2.5 text-sm italic text-slate-700">
+                        {blk.text}
+                      </p>
+                    );
+                  }
+                  const isSecond =
+                    previewStory.characters.length > 1 &&
+                    blk.speaker_id === previewStory.characters[1]?.id;
+                  return (
+                    <div key={idx} className={`flex flex-col ${isSecond ? "items-end" : "items-start"}`}>
+                      <div
+                        className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
+                          isSecond
+                            ? "bg-[#00a86b] text-white"
+                            : "bg-slate-100 text-slate-900"
+                        }`}
+                      >
+                        {sp && (
+                          <p className={`text-[10px] font-bold mb-0.5 ${isSecond ? "text-emerald-100" : "text-[#008b58]"}`}>
+                            {sp.name}
+                          </p>
+                        )}
+                        <p>{blk.text}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+                {previewStory.editorial_status !== "published" && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await updateStatus(previewStory.id, "published");
+                      setPreviewStory(null);
+                    }}
+                    className="rounded-xl bg-[#00a86b] px-4 py-2 text-xs font-bold text-white hover:bg-[#008b58]"
+                  >
+                    Publier maintenant
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         )}
 
         {/* Modale d'édition rapide */}
