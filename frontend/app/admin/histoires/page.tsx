@@ -521,7 +521,6 @@ export default function AdminHistoiresPage() {
               <h1 className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-[#0B2545]">
                 Studio &amp; Pilotage Histoires
               </h1>
-              <p className="text-xs text-slate-500">Connecté avec ton compte KORYXA ({adminEmail})</p>
             </div>
             <div className="shrink-0">
               <KoryxaUserNav variant="desktop" />
