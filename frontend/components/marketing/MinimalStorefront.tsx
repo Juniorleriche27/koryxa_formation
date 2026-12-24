@@ -293,6 +293,17 @@ const PACKS: CareerPack[] = [
   },
 ];
 
+const COURSE_GRADIENTS: Record<string, string> = {
+  excel: "from-emerald-700 to-[#00a86b]",
+  sql: "from-[#0B2545] to-blue-700",
+  python: "from-teal-800 to-emerald-600",
+  "power-bi": "from-amber-600 to-orange-500",
+  "data-science": "from-indigo-800 to-violet-600",
+  "machine-learning": "from-sky-800 to-indigo-700",
+  "llm-rag": "from-[#0B2545] to-emerald-700",
+  "ai-automation": "from-slate-800 to-teal-700",
+};
+
 export default function MinimalStorefront() {
   const [activeTab, setActiveTab] = useState<"courses" | "packs">("courses");
   const [selectedCategory, setSelectedCategory] = useState<"Toutes" | CourseItem["category"]>("Toutes");
@@ -336,113 +347,116 @@ export default function MinimalStorefront() {
       </header>
 
       {/* 2. Main Storefront Container */}
-      <main className="flex-1 px-3.5 py-4 sm:px-6 sm:py-6 lg:py-8 max-w-7xl mx-auto w-full pb-24 md:pb-10">
-        {/* Compact App Header + Horizontal Tabs */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-          <h1 className="text-2xl sm:text-3xl font-black text-[#0B2545] tracking-tight leading-tight">
-            Formations Data &amp; IA
+      <main className="flex-1 px-3.5 py-4 sm:px-6 sm:py-6 lg:py-8 max-w-7xl mx-auto w-full pb-24 md:pb-10 space-y-5">
+        {/* Compact Top Title + Mode Switch (Formations vs Packs) */}
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-xl sm:text-3xl font-black text-[#0B2545] tracking-tight leading-tight">
+            {activeTab === "courses" ? "Formations Data & IA" : "Packs Carrière -50%"}
           </h1>
-
-          {/* Pilules de navigation horizontales défilables au pouce */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="inline-flex rounded-full bg-white p-1 shadow-[0_2px_10px_rgba(11,37,69,0.06)] border border-slate-200/70 shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab("courses")}
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all ${
-                activeTab === "courses"
-                  ? "bg-[#0B2545] text-white shadow-sm"
-                  : "bg-white text-slate-700 border border-slate-200 hover:border-[#0B2545]"
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+                activeTab === "courses" ? "bg-[#0B2545] text-white" : "text-slate-600 hover:text-[#0B2545]"
               }`}
             >
-              <Layers3 size={14} className={activeTab === "courses" ? "text-[#34d399]" : "text-slate-400"} />
-              Formations ({COURSES.length})
+              Cours ({COURSES.length})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("packs")}
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all ${
-                activeTab === "packs"
-                  ? "bg-[#00a86b] text-white shadow-sm"
-                  : "bg-white text-slate-700 border border-slate-200 hover:border-[#00a86b]"
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+                activeTab === "packs" ? "bg-[#00a86b] text-white" : "text-slate-600 hover:text-[#008b58]"
               }`}
             >
-              <Package size={14} />
               Packs -50%
             </button>
-            <Link
-              href="/challenges"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-[#0B2545] transition-all"
-            >
-              <Flame size={14} className="text-amber-500" />
-              Challenges
-            </Link>
-            <Link
-              href="/histoires"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-[#00a86b] hover:text-[#008b58] transition-all"
-            >
-              Histoires
-            </Link>
           </div>
         </div>
 
-        {/* 3. View A: Carte Flagship Gratuite + Grille Formations */}
+        {/* 3. View A: Carte Flagship Gratuite + Raccourcis + Grille Formations */}
         {activeTab === "courses" && (
           <div className="space-y-5">
-            {/* Carte Flagship Formation Offerte (style carte Solimi / Mixx) */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#103866] to-[#008b58] p-5 sm:p-7 text-white shadow-[0_12px_32px_rgba(11,37,69,0.18)]">
-              <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#00a86b]/30 blur-2xl" />
-              <div className="relative flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-5">
+            {/* Carte Flagship Formation Offerte */}
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#103866] to-[#008b58] p-5 sm:p-6 text-white shadow-[0_12px_30px_rgba(11,37,69,0.18)]">
+              <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#00a86b]/30 blur-2xl" />
+              <div className="relative flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
                 <div className="flex-1 min-w-0">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold text-emerald-200 backdrop-blur-xs">
-                    <GraduationCap size={14} /> Offert · Accès libre sans carte
-                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold text-emerald-200">
+                    <GraduationCap size={13} /> Offert · 10 modules interactifs
+                  </span>
 
-                  <h2 className="mt-2.5 text-lg sm:text-2xl font-extrabold tracking-tight leading-snug">
+                  <h2 className="mt-2 text-lg sm:text-2xl font-extrabold tracking-tight leading-snug">
                     Starter Pack Data &amp; Python
                   </h2>
-                  <p className="mt-1.5 text-xs sm:text-sm text-slate-200 leading-relaxed max-w-2xl">
-                    Les bases de Python et des DataFrames expliquées simplement, avec 10 modules interactifs directement dans ton navigateur.
+                  <p className="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed max-w-2xl">
+                    Les bases de Python et des DataFrames expliquées simplement, directement dans ton navigateur.
                   </p>
-
-                  <div className="mt-3.5 hidden sm:flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-emerald-100">
-                    <span className="flex items-center gap-1.5">
-                      <Check size={14} className="text-[#34d399] shrink-0" /> Sans jargon
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Check size={14} className="text-[#34d399] shrink-0" /> Code dans le navigateur
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Check size={14} className="text-[#34d399] shrink-0" /> 10 modules pratiques
-                    </span>
-                  </div>
                 </div>
 
-                {/* Prix propre sur 1 ligne + CTA pleine largeur sur mobile */}
-                <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3 shrink-0 pt-3.5 lg:pt-0 border-t lg:border-t-0 lg:border-l border-white/15 lg:pl-6">
-                  <div className="flex items-baseline gap-2 lg:justify-end">
-                    <span className="text-2xl sm:text-3xl font-black text-white whitespace-nowrap">
+                <div className="flex items-center justify-between lg:flex-col lg:items-end gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-white/15 lg:pl-6">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-xl sm:text-2xl font-black text-white whitespace-nowrap">
                       0 FCFA
                     </span>
                     <span className="text-xs font-bold text-emerald-200 whitespace-nowrap">
                       (0 $)
                     </span>
-                    <span className="text-xs text-slate-300/70 line-through whitespace-nowrap">
+                    <span className="text-[11px] text-slate-300/70 line-through whitespace-nowrap">
                       15 000 F
                     </span>
                   </div>
 
                   <Link
                     href="/formation-gratuite"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#0B2545] shadow-md hover:bg-emerald-50 transition-all active:scale-95 whitespace-nowrap"
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 sm:px-5 py-2 text-xs sm:text-sm font-extrabold text-[#0B2545] shadow-md hover:bg-emerald-50 transition-all active:scale-95 whitespace-nowrap"
                   >
-                    <span>Commencer gratuitement</span>
-                    <ArrowRight size={15} className="text-[#00a86b]" />
+                    <span>Commencer</span>
+                    <ArrowRight size={14} className="text-[#00a86b]" />
                   </Link>
                 </div>
               </div>
             </div>
 
-            {/* Filtres rapides par catégorie (Mobile & PC) */}
+            {/* 3 Tuiles Raccourcis (style Solimi : Packs / Challenges / Histoires) */}
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+              <button
+                type="button"
+                onClick={() => setActiveTab("packs")}
+                className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-[#008b58]">
+                  <Package size={18} />
+                </span>
+                <span className="text-xs font-bold text-[#0B2545]">Packs -50%</span>
+                <span className="text-[10px] text-slate-400">3 parcours</span>
+              </button>
+
+              <Link
+                href="/challenges"
+                className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                  <Flame size={18} />
+                </span>
+                <span className="text-xs font-bold text-[#0B2545]">Challenges</span>
+                <span className="text-[10px] text-slate-400">7 projets IA</span>
+              </Link>
+
+              <Link
+                href="/histoires"
+                className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-sky-700">
+                  <Layers3 size={18} />
+                </span>
+                <span className="text-xs font-bold text-[#0B2545]">Histoires</span>
+                <span className="text-[10px] text-slate-400">Lecture libre</span>
+              </Link>
+            </div>
+
+            {/* Filtres rapides par catégorie (une seule barre propre) */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {(["Toutes", "Fondamentaux", "Analytics & Data", "IA & Ingénierie"] as const).map((cat) => {
                 const count = cat === "Toutes" ? COURSES.length : COURSES.filter((c) => c.category === cat).length;
@@ -464,86 +478,89 @@ export default function MinimalStorefront() {
               })}
             </div>
 
-            {/* Grille des cartes */}
+            {/* Grille des formations — Cartes compactes à bandeaux colorés */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-            {filteredCourses.map((c) => {
-              const Icon = c.icon;
-              return (
-                <div
-                  key={c.id}
-                  className="group relative flex flex-col justify-between rounded-2xl bg-white p-4 shadow-[0_2px_14px_rgba(11,37,69,0.06)] hover:shadow-[0_10px_28px_rgba(11,37,69,0.12)] hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  <div>
-                    {/* Top Bar : Icon + Category */}
-                    <div className="flex items-start justify-between gap-2 mb-2.5">
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${c.iconBg} ${c.iconColor}`}>
-                        <Icon size={20} />
-                      </span>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                        {c.category}
-                      </span>
-                    </div>
-
-                    {/* Title & Tagline */}
-                    <Link href={c.detailUrl} className="block">
-                      <h2 className="text-base font-bold text-slate-900 leading-snug group-hover:text-[#008b58] transition-colors">
-                        {c.title}
-                      </h2>
-                    </Link>
-                    <p className="mt-1 text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                      {c.tagline}
-                    </p>
-
-                    {/* Highlights */}
-                    <ul className="mt-3 space-y-1 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600">
-                      {c.highlights.map((h, i) => (
-                        <li key={i} className="flex items-center gap-1.5">
-                          <Check size={12} className="text-[#00a86b] shrink-0" />
-                          <span className="truncate">{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Bottom Pricing & Single Path Action */}
-                  <div className="mt-4 pt-3 border-t border-slate-100">
-                    <div className="flex items-baseline justify-between mb-2.5">
-                      <div>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-xl font-extrabold text-slate-950 tracking-tight">
-                            {c.price}
+              {filteredCourses.map((c) => {
+                const Icon = c.icon;
+                const headerGrad = COURSE_GRADIENTS[c.id] || "from-[#0B2545] to-[#00a86b]";
+                return (
+                  <div
+                    key={c.id}
+                    className="group flex flex-col justify-between overflow-hidden rounded-2xl bg-white shadow-[0_2px_14px_rgba(11,37,69,0.06)] hover:shadow-[0_10px_28px_rgba(11,37,69,0.12)] hover:-translate-y-0.5 transition-all duration-200"
+                  >
+                    <div>
+                      {/* Bandeau couleur + Icône + Durée */}
+                      <div className={`bg-gradient-to-r ${headerGrad} px-4 py-3 flex items-center justify-between text-white`}>
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/20 backdrop-blur-xs">
+                            <Icon size={17} />
                           </span>
-                          <span className="text-[11px] text-slate-400 line-through font-semibold">
-                            {c.oldPrice}
+                          <span className="text-[11px] font-bold tracking-wide text-white/95">
+                            {c.category}
                           </span>
                         </div>
-                        <span className="inline-block text-xs font-bold text-[#008b58]">
-                          ≈ {c.priceUsd} USD
+                        <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold">
+                          {c.duration}
                         </span>
                       </div>
-                      <span className="text-[10px] font-medium text-slate-500">
-                        {c.duration}
-                      </span>
+
+                      {/* Titre & résumé */}
+                      <div className="p-4 pb-3">
+                        <Link href={c.detailUrl} className="block">
+                          <h2 className="text-[15px] sm:text-base font-extrabold text-[#0B2545] leading-snug group-hover:text-[#008b58] transition-colors">
+                            {c.title}
+                          </h2>
+                        </Link>
+                        <p className="mt-1 text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {c.tagline}
+                        </p>
+
+                        {/* Points clés sur PC uniquement pour garder le mobile compact */}
+                        <ul className="hidden sm:block mt-3 space-y-1 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600">
+                          {c.highlights.map((h, i) => (
+                            <li key={i} className="flex items-center gap-1.5">
+                              <Check size={12} className="text-[#00a86b] shrink-0" />
+                              <span className="truncate">{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
 
-                    <div className="flex flex-col gap-2">
-                      <Link
-                        href={c.checkoutUrl}
-                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-3 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#008b58] transition-all"
-                      >
-                        S&apos;inscrire ({c.price} • {c.priceUsd}) <ArrowRight size={15} />
-                      </Link>
-                      <Link
-                        href={c.detailUrl}
-                        className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:border-[#00a86b] hover:bg-white hover:text-[#008b58] transition-all"
-                      >
-                        Voir le programme détaillé →
-                      </Link>
+                    {/* Pied de carte compact : Prix à gauche + 2 actions propres à droite */}
+                    <div className="px-4 pb-4 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-base sm:text-lg font-black text-[#0B2545] whitespace-nowrap">
+                            {c.price}
+                          </span>
+                          <span className="text-[10px] text-slate-400 line-through whitespace-nowrap">
+                            {c.oldPrice.replace(" FCFA", " F")}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-bold text-[#008b58]">
+                          ≈ {c.priceUsd}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Link
+                          href={c.detailUrl}
+                          className="inline-flex h-9 items-center justify-center rounded-full border border-slate-200 px-3 text-[11px] font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition"
+                        >
+                          Détails
+                        </Link>
+                        <Link
+                          href={c.checkoutUrl}
+                          className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#00a86b] px-3.5 text-[11px] font-bold text-white shadow-xs hover:bg-[#008b58] transition"
+                        >
+                          S&apos;inscrire <ArrowRight size={13} />
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
             </div>
           </div>
         )}
@@ -680,114 +697,85 @@ export default function MinimalStorefront() {
           </div>
         )}
 
-        {/* 4.2. Mise en avant Challenge Décembre 2026 : IA, Données & Rentabilité */}
-        <section className="mt-6 rounded-2xl border-2 border-amber-400/50 bg-gradient-to-r from-amber-50/60 via-white to-emerald-50/50 p-4 sm:p-5 shadow-xs">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
-                  <Flame size={12} /> Challenge Pratique • Accès Auto-rythmé
-                </span>
-                <span className="text-[11px] font-bold text-[#008b58]">
-                  Un jour. Une compétence. Un projet avec l&apos;IA.
-                </span>
-              </div>
-              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
-                Challenge IA, Données &amp; Rentabilité (7 projets · 0 code)
-              </h3>
-              <p className="mt-1 text-xs text-slate-600 leading-relaxed max-w-3xl">
-                Apprenez à exploiter ChatGPT, Gemini &amp; Claude avec Excel/Google Sheets sur 7 vrais fichiers de ventes, marges et clients. Attestation KORYXA incluse.
-              </p>
+        {/* 4.2. Projets & Packs Spéciaux (Grille compacte 2 colonnes) */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_14px_rgba(11,37,69,0.06)] flex flex-col justify-between">
+            <div className="bg-gradient-to-r from-amber-600 to-orange-500 px-4 py-2.5 flex items-center justify-between text-white">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold">
+                <Flame size={13} /> Challenge IA · 7 projets (0 code)
+              </span>
+              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold">Auto-rythmé</span>
             </div>
-
-            <div className="flex flex-row md:flex-col items-center md:items-end justify-between w-full md:w-auto gap-2.5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 md:border-l border-amber-200/70 md:pl-5">
-              <div className="text-left md:text-right">
-                <div className="flex items-baseline gap-1.5 md:justify-end">
-                  <span className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
-                    5 000 FCFA
-                  </span>
-                  <span className="text-xs text-slate-400 line-through font-bold">
-                    15 000 F
-                  </span>
-                </div>
-                <span className="text-xs font-extrabold text-[#008b58]">
-                  ≈ 10 $ USD
-                </span>
+            <div className="p-4 flex flex-col justify-between flex-1 gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-[#0B2545] leading-snug">
+                  Challenge IA, Données &amp; Rentabilité
+                </h3>
+                <p className="mt-1 text-xs text-slate-600 line-clamp-2">
+                  Exploitez ChatGPT, Gemini &amp; Claude avec Excel/Sheets sur 7 vrais fichiers business. Attestation incluse.
+                </p>
               </div>
-              <Link
-                href="/challenges"
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#008b58] transition"
-              >
-                <span>Voir le Challenge</span>
-                <ArrowRight size={15} />
-              </Link>
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+                <div>
+                  <span className="text-base font-black text-[#0B2545]">5 000 FCFA</span>{" "}
+                  <span className="text-[11px] font-bold text-[#008b58]">(10 $)</span>
+                </div>
+                <Link
+                  href="/challenges"
+                  className="inline-flex h-9 items-center gap-1 rounded-full bg-[#00a86b] px-4 text-xs font-bold text-white hover:bg-[#008b58] transition"
+                >
+                  Voir <ArrowRight size={13} />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_14px_rgba(11,37,69,0.06)] flex flex-col justify-between">
+            <div className="bg-gradient-to-r from-[#0B2545] to-emerald-700 px-4 py-2.5 flex items-center justify-between text-white">
+              <span className="text-[11px] font-bold">Projet Pratique IA · Accès à vie</span>
+              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold">Livre 68p + Code</span>
+            </div>
+            <div className="p-4 flex flex-col justify-between flex-1 gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-[#0B2545] leading-snug">
+                  Pack « Mon premier assistant IA » (Chatbot RAG)
+                </h3>
+                <p className="mt-1 text-xs text-slate-600 line-clamp-2">
+                  Guide en 12 chapitres, code source FastAPI &amp; Next.js et kit contractuel client complet.
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+                <div>
+                  <span className="text-base font-black text-[#0B2545]">11 000 FCFA</span>{" "}
+                  <span className="text-[11px] font-bold text-[#008b58]">(22 $)</span>
+                </div>
+                <a
+                  href="https://mon-assistant.koryxa.fr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9 items-center gap-1 rounded-full bg-[#0B2545] px-4 text-xs font-bold text-white hover:bg-[#00a86b] transition"
+                >
+                  Découvrir <ArrowRight size={13} />
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 4.5. Cross-Promo : Pack Mon premier assistant IA (Compact & Non Saturant) */}
-        <section className="mt-6 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-white via-emerald-50/40 to-white p-4 sm:p-5 shadow-xs">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                  Projet Pratique IA · Accès à vie
-                </span>
-                <span className="text-[11px] font-bold text-[#008b58]">
-                  Paiement unique • Livre 68p + Code Source complet
-                </span>
-              </div>
-              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
-                Pack « Mon premier assistant IA » — Créer &amp; Livrer un Chatbot RAG Client
-              </h3>
-              <p className="mt-1 text-xs text-slate-600 leading-relaxed max-w-3xl">
-                Guide en 12 chapitres, code source FastAPI &amp; Next.js (Cohere), 35 questions d&apos;évaluation et kit contractuel (devis, cahier des charges, PV de recette).
-              </p>
-            </div>
-
-            <div className="flex flex-row md:flex-col items-center md:items-end justify-between w-full md:w-auto gap-2.5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 md:border-l border-emerald-200/60 md:pl-5">
-              <div className="text-left md:text-right">
-                <div className="flex items-baseline gap-1.5 md:justify-end">
-                  <span className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
-                    11 000 FCFA
-                  </span>
-                  <span className="text-xs text-slate-400 line-through font-bold">
-                    55 000 F
-                  </span>
-                </div>
-                <span className="text-xs font-extrabold text-[#008b58]">
-                  ≈ 22 $ USD
-                </span>
-              </div>
-              <a
-                href="https://mon-assistant.koryxa.fr"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#00a86b] transition"
-              >
-                <span>Découvrir le pack</span>
-                <ArrowRight size={15} />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Direct Trust Bar (Payment & Sovereign Learning Guarantee) */}
-        <section className="mt-6 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
+        {/* 5. Direct Trust Bar */}
+        <section className="rounded-2xl bg-white px-4 py-3 shadow-[0_2px_10px_rgba(11,37,69,0.04)] text-center">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] font-semibold text-slate-600">
             <span className="flex items-center gap-1.5">
-              <Smartphone size={14} className="text-[#00a86b]" />
-              Paiement instantané Wave, Orange Money, MTN, Moov &amp; CB
+              <Smartphone size={13} className="text-[#00a86b]" />
+              Wave, Orange Money, MTN, Moov &amp; CB
             </span>
-            <span className="hidden sm:inline text-slate-300">•</span>
             <span className="flex items-center gap-1.5">
-              <LockKeyhole size={14} className="text-[#00a86b]" />
-              Accès immédiat et à vie à votre cockpit d&apos;apprentissage
+              <LockKeyhole size={13} className="text-[#00a86b]" />
+              Accès immédiat à vie
             </span>
-            <span className="hidden sm:inline text-slate-300">•</span>
             <span className="flex items-center gap-1.5">
-              <Award size={14} className="text-[#00a86b]" />
-              Certificat KORYXA officiel vérifiable en ligne
+              <Award size={13} className="text-[#00a86b]" />
+              Certificat KORYXA vérifiable
             </span>
           </div>
         </section>
