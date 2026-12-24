@@ -103,7 +103,7 @@ export const commerceAPI = {
   listEnrollments: () => api.get("/commerce/enrollments"),
   listMyActiveCourseSlugs: () =>
     internalApi.get<{ active_course_slugs: string[] }>("/api/commerce/enrollments"),
-  initiateKoryxaPay: (payload: { product_code: string; item_type?: "course" | "pack" | "challenge"; partner_code?: string | null; customer_name: string; customer_phone: string; purchase_attempt_id: string }) =>
+  initiateKoryxaPay: (payload: { product_code: string; item_type?: "course" | "pack" | "challenge" | "book"; partner_code?: string | null; customer_name: string; customer_phone: string; purchase_attempt_id: string }) =>
     internalApi.post<{ checkout_url?: string; checkout_id?: string; success?: boolean }>("/api/commerce/koryxa-pay/initiate", payload),
   confirmKoryxaPayCallback: (payload: { event: string; payment_id: string; order_id: string; status: string }) =>
     api.post<{ success?: boolean; enrolled_courses?: string[]; item_type?: string; item_slug?: string }>("/commerce/koryxa-pay/callback", payload),
@@ -170,6 +170,64 @@ export const aiAPI = {
   explain: (code: string, module_title?: string) =>
     api.post("/ai/explain", { code, module_title }),
   quiz: (module_id: string) => api.post("/ai/quiz", { module_id }),
+};
+
+export type BookPricing = {
+  current_price: number;
+  launch_price: number;
+  regular_price: number;
+  currency: string;
+  is_launch_active: boolean;
+  pricing_tier: "launch" | "regular";
+  launch_starts_at: string;
+  launch_ends_at: string;
+  announcement: string;
+};
+
+export type BookCatalogItem = {
+  slug: string;
+  title: string;
+  author: string;
+  short_description: string;
+  cover_url: string;
+  pages_count: number;
+  chapters_count: number;
+  parts_count: number;
+  formats: { id: string; label: string; description: string }[];
+  pricing: BookPricing;
+};
+
+export type BookPreviewData = {
+  slug: string;
+  title: string;
+  author: string;
+  cover_url: string;
+  toc_parts: { part: string; chapters: string[] }[];
+  excerpt: {
+    heading: string;
+    paragraphs: string[];
+    notice: string;
+  };
+};
+
+export type UserBookLibraryItem = {
+  slug: string;
+  title: string;
+  author: string;
+  short_description: string;
+  cover_url: string;
+  pages_count: number;
+  chapters_count: number;
+};
+
+export const booksAPI = {
+  getBook: (slug: string) => api.get<BookCatalogItem>(`/books/${encodeURIComponent(slug)}`),
+  getPreview: (slug: string) => api.get<BookPreviewData>(`/books/${encodeURIComponent(slug)}/preview`),
+  getAccess: (slug: string) =>
+    internalApi.get<{ slug: string; authenticated: boolean; has_access: boolean }>(
+      `/api/books/${encodeURIComponent(slug)}/access`,
+    ),
+  getMyLibrary: () => internalApi.get<{ books: UserBookLibraryItem[] }>("/api/books/my-library"),
 };
 
 export default api;

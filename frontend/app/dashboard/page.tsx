@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Flame, GraduationCap, Layers, Lock, Sparkles } from "lucide-react";
-import { commerceAPI, modulesAPI } from "@/lib/api";
+import { ArrowRight, BookOpen, CheckCircle2, Download, Flame, GraduationCap, Layers, Lock, Sparkles } from "lucide-react";
+import { booksAPI, commerceAPI, modulesAPI, type UserBookLibraryItem } from "@/lib/api";
 import { courseCatalog, courseRoutes, readCourseSlug, DEFAULT_COURSE_SLUG, type CourseSlug } from "@/lib/courseConfig";
 import { useProgress } from "@/hooks/useProgress";
 import type { Module } from "@/types";
@@ -32,6 +32,7 @@ export default function DashboardPage() {
   const [courseSlug, setCourseSlug] = useState<string>(DEFAULT_COURSE_SLUG);
   const [hasExplicitCourse, setHasExplicitCourse] = useState(false);
   const [activeCourseSlugs, setActiveCourseSlugs] = useState<string[]>([]);
+  const [myBooks, setMyBooks] = useState<UserBookLibraryItem[]>([]);
   const { isCompleted } = useProgress();
 
   useEffect(() => {
@@ -54,6 +55,13 @@ export default function DashboardPage() {
         .then((response) => {
           const slugs = response.data?.active_course_slugs;
           if (Array.isArray(slugs)) setActiveCourseSlugs(slugs);
+        })
+        .catch(() => undefined);
+      booksAPI
+        .getMyLibrary()
+        .then((response) => {
+          const items = response.data?.books;
+          if (Array.isArray(items)) setMyBooks(items);
         })
         .catch(() => undefined);
     }
@@ -117,6 +125,61 @@ export default function DashboardPage() {
               </p>
             </div>
           </section>
+
+          {/* Section 0 : Mes Livres numériques */}
+          {myBooks.length > 0 && (
+            <section className="kx-container pt-10 sm:pt-12">
+              <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Bibliothèque numérique</p>
+                  <h2 className="mt-1 font-serif text-2xl font-bold text-slate-950">
+                    Mes livres ({myBooks.length})
+                  </h2>
+                </div>
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-bold text-[#008b58]">
+                  PDF + Édition interactive
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                {myBooks.map((book) => (
+                  <div
+                    key={book.slug}
+                    className="flex flex-col sm:flex-row gap-5 rounded-2xl border-2 border-[#00a86b]/35 bg-white p-5 shadow-xs"
+                  >
+                    <img
+                      src={book.cover_url}
+                      alt={book.title}
+                      className="w-28 h-auto shrink-0 self-start rounded-xl border border-slate-200 object-cover shadow-xs"
+                    />
+                    <div className="flex flex-1 flex-col justify-between gap-3">
+                      <div>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008b58]">
+                          <CheckCircle2 size={11} /> Acheté · {book.author}
+                        </span>
+                        <h3 className="mt-2 font-serif text-lg font-bold text-slate-950">{book.title}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600">{book.short_description}</p>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200/80">
+                        <Link
+                          href={`/livres/${encodeURIComponent(book.slug)}/lire`}
+                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
+                        >
+                          <BookOpen size={14} /> Ouvrir l’édition interactive
+                        </Link>
+                        <a
+                          href={`/api/books/${encodeURIComponent(book.slug)}/pdf`}
+                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 transition hover:border-[#00a86b] hover:text-[#008b58]"
+                        >
+                          <Download size={14} /> Télécharger le PDF
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Section 1 : Formations actives de l'apprenant */}
           {myActiveCourses.length > 0 && (

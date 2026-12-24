@@ -20,6 +20,7 @@ from app.services.commerce_service import (
     list_orders,
     process_koryxa_pay_webhook,
 )
+from app.services.books_service import create_or_get_book_order
 from app.services.koryxa_pay_service import create_koryxa_pay_checkout, get_koryxa_pay_payment
 
 router = APIRouter()
@@ -107,6 +108,7 @@ def koryxa_pay_callback(payload: KoryxaPayStatusCallbackSchema):
         amount=payment.get("amount_minor", 0),
         currency=payment.get("currency", "XOF"),
         payment_method="other",
+        purchase_attempt_id=metadata.get("purchase_attempt_id"),
     )
     return process_koryxa_pay_webhook(verified)
 
@@ -135,7 +137,16 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
         "llm-rag": 12000,
     }
 
-    if payload.item_type == "pack":
+    if payload.item_type == "book":
+        learner_email = getattr(payload, "customer_email", None) or (customer_id if "@" in customer_id else f"{customer_id}@koryxa.local")
+        order = create_or_get_book_order(
+            product_slug=payload.product_code,
+            purchase_attempt_id=payload.purchase_attempt_id,
+            learner_email=learner_email,
+            identity_user_id=customer_id,
+        )
+        amount = int(order["quoted_amount"])
+    elif payload.item_type == "pack":
         amount = pack_prices.get(payload.product_code, 15000)
     elif payload.item_type == "challenge":
         amount = challenge_prices.get(payload.product_code, 5000)
@@ -160,6 +171,7 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
         metadata={
             "learner_email": getattr(payload, "customer_email", customer_id),
             "item_type": payload.item_type,
+            "purchase_attempt_id": payload.purchase_attempt_id,
         },
     )
     return checkout_res

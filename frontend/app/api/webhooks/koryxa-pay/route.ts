@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
 
   const rawItemType = typeof payload.item_type === "string" ? payload.item_type.trim() : "course";
   const itemType =
-    rawItemType === "pack" || rawItemType === "challenge" ? rawItemType : "course";
+    rawItemType === "pack" || rawItemType === "challenge" || rawItemType === "book" ? rawItemType : "course";
   const itemSlug = typeof payload.item_slug === "string" ? payload.item_slug.trim() : "";
   const learnerEmail =
     typeof payload.learner_email === "string" ? payload.learner_email.trim().toLowerCase() : "";
@@ -71,6 +71,10 @@ export async function POST(request: NextRequest) {
     partner_code:
       typeof payload.partner_code === "string" && payload.partner_code.trim()
         ? payload.partner_code.trim()
+        : null,
+    purchase_attempt_id:
+      typeof payload.purchase_attempt_id === "string" && payload.purchase_attempt_id.trim()
+        ? payload.purchase_attempt_id.trim()
         : null,
   };
 
