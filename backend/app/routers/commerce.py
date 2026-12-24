@@ -137,6 +137,7 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
         "llm-rag": 12000,
     }
 
+    product_title = payload.product_code.replace("-", " ").title()
     if payload.item_type == "book":
         learner_email = getattr(payload, "customer_email", None) or (customer_id if "@" in customer_id else f"{customer_id}@koryxa.local")
         order = create_or_get_book_order(
@@ -146,10 +147,13 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
             identity_user_id=customer_id,
         )
         amount = int(order["quoted_amount"])
+        product_title = "Livre KORYXA — La statistique appliquée à l’entreprise"
     elif payload.item_type == "pack":
         amount = pack_prices.get(payload.product_code, 15000)
+        product_title = CAREER_PACKS.get(payload.product_code, {}).get("title", product_title)
     elif payload.item_type == "challenge":
         amount = challenge_prices.get(payload.product_code, 5000)
+        product_title = "Challenge KORYXA — IA, Données & Rentabilité"
     elif payload.product_code in course_prices:
         amount = course_prices[payload.product_code]
     else:
@@ -168,6 +172,8 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
         idempotency_key=idempotency_key,
         customer_name=payload.customer_name,
         customer_phone=payload.customer_phone,
+        customer_email=getattr(payload, "customer_email", None),
+        product_title=product_title,
         metadata={
             "learner_email": getattr(payload, "customer_email", customer_id),
             "item_type": payload.item_type,

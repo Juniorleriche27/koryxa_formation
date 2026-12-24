@@ -18,6 +18,8 @@ def create_koryxa_pay_checkout(
     provider: str | None = None,
     customer_name: str | None = None,
     customer_phone: str | None = None,
+    customer_email: str | None = None,
+    product_title: str | None = None,
     metadata: dict | None = None,
 ) -> dict:
     """
@@ -48,6 +50,16 @@ def create_koryxa_pay_checkout(
         "X-Project-Key": project_key,
     }
 
+    provider_data = {
+        "name": (customer_name or "").strip(),
+        "phone": (customer_phone or "").strip(),
+    }
+    if customer_email:
+        provider_data["email"] = customer_email.strip()
+    if product_title:
+        provider_data["title"] = product_title.strip()
+        provider_data["description"] = product_title.strip()
+
     payload = {
         "product_code": product_code,
         "customer_id": customer_id,
@@ -55,11 +67,11 @@ def create_koryxa_pay_checkout(
         "currency": currency,
         "provider": pay_provider,
         "idempotency_key": idempotency_key or f"{product_code}-{customer_id}-{int(amount)}",
-        "provider_data": {
-            "name": (customer_name or "").strip(),
-            "phone": (customer_phone or "").strip(),
+        "provider_data": provider_data,
+        "metadata": {
+            **(metadata or {}),
+            **({"title": product_title.strip()} if product_title else {}),
         },
-        "metadata": metadata or {},
     }
 
     req = urllib.request.Request(

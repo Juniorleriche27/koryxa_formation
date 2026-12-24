@@ -620,7 +620,9 @@ function CheckoutContent() {
 
                       <h3 className="mt-3 font-serif text-xl font-black text-slate-950">Paiement en ligne sécurisé KORYXA Pay</h3>
                       <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
-                        Réglez directement par Mobile Money ou Carte Bancaire sur le portail officiel KORYXA Pay. Votre formation sera activée automatiquement dès validation.
+                        {bookSlug
+                          ? "Réglez par Mobile Money via notre partenaire sécurisé LeekPay. Votre livre (PDF + édition interactive) sera débloqué automatiquement dès validation."
+                          : "Réglez directement par Mobile Money ou Carte Bancaire sur le portail officiel KORYXA Pay. Votre formation sera activée automatiquement dès validation."}
                       </p>
 
                       <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -661,6 +663,10 @@ function CheckoutContent() {
                           ? `Se connecter pour payer ${Number(order?.amount || 0).toLocaleString("fr-FR")} FCFA (${formatUsd(Number(order?.amount || 0))}) →`
                           : `Payer ${Number(order?.amount || 0).toLocaleString("fr-FR")} FCFA (${formatUsd(Number(order?.amount || 0))}) avec KORYXA Pay →`}
                       </button>
+
+                      <p className="mt-3 text-[11px] leading-relaxed text-slate-500 text-center">
+                        Vous allez être redirigé vers la page sécurisée de notre partenaire Mobile Money (<strong>LeekPay</strong>). De légers frais opérateur peuvent s’afficher lors du règlement. Votre accès KORYXA est débloqué automatiquement dès confirmation.
+                      </p>
                     </div>
 
                     {error && (

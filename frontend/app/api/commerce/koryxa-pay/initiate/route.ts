@@ -32,22 +32,38 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const response = await fetch(`${API_BASE_URL}/commerce/internal/koryxa-pay/initiate`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-koryxa-bridge-key": bridgeKey,
-    },
-    body: JSON.stringify({
-      ...payload,
-      customer_id: userId,
-      customer_email: email,
-      customer_name: customerName,
-      customer_phone: customerPhone,
-    }),
-    cache: "no-store",
+  const bodyJson = JSON.stringify({
+    ...payload,
+    customer_id: userId,
+    customer_email: email,
+    customer_name: customerName,
+    customer_phone: customerPhone,
   });
 
-  const data = await response.json().catch(() => ({ detail: "Réponse KORYXA Pay invalide" }));
+  async function callBackend() {
+    return fetch(`${API_BASE_URL}/commerce/internal/koryxa-pay/initiate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-koryxa-bridge-key": bridgeKey,
+      },
+      body: bodyJson,
+      cache: "no-store",
+    });
+  }
+
+  let response = await callBackend();
+  // Retry once on transient 502/503/504 (e.g. Render cold start or rolling restart)
+  if (response.status === 502 || response.status === 503 || response.status === 504) {
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      response = await callBackend();
+    }
+  }
+
+  const data = await response.json().catch(() => ({
+    detail: "Passerelle temporairement en redémarrage. Merci de réessayer dans quelques secondes.",
+  }));
   return NextResponse.json(data, { status: response.status });
 }
