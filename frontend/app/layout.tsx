@@ -43,11 +43,20 @@ export const metadata: Metadata = {
     siteName: "KORYXA Formation",
     type: "website",
     locale: "fr_FR",
+    images: [
+      {
+        url: "/assets/brand/koryxa-og-card.png",
+        width: 1200,
+        height: 630,
+        alt: "KORYXA Formation",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "KORYXA Formation — Formations IA, data et métiers augmentés",
     description: "Portail officiel des formations KORYXA en IA, data et automatisation.",
+    images: ["/assets/brand/koryxa-og-card.png"],
   },
   robots: {
     index: true,

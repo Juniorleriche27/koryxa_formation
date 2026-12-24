@@ -26,25 +26,25 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "KORYXA Formation — Portail des formations pratiques",
+    title: "KORYXA Formation — Formations pratiques en Data, IA et Automatisation",
     description:
-      "Un portail général pour choisir une formation en data, IA ou automatisation, puis accéder à la page dédiée de chaque parcours.",
+      "Formations pratiques en Data, IA et Automatisation, livres numériques et projets d’entreprise sur KORYXA.",
     type: "website",
     locale: "fr_FR",
     images: [
       {
-        url: "/assets/landing/hero/koryxa-learning-hero.jpg",
+        url: "/assets/brand/koryxa-og-card.png",
         width: 1200,
         height: 630,
-        alt: "KORYXA Formation — portail des parcours pratiques",
+        alt: "KORYXA Formation — Formations pratiques en Data, IA et Automatisation",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "KORYXA Formation — Portail des formations pratiques",
-    description: "Choisissez un parcours en data, IA ou automatisation et accédez à sa page dédiée.",
-    images: ["/assets/landing/hero/koryxa-learning-hero.jpg"],
+    title: "KORYXA Formation — Formations pratiques en Data, IA et Automatisation",
+    description: "Formations pratiques en Data, IA et Automatisation, livres numériques et projets d’entreprise sur KORYXA.",
+    images: ["/assets/brand/koryxa-og-card.png"],
   },
 };
 
