@@ -61,8 +61,9 @@ export default async function SeriesOgImage({ params }: { params: { id: string }
           >
             {countLabel}
           </div>
-          <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: 1 }}>
-            KORY<span style={{ color: "#34D399" }}>XA</span>
+          <div style={{ display: "flex", fontSize: 28, fontWeight: 900, letterSpacing: 1 }}>
+            <span>KORY</span>
+            <span style={{ color: "#34D399" }}>XA</span>
           </div>
         </div>
 

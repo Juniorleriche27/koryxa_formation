@@ -40,6 +40,20 @@ export async function generateMetadata({
       description: story.hook,
       type: "article",
       locale: "fr_FR",
+      images: [
+        {
+          url: `/histoires/${encodeURIComponent(story.id)}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: story.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: story.title,
+      description: story.hook,
+      images: [`/histoires/${encodeURIComponent(story.id)}/opengraph-image`],
     },
   };
 }

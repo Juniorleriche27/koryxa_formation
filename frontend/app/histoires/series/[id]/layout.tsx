@@ -27,11 +27,20 @@ export async function generateMetadata({
           type: "article",
           locale: "fr_FR",
           url: `/histoires/series/${encodeURIComponent(id)}`,
+          images: [
+            {
+              url: `/histoires/series/${encodeURIComponent(id)}/opengraph-image`,
+              width: 1200,
+              height: 630,
+              alt: title,
+            },
+          ],
         },
         twitter: {
           card: "summary_large_image",
           title,
           description,
+          images: [`/histoires/series/${encodeURIComponent(id)}/opengraph-image`],
         },
       };
     }
