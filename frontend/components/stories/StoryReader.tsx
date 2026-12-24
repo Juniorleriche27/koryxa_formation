@@ -17,6 +17,7 @@ import {
   RotateCcw,
   Share2,
 } from "lucide-react";
+import StoryNotifyBanner from "@/components/stories/StoryNotifyBanner";
 import {
   FORMAT_LABELS,
   StoryCard,
@@ -639,6 +640,15 @@ export default function StoryReader({
               </div>
             )}
           </div>
+
+          {/* Alerte notifications pour les prochains épisodes et histoires */}
+          <StoryNotifyBanner
+            contextLabel={
+              story.series
+                ? `les prochains épisodes de « ${story.series.title} »`
+                : "les nouvelles histoires KORYXA"
+            }
+          />
 
           {/* Invitation discrète et séparée du récit vers la formation gratuite */}
           <aside className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

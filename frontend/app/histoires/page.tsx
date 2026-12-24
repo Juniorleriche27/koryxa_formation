@@ -17,6 +17,7 @@ import {
   Shuffle,
 } from "lucide-react";
 import StoriesShell from "@/components/stories/StoriesShell";
+import StoryNotifyBanner from "@/components/stories/StoryNotifyBanner";
 import {
   FORMAT_LABELS,
   SeriesSummary,
@@ -447,6 +448,9 @@ function StoriesDiscoveryContent() {
             <span className="text-[11px] font-bold text-[#0B2545] text-center leading-tight">Séries</span>
           </a>
         </div>
+
+        {/* Bannière d'activation des alertes nouveaux épisodes / histoires */}
+        <StoryNotifyBanner contextLabel="les séries et nouvelles histoires KORYXA" />
 
         {/* Séries à épisodes */}
         {seriesList.length > 0 && !isFiltered && (

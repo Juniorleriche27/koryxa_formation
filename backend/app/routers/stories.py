@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import hmac
-from fastapi import APIRouter, Header, HTTPException, Query, Request, status
+import logging
+from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, status
 
 from app.config import settings
+from app.services.push_service import broadcast_custom_notification, is_push_configured
 from app.schemas.stories import (
     GenerationJobRequest,
     ImportBatchRequest,
@@ -42,6 +44,42 @@ from app.services.stories_repository import (
 )
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+
+
+def _safe_broadcast_push(title: str, body: str, url: str) -> None:
+    if not is_push_configured():
+        return
+    try:
+        res = broadcast_custom_notification(title=title[:115], body=body[:260], url=url)
+        logger.info("Story push broadcast sent: %s", res)
+    except Exception as exc:
+        logger.warning("Story push broadcast skipped/failed: %s", exc)
+
+
+def _notify_single_story(story_id: str) -> None:
+    detail = get_published_story_detail(story_id)
+    if not detail:
+        return
+    story_title = str(detail.get("title") or "Nouvelle histoire").strip()
+    hook = str(detail.get("hook") or "").strip()
+    series = detail.get("series") or {}
+    series_title = str(series.get("title") or "").strip() if isinstance(series, dict) else ""
+    ep_num = detail.get("episode_number")
+
+    if series_title:
+        ep_part = f" (Ép. {ep_num})" if ep_num else ""
+        notif_title = f"Nouvel épisode : {series_title}{ep_part}"
+        notif_body = f"{story_title} — {hook}" if hook else story_title
+    else:
+        notif_title = "Nouvelle histoire sur KORYXA"
+        notif_body = f"{story_title} — {hook}" if hook else story_title
+
+    _safe_broadcast_push(
+        title=notif_title,
+        body=notif_body,
+        url=f"/histoires/{story_id}?source=push_notification",
+    )
 
 
 def _require_stories_admin(
@@ -213,11 +251,12 @@ def admin_list_series(
 @router.post("/admin/stories/create-manual")
 def admin_create_manual_story(
     payload: ManualStoryCreateSchema,
+    background_tasks: BackgroundTasks,
     x_koryxa_bridge_key: str | None = Header(default=None),
     x_koryxa_admin_email: str | None = Header(default=None),
 ):
     _require_stories_admin(x_koryxa_bridge_key, x_koryxa_admin_email)
-    return create_manual_story_admin(
+    created = create_manual_story_admin(
         title=payload.title,
         hook=payload.hook,
         body_text=payload.body_text,
@@ -233,6 +272,9 @@ def admin_create_manual_story(
         episode_number=payload.episode_number,
         created_by=(x_koryxa_admin_email or "admin").strip(),
     )
+    if payload.publish_now and created and created.get("id"):
+        background_tasks.add_task(_notify_single_story, str(created["id"]))
+    return created
 
 
 @router.post("/admin/stories/reset")
@@ -263,6 +305,7 @@ def admin_delete_story(
 @router.post("/admin/stories/bulk-status")
 def admin_bulk_update_stories_status(
     payload: dict,
+    background_tasks: BackgroundTasks,
     x_koryxa_bridge_key: str | None = Header(default=None),
     x_koryxa_admin_email: str | None = Header(default=None),
 ):
@@ -274,24 +317,70 @@ def admin_bulk_update_stories_status(
     if from_status is not None:
         from_status = str(from_status).strip().lower() or None
     include_demo = bool((payload or {}).get("include_demo", False))
-    return bulk_update_stories_status(
+    result = bulk_update_stories_status(
         editorial_status=editorial_status,
         from_status=from_status,
         include_demo=include_demo,
     )
+    updated_count = int((result or {}).get("updated_count") or 0)
+    if editorial_status == "published" and updated_count > 0:
+        if updated_count == 1:
+            notif_title = "Nouvelle histoire publiée sur KORYXA"
+            notif_body = "Un nouveau récit vient de sortir. Ouvre l'application pour le lire maintenant !"
+        else:
+            notif_title = f"{updated_count} nouvelles histoires sur KORYXA"
+            notif_body = "De nouveaux récits et épisodes viennent d'être publiés. Découvre-les maintenant !"
+        background_tasks.add_task(_safe_broadcast_push, notif_title, notif_body, "/histoires?source=push_notification")
+    return result
 
 
 @router.patch("/admin/stories/{story_id}/status")
 def admin_update_story_status(
     story_id: str,
     payload: StoryStatusUpdateSchema,
+    background_tasks: BackgroundTasks,
     x_koryxa_bridge_key: str | None = Header(default=None),
 ):
     _require_stories_admin(x_koryxa_bridge_key)
+    before = get_admin_story_detail(story_id)
+    was_published = bool(before and before.get("editorial_status") == "published")
     updated = update_story_status(story_id, payload.editorial_status)
     if not updated:
         raise HTTPException(status_code=404, detail="Histoire introuvable.")
+    if payload.editorial_status == "published" and not was_published:
+        background_tasks.add_task(_notify_single_story, story_id)
     return updated
+
+
+@router.post("/admin/stories/{story_id}/notify")
+def admin_notify_story_subscribers(
+    story_id: str,
+    x_koryxa_bridge_key: str | None = Header(default=None),
+    x_koryxa_admin_email: str | None = Header(default=None),
+):
+    _require_stories_admin(x_koryxa_bridge_key, x_koryxa_admin_email)
+    detail = get_published_story_detail(story_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail="Cette histoire doit être publiée pour envoyer une notification.")
+    if not is_push_configured():
+        raise HTTPException(status_code=503, detail="Notifications push non configurées côté serveur.")
+    story_title = str(detail.get("title") or "Nouvelle histoire").strip()
+    hook = str(detail.get("hook") or "").strip()
+    series = detail.get("series") or {}
+    series_title = str(series.get("title") or "").strip() if isinstance(series, dict) else ""
+    ep_num = detail.get("episode_number")
+    if series_title:
+        ep_part = f" (Ép. {ep_num})" if ep_num else ""
+        notif_title = f"Nouvel épisode : {series_title}{ep_part}"
+        notif_body = f"{story_title} — {hook}" if hook else story_title
+    else:
+        notif_title = "Nouvelle histoire sur KORYXA"
+        notif_body = f"{story_title} — {hook}" if hook else story_title
+    return broadcast_custom_notification(
+        title=notif_title[:115],
+        body=notif_body[:260],
+        url=f"/histoires/{story_id}?source=push_notification",
+    )
 
 
 @router.get("/admin/analytics")

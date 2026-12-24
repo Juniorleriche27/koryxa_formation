@@ -6,6 +6,7 @@ import {
   Archive,
   ArrowLeft,
   BarChart3,
+  Bell,
   BookOpen,
   CheckCircle2,
   Eye,
@@ -124,6 +125,7 @@ export default function AdminHistoiresPage() {
   const [studioBusy, setStudioBusy] = useState(false);
   const [studioMessage, setStudioMessage] = useState<string>("");
   const [spicingStoryId, setSpicingStoryId] = useState<string | null>(null);
+  const [notifyingStoryId, setNotifyingStoryId] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [statusFilter, setStatusFilter] = useState<"all" | "draft" | "published">("all");
 
@@ -224,6 +226,23 @@ export default function AdminHistoiresPage() {
       loadAdminSeries();
     }
   }, [authorized, tab, includeDemoAnalytics, loadAnalytics, loadProvidersStatus, loadAdminSeries]);
+
+  async function handleNotifyStory(id: string) {
+    setNotifyingStoryId(id);
+    try {
+      const res = await fetch(`/api/admin/stories/stories/${encodeURIComponent(id)}/notify`, {
+        method: "POST",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data?.detail || "Impossible d'envoyer la notification.");
+      } else {
+        alert(`Notification envoyée à ${data?.sent ?? 0} abonné(s) actif(s) !`);
+      }
+    } finally {
+      setNotifyingStoryId(null);
+    }
+  }
 
   async function handleImport(dryRun: boolean) {
     setImportError("");
@@ -698,6 +717,15 @@ export default function AdminHistoiresPage() {
                             className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800"
                           >
                             Dépublier
+                          </button>
+                          <button
+                            type="button"
+                            disabled={notifyingStoryId === s.id}
+                            onClick={() => handleNotifyStory(s.id)}
+                            title="Envoyer une notification push à tous les abonnés"
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-[#008b58] hover:bg-[#00a86b] hover:text-white transition disabled:opacity-50"
+                          >
+                            <Bell size={13} /> {notifyingStoryId === s.id ? "Envoi..." : "Notifier"}
                           </button>
                         </>
                       )}

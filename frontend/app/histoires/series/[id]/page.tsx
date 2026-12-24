@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Copy, Layers3, Play, Share2 } from "lucide-react";
 import StoriesShell from "@/components/stories/StoriesShell";
+import StoryNotifyBanner from "@/components/stories/StoryNotifyBanner";
 import { API_BASE_URL } from "@/lib/api";
 import { SeriesDetail, getOrCreateStorySessionId } from "@/lib/storiesApi";
 
@@ -114,6 +115,10 @@ export default function SeriesDetailPage() {
                 </div>
               </div>
             </section>
+
+            <div className="mt-4">
+              <StoryNotifyBanner contextLabel={`la série « ${series.title} » et les nouvelles histoires`} />
+            </div>
 
             <section className="mt-6 space-y-3">
               <h2 className="font-serif text-xl font-black text-slate-950">Épisodes publiés</h2>
