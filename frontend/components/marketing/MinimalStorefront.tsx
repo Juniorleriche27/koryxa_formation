@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Award,
   BarChart3,
+  BookOpen,
   BrainCircuit,
   Check,
   CheckCircle2,
@@ -696,6 +697,50 @@ export default function MinimalStorefront() {
             </div>
           </div>
         )}
+
+        {/* 4.1. Livre numérique KORYXA (produit distinct des formations) */}
+        <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(11,37,69,0.06)]">
+          <div className="bg-gradient-to-r from-[#0B2545] to-[#2D5F6D] px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-white">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
+              <BookOpen size={13} /> Livre KORYXA · PDF téléchargeable + Édition interactive
+            </span>
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">
+              Prix de lancement : 2 000 FCFA
+            </span>
+          </div>
+          <div className="p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <Link href="/livres/statistique-appliquee-entreprise" className="shrink-0">
+              <img
+                src="/assets/books/statistique-entreprise-cover.png"
+                alt="Couverture — La statistique appliquée à l’entreprise (KORYXA)"
+                className="w-24 sm:w-28 h-auto rounded-xl border border-slate-200 shadow-sm transition hover:scale-[1.02]"
+              />
+            </Link>
+            <div className="flex-1 min-w-0 space-y-2">
+              <h3 className="font-serif text-lg sm:text-xl font-extrabold text-[#0B2545] leading-snug">
+                La statistique appliquée à l’entreprise
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                20 chapitres expliqués simplement, des applications concrètes et des exercices corrigés pour comprendre et utiliser la statistique dans l’entreprise.
+              </p>
+              <p className="text-[11px] font-bold text-[#008B58]">
+                Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA.
+              </p>
+            </div>
+            <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+              <div className="text-left sm:text-right">
+                <div className="text-xl font-black text-[#0B2545]">2 000 FCFA</div>
+                <div className="text-xs font-bold text-slate-400 line-through">7 500 FCFA</div>
+              </div>
+              <Link
+                href="/livres/statistique-appliquee-entreprise"
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-5 text-xs font-bold text-white shadow-xs hover:bg-[#008b58] transition whitespace-nowrap"
+              >
+                Découvrir le livre <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {/* 4.2. Projets & Packs Spéciaux (Grille compacte 2 colonnes) */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-3.5">

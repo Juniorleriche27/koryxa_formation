@@ -18,7 +18,7 @@ import {
   BookOpen,
   UserRound,
 } from "lucide-react";
-import { accessAPI, commerceAPI, getApiErrorMessage } from "@/lib/api";
+import { accessAPI, booksAPI, commerceAPI, getApiErrorMessage, type BookCatalogItem } from "@/lib/api";
 import { courseCatalog } from "@/lib/courseConfig";
 import { formatUsd } from "@/lib/pricing";
 
@@ -281,6 +281,7 @@ function CheckoutContent() {
   const courseSlug = searchParams.get("course");
   const packSlug = searchParams.get("pack");
   const challengeSlug = searchParams.get("challenge");
+  const bookSlug = searchParams.get("book");
   const partnerCode = searchParams.get("ref");
   const returnedPaymentId = searchParams.get("payment_id") || searchParams.get("paymentId");
   const returnedOrderId = searchParams.get("order_id") || searchParams.get("orderId");
@@ -288,7 +289,18 @@ function CheckoutContent() {
 
   const packInfo = packSlug ? careerPacksConfig[packSlug] : null;
   const challengeInfo = challengeSlug ? challengesConfig[challengeSlug] : null;
-  const activeSlug = challengeSlug || packSlug || courseSlug || "python-data-analyst";
+  const activeSlug = bookSlug || challengeSlug || packSlug || courseSlug || "python-data-analyst";
+
+  const [bookInfo, setBookInfo] = useState<BookCatalogItem | null>(null);
+  useEffect(() => {
+    if (!bookSlug) return;
+    booksAPI
+      .getBook(bookSlug)
+      .then(({ data }) => {
+        if (data?.slug) setBookInfo(data);
+      })
+      .catch(() => undefined);
+  }, [bookSlug]);
 
   const courseInfo = (courseCatalog as Record<string, { title: string }>)[activeSlug];
   const [confirmingPayment, setConfirmingPayment] = useState(false);
@@ -298,10 +310,12 @@ function CheckoutContent() {
   const [enrolledCourses, setEnrolledCourses] = useState<string[]>([]);
 
   const order: Order = {
-    id: `${challengeSlug ? "challenge" : packSlug ? "pack" : "course"}-${activeSlug}`,
+    id: `${bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course"}-${activeSlug}`,
     course_slug: activeSlug,
-    course_title: challengeInfo?.title || packInfo?.title || courseInfo?.title || "Formation KORYXA",
-    amount: challengeInfo?.price || packInfo?.price || coursePrices[activeSlug] || 29000,
+    course_title: bookInfo?.title || (bookSlug ? "La statistique appliquée à l’entreprise" : null) || challengeInfo?.title || packInfo?.title || courseInfo?.title || "Formation KORYXA",
+    amount: bookSlug
+      ? (bookInfo?.pricing.current_price ?? 2000)
+      : challengeInfo?.price || packInfo?.price || coursePrices[activeSlug] || 29000,
     currency: "XOF",
     status: confirmedPaid ? "paid" : "pending",
   };
@@ -376,7 +390,7 @@ function CheckoutContent() {
       if (!purchaseAttemptId) setPurchaseAttemptId(attemptId);
       const response = await commerceAPI.initiateKoryxaPay({
         product_code: activeSlug,
-        item_type: challengeSlug ? "challenge" : packSlug ? "pack" : "course",
+        item_type: bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course",
         partner_code: partnerCode,
         customer_name: customerName.trim(),
         customer_phone: customerPhone.trim(),
@@ -469,6 +483,23 @@ function CheckoutContent() {
                     <p className="mt-1 text-sm font-extrabold text-[#008b58]">
                       ≈ {formatUsd(Number(order.amount))} USD
                     </p>
+                    {bookSlug && (
+                      <div className="mt-4 border-t border-slate-200/80 pt-4">
+                        <p className="text-xs font-bold text-[#008b58]">
+                          {bookInfo?.pricing.announcement || "Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA."}
+                        </p>
+                        <ul className="mt-2.5 space-y-2 text-xs text-slate-600">
+                          <li className="flex items-start gap-2">
+                            <Check size={14} className="mt-0.5 shrink-0 text-[#00a86b]" />
+                            <span>PDF téléchargeable (80 pages, 20 chapitres, corrigés & annexes)</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <Check size={14} className="mt-0.5 shrink-0 text-[#00a86b]" />
+                            <span>Édition interactive dans la plateforme (simulateurs & graphiques)</span>
+                          </li>
+                        </ul>
+                      </div>
+                    )}
                     {packInfo && (
                       <p className="mt-1 text-xs font-semibold text-slate-400 line-through">
                         Prix public : {Number(packInfo.originalPrice).toLocaleString("fr-FR")} FCFA ({formatUsd(packInfo.originalPrice)})
@@ -542,16 +573,35 @@ function CheckoutContent() {
                     </div>
                     <h2 className="mt-5 font-serif text-2xl font-black text-slate-950">Paiement validé avec succès !</h2>
                     <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                      {enrolledCourses.length > 1
+                      {bookSlug
+                        ? "Votre livre « La statistique appliquée à l’entreprise » est désormais débloqué dans votre espace personnel (PDF téléchargeable + édition interactive)."
+                        : enrolledCourses.length > 1
                         ? `Vos ${enrolledCourses.length} formations sont activées à vie sur votre compte KORYXA. Vous pouvez commencer dès maintenant.`
                         : "Votre accès à la formation est activé à vie. Vous pouvez dès maintenant commencer vos cours."}
                     </p>
-                    <Link
-                      href={packSlug || enrolledCourses.length > 1 ? "/dashboard" : `/dashboard?course=${encodeURIComponent(activeSlug)}`}
-                      className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
-                    >
-                      Ouvrir mon espace apprenant
-                    </Link>
+                    {bookSlug ? (
+                      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                        <Link
+                          href={`/livres/${encodeURIComponent(bookSlug)}/lire`}
+                          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
+                        >
+                          Ouvrir l’édition interactive
+                        </Link>
+                        <a
+                          href={`/api/books/${encodeURIComponent(bookSlug)}/pdf`}
+                          className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition hover:border-[#00a86b]"
+                        >
+                          Télécharger le PDF
+                        </a>
+                      </div>
+                    ) : (
+                      <Link
+                        href={packSlug || enrolledCourses.length > 1 ? "/dashboard" : `/dashboard?course=${encodeURIComponent(activeSlug)}`}
+                        className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
+                      >
+                        Ouvrir mon espace apprenant
+                      </Link>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-6">

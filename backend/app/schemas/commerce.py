@@ -23,7 +23,7 @@ class ConfirmPaymentSchema(BaseModel):
 
 class InitiateKoryxaPaySchema(BaseModel):
     product_code: str = Field(min_length=2, max_length=120)
-    item_type: Literal["course", "pack", "challenge"] = "course"
+    item_type: Literal["course", "pack", "challenge", "book"] = "course"
     partner_code: str | None = Field(default=None, max_length=120)
     customer_name: str = Field(min_length=2, max_length=120)
     customer_phone: str = Field(min_length=8, max_length=24)
@@ -47,13 +47,14 @@ class KoryxaPayWebhookSchema(BaseModel):
     transaction_id: str = Field(min_length=3, max_length=180)
     learner_email: str = Field(min_length=3, max_length=255)
     clerk_user_id: str | None = Field(default=None, max_length=120)
-    item_type: Literal["course", "pack", "challenge"] = "course"
+    item_type: Literal["course", "pack", "challenge", "book"] = "course"
     item_slug: str = Field(min_length=2, max_length=120)
     amount: Decimal = Field(default=Decimal(0))
     currency: str = "XOF"
     payment_method: str = "other"
     payment_reference: str | None = None
     partner_code: str | None = None
+    purchase_attempt_id: str | None = None
 
 
 class OrderResponse(BaseModel):

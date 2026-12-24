@@ -280,6 +280,32 @@ def process_koryxa_pay_webhook(payload) -> dict:
     now = datetime.now(timezone.utc).isoformat()
 
     event = payload.event
+    if payload.item_type == "book":
+        from app.services.books_service import confirm_book_payment, mark_book_order_failed
+
+        if event == "payment.failed":
+            return mark_book_order_failed(
+                product_slug=payload.item_slug,
+                transaction_id=payload.transaction_id,
+                purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
+            )
+        if event == "order.created":
+            return {
+                "success": True,
+                "status": "pending",
+                "event": "order.created",
+                "transaction_id": payload.transaction_id,
+                "entitlement_active": False,
+            }
+        return confirm_book_payment(
+            product_slug=payload.item_slug,
+            learner_email=payload.learner_email,
+            transaction_id=payload.transaction_id,
+            amount_paid=float(payload.amount),
+            identity_user_id=payload.clerk_user_id,
+            purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
+        )
+
     if event == "payment.failed":
         return {
             "success": True,
