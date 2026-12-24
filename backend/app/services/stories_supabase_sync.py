@@ -71,6 +71,10 @@ def ensure_hydrated_from_supabase(conn_factory: Any, db_path: Path | None = None
         blocks_rows = _fetch_all_rows(client, "story_blocks")
         meta_rows = _fetch_all_rows(client, "story_internal_metadata")
         jobs_rows = _fetch_all_rows(client, "story_generation_jobs")
+        try:
+            events_rows = _fetch_all_rows(client, "story_events")
+        except Exception:
+            events_rows = []
     except Exception as exc:
         logger.warning("Hydratation Supabase Histoires impossible (tables non migrées ou réseau) : %s", exc)
         return {"hydrated": False, "error": str(exc)}
@@ -199,6 +203,38 @@ def ensure_hydrated_from_supabase(conn_factory: Any, db_path: Path | None = None
                         r.get("updated_at") or "",
                     ),
                 )
+
+            for r in events_rows:
+                try:
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO story_events (
+                            event_id, event_name, occurred_at, session_id, user_ref,
+                            story_id, series_id, navigation_source, suggestion_slot,
+                            recommendation_version, progress_milestone, active_reading_seconds,
+                            is_admin_traffic, metadata_json, created_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            str(r["event_id"]),
+                            r["event_name"],
+                            r.get("occurred_at") or r.get("created_at") or "",
+                            r["session_id"],
+                            r.get("user_ref"),
+                            r.get("story_id"),
+                            r.get("series_id"),
+                            r.get("navigation_source"),
+                            r.get("suggestion_slot"),
+                            r.get("recommendation_version"),
+                            r.get("progress_milestone"),
+                            r.get("active_reading_seconds"),
+                            1 if r.get("is_admin_traffic") else 0,
+                            _jdump(r.get("metadata") if "metadata" in r else r.get("metadata_json")),
+                            r.get("created_at") or "",
+                        ),
+                    )
+                except Exception:
+                    pass
 
             for r in jobs_rows:
                 conn.execute(

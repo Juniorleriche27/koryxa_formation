@@ -148,6 +148,35 @@ def record_story_event(
     finally:
         conn.close()
 
+    # Persister l'événement dans Supabase en production (pour survivre aux redéploiements Render)
+    if not deduplicated:
+        try:
+            from app.services.stories_supabase_sync import is_supabase_stories_enabled, _get_client
+
+            if is_supabase_stories_enabled():
+                _get_client().table("story_events").upsert(
+                    {
+                        "event_id": event.event_id,
+                        "event_name": event.event_name,
+                        "occurred_at": event.timestamp,
+                        "session_id": event.session_id,
+                        "user_ref": user_ref,
+                        "story_id": event.story_id,
+                        "series_id": event.series_id or (story_row["series_id"] if story_row else None),
+                        "navigation_source": event.navigation_source,
+                        "suggestion_slot": event.suggestion_slot,
+                        "recommendation_version": event.recommendation_version,
+                        "progress_milestone": event.progress_milestone,
+                        "active_reading_seconds": event.active_reading_seconds,
+                        "is_admin_traffic": bool(event.is_admin_traffic),
+                        "metadata": event.metadata,
+                        "created_at": now_iso,
+                    },
+                    on_conflict="event_id",
+                ).execute()
+        except Exception:
+            pass
+
     return {"accepted": True, "deduplicated": deduplicated, "event_id": event.event_id}
 
 
