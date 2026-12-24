@@ -86,7 +86,7 @@ export default function SeriesDetailPage() {
                     type="button"
                     onClick={() => {
                       const url = `${window.location.origin}/histoires/series/${encodeURIComponent(series.id)}`;
-                      const txt = `🎬 Série KORYXA : ${series.title}\n${series.premise}\n\nDécouvre les épisodes ici : ${url}`;
+                      const txt = `*${series.title}* — Série KORYXA\n\n_${series.premise}_\n\nLire les épisodes gratuitement :\n${url}`;
                       window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank", "noopener,noreferrer");
                     }}
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition"

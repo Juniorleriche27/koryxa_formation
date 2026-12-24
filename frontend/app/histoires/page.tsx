@@ -87,7 +87,7 @@ function StoryCardItem({
       navigation_source: "stories_discovery",
       metadata: { channel: "whatsapp_card" },
     });
-    const text = `📖 ${story.title}\n${story.hook}\n\nLis la suite ici : ${shareStoryUrl}`;
+    const text = `*${story.title}* — KORYXA Histoires\n\n_${story.hook}_\n\nLire la suite gratuitement :\n${shareStoryUrl}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   }
 
@@ -498,7 +498,7 @@ function StoriesDiscoveryContent() {
                         e.preventDefault();
                         e.stopPropagation();
                         const url = `${window.location.origin}/histoires/series/${encodeURIComponent(ser.id)}`;
-                        const txt = `🎬 Série KORYXA : ${ser.title}\n${ser.premise}\n\nDécouvre les épisodes ici : ${url}`;
+                        const txt = `*${ser.title}* — Série KORYXA\n\n_${ser.premise}_\n\nLire les épisodes gratuitement :\n${url}`;
                         window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank", "noopener,noreferrer");
                       }}
                       className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-[#008b58] hover:bg-[#00a86b] hover:text-white transition"

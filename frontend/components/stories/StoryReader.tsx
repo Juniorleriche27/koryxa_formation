@@ -288,7 +288,8 @@ export default function StoryReader({
       series_id: story.series_id,
       metadata: { channel: "whatsapp" },
     });
-    const text = `📖 ${story.title}\n${story.hook}\n\nLis la suite ici : ${shareUrl}`;
+    const seriesPrefix = story.series ? `${story.series.title} · ` : "";
+    const text = `*${seriesPrefix}${story.title}* — KORYXA Histoires\n\n_${story.hook}_\n\nLire la suite gratuitement :\n${shareUrl}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
