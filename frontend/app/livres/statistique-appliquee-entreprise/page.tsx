@@ -144,18 +144,18 @@ export default function BookProductPage() {
           <div className="kx-container">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
               {/* Couverture */}
-              <div className="lg:col-span-4 flex justify-center">
-                <div className="w-full max-w-[300px] overflow-hidden rounded-2xl border border-slate-200/90 bg-[#FAF8F4] shadow-lg">
+              <div className="lg:col-span-5 flex justify-center">
+                <div className="w-full max-w-[440px] overflow-hidden rounded-2xl border border-slate-200/90 bg-[#FAF8F4] shadow-lg">
                   <img
                     src={book.cover_url}
                     alt={`Couverture du livre ${book.title} — ${book.author}`}
-                    className="w-full h-auto block"
+                    className="w-full h-auto block object-cover"
                   />
                 </div>
               </div>
 
               {/* Détails & Prix */}
-              <div className="lg:col-span-8 flex flex-col gap-5">
+              <div className="lg:col-span-7 flex flex-col gap-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2545] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
                     <BookOpen size={13} /> Ouvrage numérique · PDF + Édition interactive

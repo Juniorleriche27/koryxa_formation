@@ -709,11 +709,11 @@ export default function MinimalStorefront() {
             </span>
           </div>
           <div className="p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <Link href="/livres/statistique-appliquee-entreprise" className="shrink-0">
+            <Link href="/livres/statistique-appliquee-entreprise" className="shrink-0 w-full sm:w-44">
               <img
                 src="/assets/books/statistique-entreprise-cover.png"
                 alt="Couverture — La statistique appliquée à l’entreprise (KORYXA)"
-                className="w-24 sm:w-28 h-auto rounded-xl border border-slate-200 shadow-sm transition hover:scale-[1.02]"
+                className="w-full h-auto rounded-xl border border-slate-200 shadow-sm object-cover transition hover:scale-[1.02]"
               />
             </Link>
             <div className="flex-1 min-w-0 space-y-2">

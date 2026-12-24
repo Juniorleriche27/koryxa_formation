@@ -17,7 +17,7 @@ INTERACTIVE_HTML = Path(
     r"C:\koryxa_formation\backend\assets\books\statistique-appliquee-entreprise\edition_interactive.html"
 )
 COVER_PNG = Path(
-    r"C:\koryxa_formation\frontend\public\assets\books\statistique-entreprise-cover.png"
+    r"C:\koryxa_formation\backend\assets\books\statistique-appliquee-entreprise\cover_flat.png"
 )
 OUT_DIR = Path(
     r"C:\koryxa_formation\backend\assets\books\statistique-appliquee-entreprise"
