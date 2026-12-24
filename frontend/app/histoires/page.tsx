@@ -6,11 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
+  Check,
   Clock,
+  Copy,
   Film,
   Layers3,
   MessageCircle,
   Search,
+  Share2,
   Shuffle,
 } from "lucide-react";
 import StoriesShell from "@/components/stories/StoriesShell";
@@ -67,6 +70,44 @@ function StoryCardItem({
 }) {
   const cardRef = useRef<HTMLAnchorElement | null>(null);
   const impressedRef = useRef(false);
+  const [copied, setCopied] = useState(false);
+
+  const shareStoryUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/histoires/${encodeURIComponent(story.id)}`
+      : `https://formation.koryxa.fr/histoires/${encodeURIComponent(story.id)}`;
+
+  function handleShareCard(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    trackStoryEvent({
+      event_name: "share_initiated",
+      story_id: story.id,
+      series_id: story.series_id,
+      navigation_source: "stories_discovery",
+      metadata: { channel: "whatsapp_card" },
+    });
+    const text = `📖 ${story.title}\n${story.hook}\n\nLis la suite ici : ${shareStoryUrl}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  }
+
+  async function handleCopyCard(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(shareStoryUrl);
+      setCopied(true);
+      trackStoryEvent({
+        event_name: "link_copied",
+        story_id: story.id,
+        series_id: story.series_id,
+        navigation_source: "stories_discovery",
+      });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore
+    }
+  }
 
   useEffect(() => {
     const el = cardRef.current;
@@ -136,13 +177,32 @@ function StoryCardItem({
           </p>
         </div>
 
-        <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold">
+        <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] font-semibold">
           <span className="text-slate-400">
             {TONE_LABELS[story.primary_tone] || story.primary_tone}
           </span>
-          <span className="inline-flex items-center gap-1 font-bold text-[#00a86b] group-hover:translate-x-0.5 transition-transform">
-            Lire <ArrowRight size={13} />
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyCard}
+              title="Copier le lien"
+              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-[#00a86b] hover:text-[#008b58] transition"
+            >
+              {copied ? <Check size={12} className="text-[#00a86b]" /> : <Copy size={12} />}
+              <span className="hidden sm:inline">{copied ? "Copié" : "Lien"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleShareCard}
+              title="Partager sur WhatsApp"
+              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-[#008b58] hover:bg-[#00a86b] hover:text-white transition"
+            >
+              <Share2 size={12} /> Partager
+            </button>
+            <span className="inline-flex items-center gap-1 font-bold text-[#00a86b] group-hover:translate-x-0.5 transition-transform">
+              Lire <ArrowRight size={13} />
+            </span>
+          </div>
         </div>
       </div>
     </Link>
@@ -425,15 +485,36 @@ function StoriesDiscoveryContent() {
                       {ser.premise}
                     </p>
                   </div>
-                  <span
+                  <div
                     className={
                       seriesList.length === 1
-                        ? "shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0B2545] px-5 py-2.5 text-xs font-bold text-white group-hover:bg-[#00a86b] transition w-fit"
-                        : "mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#00a86b]"
+                        ? "shrink-0 flex flex-wrap items-center gap-2"
+                        : "mt-3 flex flex-wrap items-center justify-between gap-2"
                     }
                   >
-                    Voir les épisodes <ArrowRight size={13} />
-                  </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const url = `${window.location.origin}/histoires/series/${encodeURIComponent(ser.id)}`;
+                        const txt = `🎬 Série KORYXA : ${ser.title}\n${ser.premise}\n\nDécouvre les épisodes ici : ${url}`;
+                        window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank", "noopener,noreferrer");
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-[#008b58] hover:bg-[#00a86b] hover:text-white transition"
+                    >
+                      <Share2 size={13} /> Partager
+                    </button>
+                    <span
+                      className={
+                        seriesList.length === 1
+                          ? "inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0B2545] px-5 py-2.5 text-xs font-bold text-white group-hover:bg-[#00a86b] transition w-fit"
+                          : "inline-flex items-center gap-1 text-xs font-bold text-[#00a86b]"
+                      }
+                    >
+                      Voir les épisodes <ArrowRight size={13} />
+                    </span>
+                  </div>
                 </Link>
               ))}
             </div>

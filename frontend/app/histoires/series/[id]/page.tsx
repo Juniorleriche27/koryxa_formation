@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Layers3, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Copy, Layers3, Play, Share2 } from "lucide-react";
 import StoriesShell from "@/components/stories/StoriesShell";
 import { API_BASE_URL } from "@/lib/api";
 import { SeriesDetail, getOrCreateStorySessionId } from "@/lib/storiesApi";
@@ -14,6 +14,7 @@ export default function SeriesDetailPage() {
   const [series, setSeries] = useState<SeriesDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFoundErr, setNotFoundErr] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!seriesId) return;
@@ -71,7 +72,7 @@ export default function SeriesDetailPage() {
                   <p className="mt-2 text-xs font-semibold text-emerald-200/80">{series.setting}</p>
                 )}
 
-                <div className="mt-6">
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                   <Link
                     href={`/histoires/${encodeURIComponent(series.resume_story_id)}?source=series_resume`}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#00a86b] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md hover:bg-[#008b58] transition"
@@ -81,6 +82,35 @@ export default function SeriesDetailPage() {
                       ? "Reprendre la série"
                       : "Commencer l’épisode 1"}
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/histoires/series/${encodeURIComponent(series.id)}`;
+                      const txt = `🎬 Série KORYXA : ${series.title}\n${series.premise}\n\nDécouvre les épisodes ici : ${url}`;
+                      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank", "noopener,noreferrer");
+                    }}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition"
+                  >
+                    <Share2 size={14} /> Partager
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(
+                          `${window.location.origin}/histoires/series/${encodeURIComponent(series.id)}`,
+                        );
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition"
+                  >
+                    {copied ? <Check size={14} className="text-emerald-300" /> : <Copy size={14} />}
+                    {copied ? "Lien copié" : "Copier le lien"}
+                  </button>
                 </div>
               </div>
             </section>
