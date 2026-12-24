@@ -54,34 +54,34 @@ export default function SeriesDetailPage() {
           </div>
         ) : (
           <>
-            <section className="mt-4 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-0.5 text-white">
-                  <Layers3 size={12} /> Série · {series.episodes.length} épisode{series.episodes.length > 1 ? "s" : ""} publié{series.episodes.length > 1 ? "s" : ""}
+            <section className="mt-4 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#10345E] to-[#174D5C] px-6 py-8 sm:px-10 sm:py-10 text-center text-white shadow-[0_10px_30px_rgba(11,37,69,0.16)]">
+              <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#00a86b]/25 blur-2xl" />
+              <div className="relative flex flex-col items-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/35 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+                  <Layers3 size={12} /> Série KORYXA · {series.episodes.length} épisode{series.episodes.length > 1 ? "s" : ""} publié{series.episodes.length > 1 ? "s" : ""}
                 </span>
-                {series.is_demo && (
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">Démo</span>
+
+                <h1 className="mt-4 font-serif text-2xl sm:text-4xl font-black text-white leading-tight max-w-2xl">
+                  {series.title}
+                </h1>
+                <p className="mt-3 text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-xl">
+                  {series.premise}
+                </p>
+                {series.setting && (
+                  <p className="mt-2 text-xs font-semibold text-emerald-200/80">{series.setting}</p>
                 )}
-              </div>
 
-              <h1 className="mt-3 font-serif text-2xl sm:text-4xl font-black text-slate-950">
-                {series.title}
-              </h1>
-              <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">{series.premise}</p>
-              {series.setting && (
-                <p className="mt-2 text-xs font-semibold text-slate-400">📍 {series.setting}</p>
-              )}
-
-              <div className="mt-5">
-                <Link
-                  href={`/histoires/${encodeURIComponent(series.resume_story_id)}?source=series_resume`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#00a86b] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#008b58] transition"
-                >
-                  <Play size={15} />
-                  {series.episodes.some((e) => e.reader_progress_pct > 0)
-                    ? "Reprendre la série"
-                    : "Commencer l'épisode 1"}
-                </Link>
+                <div className="mt-6">
+                  <Link
+                    href={`/histoires/${encodeURIComponent(series.resume_story_id)}?source=series_resume`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#00a86b] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md hover:bg-[#008b58] transition"
+                  >
+                    <Play size={15} />
+                    {series.episodes.some((e) => e.reader_progress_pct > 0)
+                      ? "Reprendre la série"
+                      : "Commencer l’épisode 1"}
+                  </Link>
+                </div>
               </div>
             </section>
 

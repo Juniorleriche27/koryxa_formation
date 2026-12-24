@@ -312,67 +312,79 @@ export default function StoryReader({
 
   return (
     <article className="mx-auto max-w-3xl">
-      {/* Fil d'Ariane */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500">
-        <Link href="/histoires" className="inline-flex items-center gap-1.5 hover:text-[#008b58] transition">
-          <ArrowLeft size={14} /> Retour aux histoires
+      {/* Barre supérieure épurée */}
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href={story.series ? `/histoires/series/${encodeURIComponent(story.series.id)}` : "/histoires"}
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs hover:border-[#00a86b] hover:text-[#008b58] transition"
+        >
+          <ArrowLeft size={14} /> {story.series ? "Tous les épisodes" : "Retour"}
         </Link>
-        {story.series && (
-          <Link
-            href={`/histoires/series/${encodeURIComponent(story.series.id)}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-[#008b58] hover:bg-emerald-100 transition"
-          >
-            <Layers3 size={13} /> {story.series.title} · Ép. {story.episode_number}
-          </Link>
-        )}
+        <button
+          type="button"
+          onClick={handleWhatsappShare}
+          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-[#008b58] hover:bg-[#00a86b] hover:text-white transition"
+        >
+          <Share2 size={13} /> Partager
+        </button>
       </div>
 
-      {/* En-tête de l'histoire */}
-      <header className="mt-4">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-          <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-white">
-            {THEME_LABELS[story.primary_theme] || story.primary_theme}
-          </span>
-          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[#008b58]">
-            {TONE_LABELS[story.primary_tone] || story.primary_tone}
-          </span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">
-            {FORMAT_LABELS[story.narrative_format] || story.narrative_format}
-          </span>
-          <span className="inline-flex items-center gap-1 text-slate-500">
-            <Clock size={12} /> {story.reading_time_minutes} min
-          </span>
-          {story.is_demo && (
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">Démo locale</span>
+      {/* En-tête éditorial centré et structuré */}
+      <header className="mt-3.5 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#10345E] to-[#174D5C] px-5 py-7 sm:px-8 sm:py-9 text-center text-white shadow-[0_10px_30px_rgba(11,37,69,0.16)]">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#00a86b]/25 blur-2xl" />
+        <div className="relative flex flex-col items-center">
+          {story.series ? (
+            <Link
+              href={`/histoires/series/${encodeURIComponent(story.series.id)}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/35 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200 hover:bg-white/20 transition"
+            >
+              <Layers3 size={12} /> {story.series.title} · Épisode {story.episode_number}
+            </Link>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+              {THEME_LABELS[story.primary_theme] || story.primary_theme}
+            </span>
           )}
-        </div>
 
-        <h1 className="mt-3 font-serif text-2xl sm:text-4xl font-black tracking-tight text-slate-950 leading-tight">
-          {story.title}
-        </h1>
-        <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-          {story.hook}
-        </p>
-        {story.setting && (
-          <p className="mt-1.5 text-xs font-semibold text-slate-400">
-            📍 {story.setting}
+          <h1 className="mt-3.5 font-serif text-2xl sm:text-4xl font-black tracking-tight text-white leading-snug max-w-2xl">
+            {story.title}
+          </h1>
+
+          <p className="mt-2.5 text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-xl">
+            {story.hook}
           </p>
-        )}
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] font-semibold text-slate-300">
+            <span>{THEME_LABELS[story.primary_theme] || story.primary_theme}</span>
+            <span className="opacity-50">·</span>
+            <span>{TONE_LABELS[story.primary_tone] || story.primary_tone}</span>
+            <span className="opacity-50">·</span>
+            <span className="inline-flex items-center gap-1 text-emerald-200">
+              <Clock size={11} /> {story.reading_time_minutes} min de lecture
+            </span>
+            {story.setting && (
+              <>
+                <span className="opacity-50">·</span>
+                <span>{story.setting}</span>
+              </>
+            )}
+          </div>
+        </div>
       </header>
 
-      {/* Sélecteur de Mode : Mode Scène ▶ (innovation) vs Mode Lecture Classique */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs">
-        <div className="inline-flex rounded-xl bg-slate-100 p-1">
+      {/* Barre de lecture compacte sur 1 seule ligne */}
+      <div className="mt-3.5 flex items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-2.5 py-2 shadow-xs">
+        <div className="inline-flex rounded-xl bg-slate-100 p-0.5">
           <button
             type="button"
             onClick={() => setViewMode("scene")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
               viewMode === "scene"
                 ? "bg-[#00a86b] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-950"
             }`}
           >
-            <Film size={14} /> Mode Scène
+            <Film size={13} /> Scène
           </button>
           <button
             type="button"
@@ -380,18 +392,18 @@ export default function StoryReader({
               setAutoPlay(false);
               setViewMode("classic");
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
               viewMode === "classic"
-                ? "bg-slate-900 text-white shadow-xs"
+                ? "bg-[#0B2545] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-950"
             }`}
           >
-            <BookOpen size={14} /> Lecture classique
+            <BookOpen size={13} /> Classique
           </button>
         </div>
 
         {viewMode === "scene" && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
@@ -402,15 +414,15 @@ export default function StoryReader({
                   setAutoPlay((p) => !p);
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#00a86b] transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B2545] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#00a86b] transition"
             >
-              {autoPlay ? <Pause size={13} /> : <Play size={13} />}
-              {autoPlay ? "Pause" : revealedCount >= totalBlocks ? "Rejouer" : "Lecture auto"}
+              {autoPlay ? <Pause size={12} /> : <Play size={12} />}
+              <span>{autoPlay ? "Pause" : revealedCount >= totalBlocks ? "Rejouer" : "Auto"}</span>
             </button>
             <button
               type="button"
               onClick={() => setSpeed((s) => (s === 1 ? 1.5 : 1))}
-              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-extrabold text-slate-700 hover:border-[#00a86b]"
+              className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-extrabold text-slate-700 hover:border-[#00a86b]"
               title="Vitesse de défilement"
             >
               {speed}x
@@ -425,7 +437,7 @@ export default function StoryReader({
                 aria-label="Recommencer"
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
-                <RotateCcw size={14} />
+                <RotateCcw size={13} />
               </button>
             )}
           </div>
