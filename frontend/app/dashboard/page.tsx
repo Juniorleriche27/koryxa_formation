@@ -15,6 +15,7 @@ import Footer from "@/components/layout/Footer";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import NotificationCoachButton from "@/components/pwa/NotificationCoachButton";
+import SantaHatBadge from "@/components/ui/SantaHatBadge";
 
 const RECOMMENDED_ORDER: CourseSlug[] = [
   "excel-data-analyst",
@@ -85,7 +86,8 @@ export default function DashboardPage() {
         {/* Header KORYXA Hub */}
         <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
           <div className="kx-container flex h-16 items-center justify-between gap-4">
-            <Link href="/" className="flex items-center gap-3 transition hover:opacity-90">
+            <Link href="/" className="relative flex items-center gap-3 transition hover:opacity-90">
+              <SantaHatBadge className="-top-3 -left-2.5 w-6 h-6" />
               <div className="flex flex-col">
                 <span className="font-serif text-lg font-black tracking-tight text-slate-950 leading-none">
                   KORYXA

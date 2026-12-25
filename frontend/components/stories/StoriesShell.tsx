@@ -20,6 +20,7 @@ import {
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import NotificationCoachButton from "@/components/pwa/NotificationCoachButton";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
+import SantaHatBadge from "@/components/ui/SantaHatBadge";
 
 const SIDEBAR_THEMES = ["couple", "work", "family", "money", "neighborhood", "digital_life"];
 
@@ -58,14 +59,17 @@ export default function StoriesShell({
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-[0_1px_10px_rgba(11,37,69,0.04)] px-3.5 sm:px-6 py-2.5">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="KORYXA">
-            <span className="relative flex h-9 w-9 overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 shadow-xs">
-              <Image
-                src="/assets/brand/koryxa-formation-logo.webp"
-                alt="KORYXA"
-                width={36}
-                height={36}
-                className="h-full w-full object-contain"
-              />
+            <span className="relative inline-flex">
+              <SantaHatBadge className="-top-2.5 -left-2 w-6 h-6" />
+              <span className="relative flex h-9 w-9 overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 shadow-xs">
+                <Image
+                  src="/assets/brand/koryxa-formation-logo.webp"
+                  alt="KORYXA"
+                  width={36}
+                  height={36}
+                  className="h-full w-full object-contain"
+                />
+              </span>
             </span>
             <div className="flex flex-col leading-none">
               <span className="text-base font-black tracking-tight text-[#0B2545]">

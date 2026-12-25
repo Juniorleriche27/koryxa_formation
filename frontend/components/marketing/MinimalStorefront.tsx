@@ -27,6 +27,7 @@ import {
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import NotificationCoachButton from "@/components/pwa/NotificationCoachButton";
+import SantaHatBadge from "@/components/ui/SantaHatBadge";
 
 interface CourseItem {
   id: string;
@@ -320,15 +321,18 @@ export default function MinimalStorefront() {
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/95 backdrop-blur-md shadow-[0_1px_10px_rgba(11,37,69,0.04)] px-3.5 py-2.5 sm:px-6">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 group" aria-label="KORYXA Formation">
-            <span className="relative flex h-8 w-8 overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs transition group-hover:scale-105">
-              <Image
-                src="/assets/brand/koryxa-formation-logo.webp"
-                alt="KORYXA"
-                width={32}
-                height={32}
-                className="h-full w-full object-contain"
-                priority
-              />
+            <span className="relative inline-flex">
+              <SantaHatBadge className="-top-2.5 -left-2 w-6 h-6" />
+              <span className="relative flex h-8 w-8 overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs transition group-hover:scale-105">
+                <Image
+                  src="/assets/brand/koryxa-formation-logo.webp"
+                  alt="KORYXA"
+                  width={32}
+                  height={32}
+                  className="h-full w-full object-contain"
+                  priority
+                />
+              </span>
             </span>
             <div className="flex flex-col leading-none">
               <span className="text-lg sm:text-xl font-black tracking-tight text-slate-900">
