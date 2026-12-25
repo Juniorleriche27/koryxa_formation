@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import StoriesShell from "@/components/stories/StoriesShell";
 import StoryNotifyBanner from "@/components/stories/StoryNotifyBanner";
+import SantaHatBadge, { FestiveSnowCap } from "@/components/ui/SantaHatBadge";
 import {
   FORMAT_LABELS,
   SeriesSummary,
@@ -361,33 +362,37 @@ function StoriesDiscoveryContent() {
 
         {/* Carte Bannière « À la une » (style carte flagship Solimi / Mixx) */}
         {heroStory && (
-          <Link
-            href={`/histoires/${encodeURIComponent(heroStory.id)}?source=featured_banner`}
-            className="block relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#103663] to-[#008b58] p-5 sm:p-7 text-white shadow-[0_12px_32px_rgba(11,37,69,0.2)] group"
-          >
-            <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#00a86b]/30 blur-2xl" />
-            <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="max-w-xl">
-                <div className="flex items-center gap-2 text-[11px] font-bold">
-                  <span className="rounded-full bg-[#00a86b] px-2.5 py-0.5 text-white">
-                    À la une
-                  </span>
-                  <span className="text-emerald-200">
-                    {THEME_LABELS[heroStory.primary_theme] || heroStory.primary_theme} · {heroStory.reading_time_minutes} min
-                  </span>
+          <div className="relative pt-2">
+            <SantaHatBadge className="-top-4 -left-3 sm:-top-5 sm:-left-4 w-12 h-12 sm:w-14 sm:h-14" />
+            <Link
+              href={`/histoires/${encodeURIComponent(heroStory.id)}?source=featured_banner`}
+              className="block relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#103663] to-[#008b58] p-5 sm:p-7 text-white shadow-[0_12px_32px_rgba(11,37,69,0.2)] group"
+            >
+              <FestiveSnowCap />
+              <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#00a86b]/30 blur-2xl" />
+              <div className="relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="max-w-xl">
+                  <div className="flex items-center gap-2 text-[11px] font-bold">
+                    <span className="rounded-full bg-[#00a86b] px-2.5 py-0.5 text-white">
+                      À la une
+                    </span>
+                    <span className="text-emerald-200">
+                      {THEME_LABELS[heroStory.primary_theme] || heroStory.primary_theme} · {heroStory.reading_time_minutes} min
+                    </span>
+                  </div>
+                  <h1 className="mt-2.5 text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+                    {heroStory.title}
+                  </h1>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-200 line-clamp-2 leading-relaxed">
+                    {heroStory.hook}
+                  </p>
                 </div>
-                <h1 className="mt-2.5 text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
-                  {heroStory.title}
-                </h1>
-                <p className="mt-1.5 text-xs sm:text-sm text-slate-200 line-clamp-2 leading-relaxed">
-                  {heroStory.hook}
-                </p>
+                <span className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-extrabold text-[#0B2545] shadow-md group-hover:bg-emerald-50 transition shrink-0">
+                  <Film size={14} className="text-[#00a86b]" /> Lire maintenant <ArrowRight size={14} />
+                </span>
               </div>
-              <span className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-extrabold text-[#0B2545] shadow-md group-hover:bg-emerald-50 transition shrink-0">
-                <Film size={14} className="text-[#00a86b]" /> Lire maintenant <ArrowRight size={14} />
-              </span>
-            </div>
-          </Link>
+            </Link>
+          </div>
         )}
 
         {/* Grille d'accès rapides 4 icônes (style Solimi / Mixx) */}

@@ -27,7 +27,7 @@ import {
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import NotificationCoachButton from "@/components/pwa/NotificationCoachButton";
-import SantaHatBadge from "@/components/ui/SantaHatBadge";
+import SantaHatBadge, { FestiveSnowCap } from "@/components/ui/SantaHatBadge";
 
 interface CourseItem {
   id: string;
@@ -384,8 +384,11 @@ export default function MinimalStorefront() {
         {activeTab === "courses" && (
           <div className="space-y-5">
             {/* Carte Flagship Formation Offerte */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#103866] to-[#008b58] p-5 sm:p-6 text-white shadow-[0_12px_30px_rgba(11,37,69,0.18)]">
-              <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#00a86b]/30 blur-2xl" />
+            <div className="relative pt-2">
+              <SantaHatBadge className="-top-4 -left-3 sm:-top-5 sm:-left-4 w-12 h-12 sm:w-14 sm:h-14" />
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#103866] to-[#008b58] p-5 sm:p-6 text-white shadow-[0_12px_30px_rgba(11,37,69,0.18)]">
+                <FestiveSnowCap />
+                <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#00a86b]/30 blur-2xl" />
               <div className="relative flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold text-emerald-200">
@@ -422,6 +425,7 @@ export default function MinimalStorefront() {
                   </Link>
                 </div>
               </div>
+            </div>
             </div>
 
             {/* 3 Tuiles Raccourcis (style Solimi : Packs / Challenges / Histoires) */}
