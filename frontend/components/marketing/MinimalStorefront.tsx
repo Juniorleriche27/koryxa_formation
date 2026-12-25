@@ -706,6 +706,37 @@ export default function MinimalStorefront() {
           </div>
         )}
 
+        {/* 4.0. Mémento Python gratuit (160 fonctions en ligne, sans PDF) */}
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-[0_2px_14px_rgba(11,37,69,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0B2545] text-emerald-300">
+              <Code2 size={20} />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#008b58]">
+                  Gratuit · En ligne
+                </span>
+                <span className="text-[11px] font-semibold text-slate-400">
+                  8 bibliothèques · 160 fonctions
+                </span>
+              </div>
+              <h3 className="mt-1 text-base font-extrabold text-[#0B2545]">
+                Mémento Python Data, Statistiques, ML &amp; IA
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-600">
+                NumPy, Pandas, Matplotlib, Seaborn, SciPy, Statsmodels, Scikit-learn et TensorFlow avec exemples copiables et suivi de maîtrise.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/memento-python"
+            className="shrink-0 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#0B2545] px-5 py-2 text-xs font-bold text-white hover:bg-[#00a86b] transition whitespace-nowrap"
+          >
+            Ouvrir le mémento <ArrowRight size={14} />
+          </Link>
+        </section>
+
         {/* 4.1. Livre numérique KORYXA (produit distinct des formations) */}
         <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(11,37,69,0.06)]">
           <div className="bg-gradient-to-r from-[#0B2545] to-[#2D5F6D] px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-white">

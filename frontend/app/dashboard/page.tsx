@@ -16,6 +16,8 @@ import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import NotificationCoachButton from "@/components/pwa/NotificationCoachButton";
 import SantaHatBadge from "@/components/ui/SantaHatBadge";
+import PythonReferenceExplorer from "@/components/python/PythonReferenceExplorer";
+import { COURSE_PYTHON_LIBRARIES } from "@/lib/pythonLibrariesData";
 
 const RECOMMENDED_ORDER: CourseSlug[] = [
   "excel-data-analyst",
@@ -447,6 +449,29 @@ export default function DashboardPage() {
               </div>
             </aside>
           </div>
+
+          {/* Fiches Mémo Python ciblées pour Python Data Analyst, Statistiques & Data Science et Machine Learning */}
+          {COURSE_PYTHON_LIBRARIES[courseSlug] && (
+            <div className="mt-12 border-t border-slate-200/80 pt-10">
+              <div className="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">
+                    Boîte à outils du parcours
+                  </p>
+                  <h2 className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-950">
+                    Fiches mémo des fonctions Python clés
+                  </h2>
+                </div>
+                <Link
+                  href="/memento-python"
+                  className="text-xs font-bold text-[#008b58] hover:underline"
+                >
+                  Voir les 8 bibliothèques (160 fonctions) →
+                </Link>
+              </div>
+              <PythonReferenceExplorer libraryIds={COURSE_PYTHON_LIBRARIES[courseSlug]} compact />
+            </div>
+          )}
         </section>
       </main>
       <Footer />
