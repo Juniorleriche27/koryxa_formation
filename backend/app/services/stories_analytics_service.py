@@ -231,8 +231,33 @@ def get_analytics_dashboard(include_demo: bool = False, db_path: Path | None = N
     shares_initiated = sum(1 for e in filtered_events if e["event_name"] == "share_initiated")
     links_copied = sum(1 for e in filtered_events if e["event_name"] == "link_copied")
     suggestion_clicks = sum(1 for e in filtered_events if e["event_name"] == "suggestion_opened")
+    next_episode_clicks = sum(1 for e in filtered_events if e["event_name"] == "next_episode_clicked")
+    next_episode_requests = sum(1 for e in filtered_events if e["event_name"] == "next_episode_requested")
+    likes = sum(1 for e in filtered_events if e["event_name"] == "story_liked")
+    dislikes = sum(1 for e in filtered_events if e["event_name"] == "story_disliked")
     free_course_clicks = sum(1 for e in filtered_events if e["event_name"] == "free_course_clicked")
     free_course_starts = sum(1 for e in filtered_events if e["event_name"] == "free_course_started")
+
+    # Entonnoir de progression (paliers 25 / 50 / 75 / 100 %)
+    funnel_p25 = sum(1 for e in filtered_events if e["event_name"] == "reading_progress" and int(e["progress_milestone"] or 0) == 25)
+    funnel_p50 = sum(1 for e in filtered_events if e["event_name"] == "reading_progress" and int(e["progress_milestone"] or 0) == 50)
+    funnel_p75 = sum(1 for e in filtered_events if e["event_name"] == "reading_progress" and int(e["progress_milestone"] or 0) == 75)
+
+    # Sources de trafic sur reading_started
+    by_source_counts: dict[str, int] = {}
+    for e in filtered_events:
+        if e["event_name"] == "reading_started":
+            src = str(e["navigation_source"] or "direct").strip() or "direct"
+            by_source_counts[src] = by_source_counts.get(src, 0) + 1
+
+    # Abonnés Push actifs (Supabase)
+    push_subscribers_active: int | None = None
+    try:
+        from app.database import get_service_supabase
+        sub_res = get_service_supabase().table("push_subscriptions").select("id", count="exact").eq("is_active", True).execute()
+        push_subscribers_active = int(sub_res.count) if sub_res.count is not None else len(sub_res.data or [])
+    except Exception:
+        push_subscribers_active = None
 
     by_story: dict[str, dict[str, Any]] = {
         s["id"]: {
@@ -247,6 +272,9 @@ def get_analytics_dashboard(include_demo: bool = False, db_path: Path | None = N
             "starts": 0,
             "completions": 0,
             "active_reading_seconds": 0,
+            "likes": 0,
+            "dislikes": 0,
+            "next_episode_requests": 0,
             "shares_initiated": 0,
             "links_copied": 0,
             "free_course_clicks": 0,
@@ -266,6 +294,12 @@ def get_analytics_dashboard(include_demo: bool = False, db_path: Path | None = N
             row["starts"] += 1
         elif name == "reading_completed":
             row["completions"] += 1
+        elif name == "story_liked":
+            row["likes"] += 1
+        elif name == "story_disliked":
+            row["dislikes"] += 1
+        elif name == "next_episode_requested":
+            row["next_episode_requests"] += 1
         elif name == "share_initiated":
             row["shares_initiated"] += 1
         elif name == "link_copied":
@@ -280,7 +314,10 @@ def get_analytics_dashboard(include_demo: bool = False, db_path: Path | None = N
     by_length: dict[str, dict[str, int]] = {}
 
     for row in by_story.values():
+        # Les ouvertures directes via WhatsApp déclenchent reading_started sans story_clicked
+        row["opens"] = max(row["opens"], row["starts"])
         row["completion_rate"] = _safe_rate(row["completions"], row["starts"])
+        row["avg_reading_seconds"] = round(row["active_reading_seconds"] / row["starts"], 1) if row["starts"] > 0 else None
         story_rows.append(row)
 
         for agg_map, key in [
@@ -319,12 +356,18 @@ def get_analytics_dashboard(include_demo: bool = False, db_path: Path | None = N
         "summary": {
             "sessions_count": len(sessions),
             "returning_sessions_count": returning_sessions,
-            "stories_opened": opens,
+            "stories_opened": max(opens, starts),
             "readings_started": starts,
             "readings_completed": completions,
             "completion_rate": _safe_rate(completions, starts),
             "active_reading_seconds_total": active_seconds,
             "avg_active_reading_seconds": round(active_seconds / starts, 1) if starts > 0 else None,
+            "likes": likes,
+            "dislikes": dislikes,
+            "like_rate": _safe_rate(likes, likes + dislikes),
+            "next_episode_requests": next_episode_requests,
+            "next_episode_clicks": next_episode_clicks,
+            "push_subscribers_active": push_subscribers_active,
             "shares_initiated": shares_initiated,
             "links_copied": links_copied,
             "suggestion_clicks": suggestion_clicks,
@@ -332,6 +375,17 @@ def get_analytics_dashboard(include_demo: bool = False, db_path: Path | None = N
             "free_course_starts": free_course_starts,
             "free_course_click_rate": _safe_rate(free_course_clicks, starts),
         },
+        "funnel": {
+            "started": starts,
+            "p25": funnel_p25,
+            "p50": funnel_p50,
+            "p75": funnel_p75,
+            "completed": completions,
+        },
+        "by_source": [
+            {"source": k, "starts": v}
+            for k, v in sorted(by_source_counts.items(), key=lambda item: item[1], reverse=True)
+        ],
         "by_story": sorted(story_rows, key=lambda r: (r["starts"], r["opens"]), reverse=True),
         "by_theme": _format_breakdown(by_theme),
         "by_format": _format_breakdown(by_format),

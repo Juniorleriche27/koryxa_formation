@@ -54,6 +54,12 @@ type AnalyticsData = {
     completion_rate: { numerator: number; denominator: number; rate: number | null };
     active_reading_seconds_total: number;
     avg_active_reading_seconds: number | null;
+    likes?: number;
+    dislikes?: number;
+    like_rate?: { numerator: number; denominator: number; rate: number | null };
+    next_episode_requests?: number;
+    next_episode_clicks?: number;
+    push_subscribers_active?: number | null;
     shares_initiated: number;
     links_copied: number;
     suggestion_clicks: number;
@@ -61,6 +67,14 @@ type AnalyticsData = {
     free_course_starts: number;
     free_course_click_rate: { numerator: number; denominator: number; rate: number | null };
   };
+  funnel?: {
+    started: number;
+    p25: number;
+    p50: number;
+    p75: number;
+    completed: number;
+  };
+  by_source?: Array<{ source: string; starts: number }>;
   by_story: Array<{
     story_id: string;
     title: string;
@@ -70,6 +84,10 @@ type AnalyticsData = {
     opens: number;
     starts: number;
     completions: number;
+    avg_reading_seconds?: number | null;
+    likes?: number;
+    dislikes?: number;
+    next_episode_requests?: number;
     shares_initiated: number;
     free_course_clicks: number;
     completion_rate: { numerator: number; denominator: number; rate: number | null };
@@ -78,10 +96,31 @@ type AnalyticsData = {
   by_format: Array<{ key: string; stories_count: number; starts: number; completions: number; shares_initiated: number; completion_rate: { numerator: number; denominator: number; rate: number | null } }>;
 };
 
-function formatRate(r: { numerator: number; denominator: number; rate: number | null }) {
-  if (r.denominator === 0 || r.rate === null) return `— (0/0)`;
+function formatRate(r?: { numerator: number; denominator: number; rate: number | null } | null) {
+  if (!r || r.denominator === 0 || r.rate === null) return `— (0/0)`;
   return `${r.rate}% (${r.numerator}/${r.denominator})`;
 }
+
+function formatDuration(seconds?: number | null) {
+  if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return "—";
+  const s = Math.round(seconds);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return rem > 0 ? `${m}m ${rem}s` : `${m}m`;
+}
+
+const SOURCE_LABELS: Record<string, string> = {
+  direct: "Lien direct / WhatsApp",
+  stories_discovery: "Catalogue Histoires",
+  catalog_list: "Catalogue Histoires",
+  featured_banner: "Bannière À la une",
+  series_list: "Page Série",
+  series_resume: "Reprise Série",
+  next_episode: "Épisode suivant",
+  story_suggestion: "Suggestion fin de lecture",
+  push_notification: "Notification Push",
+};
 
 export default function AdminHistoiresPage() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -1173,19 +1212,85 @@ export default function AdminHistoiresPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
               {[
                 { label: "Sessions lecteurs", value: analytics.summary.sessions_count },
-                { label: "Sessions récurrentes (2j+)", value: analytics.summary.returning_sessions_count },
+                { label: "Abonnés Push actifs", value: analytics.summary.push_subscribers_active ?? "—" },
                 { label: "Lectures commencées", value: analytics.summary.readings_started },
                 { label: "Taux de complétion", value: formatRate(analytics.summary.completion_rate) },
-                { label: "Temps actif total", value: `${analytics.summary.active_reading_seconds_total}s` },
+                { label: "Temps moyen / lecture", value: formatDuration(analytics.summary.avg_active_reading_seconds) },
+                { label: "Temps actif total", value: formatDuration(analytics.summary.active_reading_seconds_total) },
+                {
+                  label: "Aimé / Pas aimé",
+                  value: `${analytics.summary.likes ?? 0} 👍 · ${analytics.summary.dislikes ?? 0} 👎`,
+                },
+                { label: "Veulent l’épisode suivant", value: analytics.summary.next_episode_requests ?? 0 },
                 { label: "Partages initiés (WhatsApp)", value: analytics.summary.shares_initiated },
                 { label: "Liens copiés", value: analytics.summary.links_copied },
+                { label: "Passages ép. suivant / Sugg.", value: `${analytics.summary.next_episode_clicks ?? 0} / ${analytics.summary.suggestion_clicks}` },
                 { label: "Clics formation gratuite", value: formatRate(analytics.summary.free_course_click_rate) },
               ].map((kpi) => (
                 <div key={kpi.label} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
                   <p className="text-[11px] font-bold text-slate-500">{kpi.label}</p>
-                  <p className="mt-1.5 text-xl font-black text-slate-950">{kpi.value}</p>
+                  <p className="mt-1.5 text-lg sm:text-xl font-black text-slate-950">{kpi.value}</p>
                 </div>
               ))}
+            </div>
+
+            {/* Entonnoir de lecture & Sources de trafic */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {analytics.funnel && (
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
+                  <h3 className="font-serif text-base font-black text-slate-950 mb-3">
+                    Entonnoir de progression
+                  </h3>
+                  <div className="space-y-2.5 text-xs">
+                    {[
+                      { label: "Début de lecture", val: analytics.funnel.started },
+                      { label: "25 % lu", val: analytics.funnel.p25 },
+                      { label: "50 % lu", val: analytics.funnel.p50 },
+                      { label: "75 % lu", val: analytics.funnel.p75 },
+                      { label: "100 % terminé", val: analytics.funnel.completed },
+                    ].map((step) => {
+                      const base = Math.max(1, analytics.funnel?.started || 1);
+                      const pct = Math.min(100, Math.round((step.val / base) * 100));
+                      return (
+                        <div key={step.label} className="space-y-1">
+                          <div className="flex justify-between font-bold text-slate-700">
+                            <span>{step.label}</span>
+                            <span>{step.val}</span>
+                          </div>
+                          <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                            <div className="h-full rounded-full bg-[#00a86b]" style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
+                <h3 className="font-serif text-base font-black text-slate-950 mb-3">
+                  Sources de trafic (lectures commencées)
+                </h3>
+                {analytics.by_source && analytics.by_source.length > 0 ? (
+                  <div className="space-y-2">
+                    {analytics.by_source.map((src) => (
+                      <div
+                        key={src.source}
+                        className="flex items-center justify-between rounded-xl border border-slate-100 bg-[#F4F7FA] px-3.5 py-2 text-xs"
+                      >
+                        <span className="font-bold text-slate-700">
+                          {SOURCE_LABELS[src.source] || src.source}
+                        </span>
+                        <span className="rounded-full bg-[#0B2545] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                          {src.starts}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500">Aucune source enregistrée pour le moment.</p>
+                )}
+              </div>
             </div>
 
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 overflow-x-auto">
@@ -1198,8 +1303,11 @@ export default function AdminHistoiresPage() {
                     <th className="py-2 px-2">Ouvertures</th>
                     <th className="py-2 px-2">Débuts</th>
                     <th className="py-2 px-2">Complétion</th>
-                    <th className="py-2 px-2">Partages initiés</th>
-                    <th className="py-2 pl-2">Clics formation</th>
+                    <th className="py-2 px-2">Temps moy.</th>
+                    <th className="py-2 px-2">Aimé / Pas</th>
+                    <th className="py-2 px-2">Veulent suite</th>
+                    <th className="py-2 px-2">Partages</th>
+                    <th className="py-2 pl-2">Clics form.</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1210,6 +1318,9 @@ export default function AdminHistoiresPage() {
                       <td className="py-2.5 px-2">{row.opens}</td>
                       <td className="py-2.5 px-2">{row.starts}</td>
                       <td className="py-2.5 px-2">{formatRate(row.completion_rate)}</td>
+                      <td className="py-2.5 px-2">{formatDuration(row.avg_reading_seconds)}</td>
+                      <td className="py-2.5 px-2 whitespace-nowrap">{row.likes ?? 0} 👍 / {row.dislikes ?? 0} 👎</td>
+                      <td className="py-2.5 px-2 font-bold text-[#008b58]">{row.next_episode_requests ?? 0}</td>
                       <td className="py-2.5 px-2">{row.shares_initiated}</td>
                       <td className="py-2.5 pl-2">{row.free_course_clicks}</td>
                     </tr>

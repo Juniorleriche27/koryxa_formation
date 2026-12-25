@@ -50,6 +50,9 @@ StoryEventName = Literal[
     "next_episode_clicked",
     "free_course_clicked",
     "free_course_started",
+    "story_liked",
+    "story_disliked",
+    "next_episode_requested",
 ]
 
 MAX_IMPORT_PAYLOAD_BYTES = 10_000_000  # 10 Mo

@@ -135,7 +135,10 @@ export interface TrackEventInput {
     | "suggestion_opened"
     | "next_episode_clicked"
     | "free_course_clicked"
-    | "free_course_started";
+    | "free_course_started"
+    | "story_liked"
+    | "story_disliked"
+    | "next_episode_requested";
   story_id?: string | null;
   series_id?: string | null;
   navigation_source?: string;

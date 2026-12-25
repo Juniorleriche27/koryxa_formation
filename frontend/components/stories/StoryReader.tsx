@@ -10,12 +10,15 @@ import {
   Clock,
   Copy,
   Film,
+  Flame,
   GraduationCap,
   Layers3,
   Pause,
   Play,
   RotateCcw,
   Share2,
+  ThumbsDown,
+  ThumbsUp,
 } from "lucide-react";
 import StoryNotifyBanner from "@/components/stories/StoryNotifyBanner";
 import {
@@ -96,8 +99,54 @@ export default function StoryReader({
   const [speed, setSpeed] = useState<1 | 1.5>(1);
   const [typingSpeaker, setTypingSpeaker] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [reaction, setReaction] = useState<"liked" | "disliked" | null>(null);
+  const [requestedNext, setRequestedNext] = useState(false);
   const [suggestions, setSuggestions] = useState<StoryCard[]>([]);
   const [recVersion, setRecVersion] = useState<string>("rules-v1.0");
+
+  useEffect(() => {
+    try {
+      const savedReact = window.localStorage.getItem(`koryxa_story_react_${story.id}`);
+      if (savedReact === "liked" || savedReact === "disliked") setReaction(savedReact);
+      if (window.localStorage.getItem(`koryxa_story_nextreq_${story.id}`) === "1") {
+        setRequestedNext(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, [story.id]);
+
+  const handleReaction = (choice: "liked" | "disliked") => {
+    if (reaction === choice) return;
+    setReaction(choice);
+    try {
+      window.localStorage.setItem(`koryxa_story_react_${story.id}`, choice);
+    } catch {
+      // ignore
+    }
+    trackStoryEvent({
+      event_name: choice === "liked" ? "story_liked" : "story_disliked",
+      story_id: story.id,
+      series_id: story.series_id,
+      navigation_source: navigationSource,
+    });
+  };
+
+  const handleRequestNextEpisode = () => {
+    if (requestedNext) return;
+    setRequestedNext(true);
+    try {
+      window.localStorage.setItem(`koryxa_story_nextreq_${story.id}`, "1");
+    } catch {
+      // ignore
+    }
+    trackStoryEvent({
+      event_name: "next_episode_requested",
+      story_id: story.id,
+      series_id: story.series_id,
+      navigation_source: navigationSource,
+    });
+  };
 
   const startedRef = useRef(false);
   const completedRef = useRef(false);
@@ -580,32 +629,101 @@ export default function StoryReader({
         )}
       </section>
 
-      {/* Actions de fin : Partage WhatsApp, Copie du lien, Épisode suivant */}
+      {/* Actions de fin : Réaction (Aimé/Pas aimé), Demande d'épisode suivant, Incitation forte au partage */}
       {isFinished && (
         <section className="mt-6 space-y-5">
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">
-              Fin de l&apos;histoire
-            </p>
-            <h2 className="mt-1 text-lg font-extrabold text-slate-950">
-              Cette histoire vous a plu ? Partagez-la !
-            </h2>
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleWhatsappShare}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#008b58] transition"
-              >
-                <Share2 size={15} /> Partager sur WhatsApp
-              </button>
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-4 py-2 text-xs sm:text-sm font-bold text-slate-800 hover:border-[#00a86b] hover:text-[#008b58] transition"
-              >
-                {copied ? <Check size={15} className="text-[#00a86b]" /> : <Copy size={15} />}
-                {copied ? "Lien copié !" : "Copier le lien"}
-              </button>
+          {/* 1. Avis lecteur & Demande de suite */}
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+            <div className="text-center">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#008b58]">
+                {story.series ? `Fin de l’épisode ${story.episode_number}` : "Fin de l’histoire"}
+              </p>
+              <h2 className="mt-1 font-serif text-xl sm:text-2xl font-black text-[#0B2545]">
+                Tu as aimé {story.series ? "cet épisode" : "cette histoire"} ?
+              </h2>
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleReaction("liked")}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-bold transition ${
+                    reaction === "liked"
+                      ? "bg-[#00a86b] text-white shadow-md"
+                      : "border border-slate-200 bg-[#F4F7FA] text-[#0B2545] hover:border-[#00a86b] hover:text-[#008b58]"
+                  }`}
+                >
+                  <ThumbsUp size={15} /> {reaction === "liked" ? "J’ai aimé !" : "J’ai aimé"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleReaction("disliked")}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-bold transition ${
+                    reaction === "disliked"
+                      ? "bg-slate-800 text-white shadow-md"
+                      : "border border-slate-200 bg-[#F4F7FA] text-slate-600 hover:border-slate-400"
+                  }`}
+                >
+                  <ThumbsDown size={15} /> {reaction === "disliked" ? "Avis noté" : "Pas trop aimé"}
+                </button>
+              </div>
+            </div>
+
+            {/* Demande d'épisode suivant (si série sans épisode suivant publié, ou fin d'histoire) */}
+            {!story.next_episode && (
+              <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-center">
+                <p className="text-xs sm:text-sm font-extrabold text-[#0B2545]">
+                  {story.series
+                    ? `Tu veux lire l’épisode ${(story.episode_number || 1) + 1} rapidement ?`
+                    : "Tu veux une suite à cette histoire ?"}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleRequestNextEpisode}
+                  disabled={requestedNext}
+                  className={`mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2 text-xs sm:text-sm font-bold transition ${
+                    requestedNext
+                      ? "bg-[#00a86b] text-white cursor-default"
+                      : "bg-[#0B2545] text-white hover:bg-[#00a86b] shadow-sm"
+                  }`}
+                >
+                  {requestedNext ? <Check size={15} /> : <Flame size={15} />}
+                  {requestedNext
+                    ? "Demande enregistrée ! Active les alertes ci-dessous."
+                    : story.series
+                    ? `Je veux l’épisode ${(story.episode_number || 1) + 1} !`
+                    : "Je veux la suite !"}
+                </button>
+              </div>
+            )}
+
+            {/* 2. Incitation forte au partage */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#0B2545] via-[#10345E] to-[#007A50] p-5 text-white text-center">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-200">
+                Fais découvrir l’histoire
+              </p>
+              <h3 className="mt-1 font-serif text-lg sm:text-xl font-black text-white">
+                Partage {story.series ? "cet épisode" : "cette histoire"} à un proche !
+              </h3>
+              <p className="mt-1.5 text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-relaxed">
+                Envoie le lien sur WhatsApp ou dans un groupe pour voir ce qu’ils pensent de cette fin. C’est gratuit et sans inscription !
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleWhatsappShare}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#00a86b] px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-md hover:bg-[#008b58] transition"
+                >
+                  <Share2 size={15} /> Partager sur WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition"
+                >
+                  {copied ? <Check size={15} className="text-emerald-300" /> : <Copy size={15} />}
+                  {copied ? "Lien copié !" : "Copier le lien"}
+                </button>
+              </div>
             </div>
 
             {/* Navigation entre épisodes publiés d'une série */}
