@@ -20,7 +20,7 @@ export default function MementoPythonPage() {
               <ArrowLeft size={14} /> Catalogue
             </Link>
             <div className="hidden sm:flex flex-col">
-              <span className="font-serif text-base font-black tracking-tight text-[#0B2545] leading-none">
+              <span className="text-base font-black tracking-tight text-[#0B2545] leading-none">
                 KORYXA
               </span>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#008b58] leading-tight">
@@ -49,7 +49,7 @@ export default function MementoPythonPage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#008b58]">
               <Code2 size={13} /> Accès libre sur la plateforme · 100 % gratuit
             </div>
-            <h1 className="mt-3.5 font-serif text-2xl sm:text-4xl font-black tracking-tight text-[#0B2545] leading-tight">
+            <h1 className="mt-3.5 text-2xl sm:text-4xl font-black tracking-tight text-[#0B2545] leading-tight">
               Les 160 fonctions Python indispensables pour la Data, les Statistiques, le ML &amp; l’IA
             </h1>
             <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">

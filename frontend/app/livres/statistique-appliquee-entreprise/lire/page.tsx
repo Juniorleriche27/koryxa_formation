@@ -43,7 +43,7 @@ export default function BookInteractiveReaderPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
             <Lock size={22} />
           </div>
-          <h1 className="mt-4 font-serif text-2xl font-bold text-[#0B2545]">
+          <h1 className="mt-4 text-2xl font-bold text-[#0B2545]">
             Accès réservé aux lecteurs autorisés
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">

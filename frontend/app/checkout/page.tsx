@@ -170,7 +170,7 @@ function ClerkCheckoutIdentity({
               Recommandé avant paiement
             </span>
           </div>
-          <h4 className="mt-1 font-serif text-base font-bold text-slate-950">
+          <h4 className="mt-1 text-base font-bold text-slate-950">
             Connectez-vous à votre compte KORYXA
           </h4>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -246,7 +246,7 @@ function SessionCheckoutIdentity({
           <UserRound size={20} />
         </div>
         <div className="flex-1">
-          <h4 className="font-serif text-base font-bold text-slate-950">
+          <h4 className="text-base font-bold text-slate-950">
             Connectez-vous à votre compte KORYXA
           </h4>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -575,7 +575,7 @@ function CheckoutContent() {
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#00a86b]/15 text-[#008b58]">
                       <CheckCircle2 size={36} />
                     </div>
-                    <h2 className="mt-5 font-serif text-2xl font-black text-slate-950">Paiement validé avec succès !</h2>
+                    <h2 className="mt-5 text-2xl font-black text-slate-950">Paiement validé avec succès !</h2>
                     <p className="mt-3 text-sm leading-relaxed text-slate-600">
                       {bookSlug
                         ? "Votre livre « La statistique appliquée à l’entreprise » est désormais débloqué dans votre espace personnel (PDF téléchargeable + édition interactive)."
@@ -622,7 +622,7 @@ function CheckoutContent() {
                         </span>
                       </div>
 
-                      <h3 className="mt-3 font-serif text-xl font-black text-slate-950">Paiement en ligne sécurisé KORYXA Pay</h3>
+                      <h3 className="mt-3 text-xl font-black text-slate-950">Paiement en ligne sécurisé KORYXA Pay</h3>
                       <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                         {bookSlug
                           ? "Réglez par Mobile Money via notre partenaire sécurisé LeekPay. Votre livre (PDF + édition interactive) sera débloqué automatiquement dès validation."

@@ -487,7 +487,7 @@ function StoriesDiscoveryContent() {
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-[#008b58]">
                       <Layers3 size={12} /> {ser.published_episodes_count} épisode{ser.published_episodes_count > 1 ? "s" : ""} publié{ser.published_episodes_count > 1 ? "s" : ""}
                     </span>
-                    <h3 className="mt-2 font-serif text-lg sm:text-xl font-black text-[#0B2545] group-hover:text-[#008b58]">
+                    <h3 className="mt-2 text-lg sm:text-xl font-black text-[#0B2545] group-hover:text-[#008b58]">
                       {ser.title}
                     </h3>
                     <p className="mt-1.5 text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">

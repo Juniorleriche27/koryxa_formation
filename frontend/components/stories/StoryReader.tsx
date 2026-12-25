@@ -397,7 +397,7 @@ export default function StoryReader({
             </span>
           )}
 
-          <h1 className="mt-3.5 font-serif text-2xl sm:text-4xl font-black tracking-tight text-white leading-snug max-w-2xl">
+          <h1 className="mt-3.5 text-2xl sm:text-4xl font-black tracking-tight text-white leading-snug max-w-2xl">
             {story.title}
           </h1>
 
@@ -638,7 +638,7 @@ export default function StoryReader({
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#008b58]">
                 {story.series ? `Fin de l’épisode ${story.episode_number}` : "Fin de l’histoire"}
               </p>
-              <h2 className="mt-1 font-serif text-xl sm:text-2xl font-black text-[#0B2545]">
+              <h2 className="mt-1 text-xl sm:text-2xl font-black text-[#0B2545]">
                 Tu as aimé {story.series ? "cet épisode" : "cette histoire"} ?
               </h2>
 
@@ -701,7 +701,7 @@ export default function StoryReader({
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-200">
                 Fais découvrir l’histoire
               </p>
-              <h3 className="mt-1 font-serif text-lg sm:text-xl font-black text-white">
+              <h3 className="mt-1 text-lg sm:text-xl font-black text-white">
                 Partage {story.series ? "cet épisode" : "cette histoire"} à un proche !
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-relaxed">

@@ -756,7 +756,7 @@ export default function MinimalStorefront() {
               />
             </Link>
             <div className="flex-1 min-w-0 space-y-2">
-              <h3 className="font-serif text-lg sm:text-xl font-extrabold text-[#0B2545] leading-snug">
+              <h3 className="text-lg sm:text-xl font-extrabold text-[#0B2545] leading-snug">
                 La statistique appliquée à l’entreprise
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">

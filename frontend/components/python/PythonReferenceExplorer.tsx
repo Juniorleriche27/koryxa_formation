@@ -210,7 +210,7 @@ export default function PythonReferenceExplorer({
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-serif text-xl sm:text-2xl font-black text-white">
+                    <h2 className="text-xl sm:text-2xl font-black text-white">
                       {lib.name}
                     </h2>
                     <code className="rounded-lg bg-black/25 px-2.5 py-0.5 text-[11px] font-mono text-emerald-200">

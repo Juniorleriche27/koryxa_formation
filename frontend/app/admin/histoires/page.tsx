@@ -824,7 +824,7 @@ export default function AdminHistoiresPage() {
         {tab === "write" && (
           <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 space-y-5">
             <div>
-              <h2 className="font-serif text-xl font-black text-slate-950">Écrire ou coller une histoire</h2>
+              <h2 className="text-xl font-black text-slate-950">Écrire ou coller une histoire</h2>
               <p className="mt-1 text-xs text-slate-500">
                 Écris directement ton histoire ou colle n&apos;importe quel texte ci-dessous (sans JSON). En mode <strong>Histoire linéaire</strong>, chaque paragraphe s&apos;affiche comme un vrai récit fluide.
               </p>
@@ -1014,7 +1014,7 @@ export default function AdminHistoiresPage() {
         {tab === "studio" && (
           <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6 space-y-5">
             <div>
-              <h2 className="font-serif text-xl font-black text-slate-950">Studio Humour (Bascule Groq → Cohere → OpenRouter)</h2>
+              <h2 className="text-xl font-black text-slate-950">Studio Humour (Bascule Groq → Cohere → OpenRouter)</h2>
               <p className="mt-1 text-xs text-slate-500">
                 Génère une scène réaliste, croustillante et drôle en brouillon (Groq en priorité, puis bascule automatique sur Cohere et OpenRouter en cas de quota). Zéro appel API côté lecteur.
               </p>
@@ -1129,7 +1129,7 @@ export default function AdminHistoiresPage() {
         {tab === "import" && (
           <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif text-xl font-black">Importer un lot JSON Gemini (schema_version 1.0)</h2>
+              <h2 className="text-xl font-black">Importer un lot JSON Gemini (schema_version 1.0)</h2>
               <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200/80 bg-[#F4F7FA] px-3 py-2 text-xs font-bold text-slate-700 hover:border-[#00a86b]">
                 <FileUp size={14} /> Charger un fichier .json
                 <input
@@ -1238,7 +1238,7 @@ export default function AdminHistoiresPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {analytics.funnel && (
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
-                  <h3 className="font-serif text-base font-black text-slate-950 mb-3">
+                  <h3 className="text-base font-black text-slate-950 mb-3">
                     Entonnoir de progression
                   </h3>
                   <div className="space-y-2.5 text-xs">
@@ -1268,7 +1268,7 @@ export default function AdminHistoiresPage() {
               )}
 
               <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
-                <h3 className="font-serif text-base font-black text-slate-950 mb-3">
+                <h3 className="text-base font-black text-slate-950 mb-3">
                   Sources de trafic (lectures commencées)
                 </h3>
                 {analytics.by_source && analytics.by_source.length > 0 ? (
@@ -1294,7 +1294,7 @@ export default function AdminHistoiresPage() {
             </div>
 
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 overflow-x-auto">
-              <h3 className="font-serif text-lg font-black mb-3">Performance par histoire</h3>
+              <h3 className="text-lg font-black mb-3">Performance par histoire</h3>
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
@@ -1346,7 +1346,7 @@ export default function AdminHistoiresPage() {
                   <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
                     {previewStory.editorial_status === "published" ? "Publiée" : "Aperçu brouillon"}
                   </span>
-                  <h3 className="mt-1 font-serif text-xl font-black text-slate-950">{previewStory.title}</h3>
+                  <h3 className="mt-1 text-xl font-black text-slate-950">{previewStory.title}</h3>
                   <p className="mt-1 text-xs text-slate-600">{previewStory.hook}</p>
                   {previewStory.setting && (
                     <p className="mt-1 text-[11px] text-slate-400">{previewStory.setting}</p>
@@ -1417,7 +1417,7 @@ export default function AdminHistoiresPage() {
         {editing && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" onClick={() => setEditing(null)}>
             <div className="w-full max-w-lg rounded-3xl bg-white p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-              <h3 className="font-serif text-xl font-black">Éditer {editing.id}</h3>
+              <h3 className="text-xl font-black">Éditer {editing.id}</h3>
               <label className="block text-xs font-bold text-slate-700">
                 Titre
                 <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200/80 px-3 py-2 text-sm" />

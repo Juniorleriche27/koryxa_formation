@@ -49,7 +49,7 @@ export default function SeriesDetailPage() {
           <div className="mt-6 h-56 rounded-3xl border border-slate-200/80 bg-white animate-pulse" />
         ) : notFoundErr || !series ? (
           <div className="mt-6 rounded-3xl border border-slate-200/80 bg-white p-8 text-center">
-            <h1 className="font-serif text-xl font-black text-slate-950">Série introuvable</h1>
+            <h1 className="text-xl font-black text-slate-950">Série introuvable</h1>
             <p className="mt-2 text-xs text-slate-600">
               Cette série n&apos;existe pas ou n&apos;est pas encore publiée.
             </p>
@@ -63,7 +63,7 @@ export default function SeriesDetailPage() {
                   <Layers3 size={12} /> Série KORYXA · {series.episodes.length} épisode{series.episodes.length > 1 ? "s" : ""} publié{series.episodes.length > 1 ? "s" : ""}
                 </span>
 
-                <h1 className="mt-4 font-serif text-2xl sm:text-4xl font-black text-white leading-tight max-w-2xl">
+                <h1 className="mt-4 text-2xl sm:text-4xl font-black text-white leading-tight max-w-2xl">
                   {series.title}
                 </h1>
                 <p className="mt-3 text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-xl">
@@ -121,7 +121,7 @@ export default function SeriesDetailPage() {
             </div>
 
             <section className="mt-6 space-y-3">
-              <h2 className="font-serif text-xl font-black text-slate-950">Épisodes publiés</h2>
+              <h2 className="text-xl font-black text-slate-950">Épisodes publiés</h2>
               {series.episodes.map((ep) => (
                 <Link
                   key={ep.id}
@@ -142,7 +142,7 @@ export default function SeriesDetailPage() {
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-2 font-serif text-lg font-extrabold text-slate-950 group-hover:text-[#008b58]">
+                    <h3 className="mt-2 text-lg font-extrabold text-slate-950 group-hover:text-[#008b58]">
                       {ep.title}
                     </h3>
                     <p className="mt-1 text-xs text-slate-600 line-clamp-2">{ep.hook}</p>

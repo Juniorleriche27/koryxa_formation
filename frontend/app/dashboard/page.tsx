@@ -91,7 +91,7 @@ export default function DashboardPage() {
             <Link href="/" className="relative flex items-center gap-3 transition hover:opacity-90">
               <SantaHatBadge className="-top-3 -left-2.5 w-6 h-6" />
               <div className="flex flex-col">
-                <span className="font-serif text-lg font-black tracking-tight text-slate-950 leading-none">
+                <span className="text-lg font-black tracking-tight text-slate-950 leading-none">
                   KORYXA
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#008b58] leading-tight">
@@ -119,7 +119,7 @@ export default function DashboardPage() {
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-[#00a86b]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#008b58]">
                 <GraduationCap size={14} /> Espace Apprenant
               </span>
-              <h1 className="mt-4 font-serif text-3xl sm:text-5xl font-bold tracking-tight text-slate-950">
+              <h1 className="mt-4 text-3xl sm:text-5xl font-bold tracking-tight text-slate-950">
                 Vos parcours de formation KORYXA
               </h1>
               <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -136,7 +136,7 @@ export default function DashboardPage() {
               <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Bibliothèque numérique</p>
-                  <h2 className="mt-1 font-serif text-2xl font-bold text-slate-950">
+                  <h2 className="mt-1 text-2xl font-bold text-slate-950">
                     Mes livres ({myBooks.length})
                   </h2>
                 </div>
@@ -161,7 +161,7 @@ export default function DashboardPage() {
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008b58]">
                           <CheckCircle2 size={11} /> Acheté · {book.author}
                         </span>
-                        <h3 className="mt-2 font-serif text-lg font-bold text-slate-950">{book.title}</h3>
+                        <h3 className="mt-2 text-lg font-bold text-slate-950">{book.title}</h3>
                         <p className="mt-1 text-xs leading-relaxed text-slate-600">{book.short_description}</p>
                       </div>
                       <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200/80">
@@ -191,7 +191,7 @@ export default function DashboardPage() {
               <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Accès illimité à vie</p>
-                  <h2 className="mt-1 font-serif text-2xl font-bold text-slate-950">
+                  <h2 className="mt-1 text-2xl font-bold text-slate-950">
                     Mes formations actives ({myActiveCourses.length})
                   </h2>
                 </div>
@@ -216,7 +216,7 @@ export default function DashboardPage() {
                         </span>
                       </div>
 
-                      <h3 className="font-serif text-xl font-bold text-slate-950 transition group-hover:text-[#008b58]">
+                      <h3 className="text-xl font-bold text-slate-950 transition group-hover:text-[#008b58]">
                         {course.title}
                       </h3>
                       <p className="mt-2 text-xs leading-relaxed text-slate-600">
@@ -245,7 +245,7 @@ export default function DashboardPage() {
               <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Catalogue certifiant</p>
-                  <h2 className="mt-1 font-serif text-2xl font-bold text-slate-950">
+                  <h2 className="mt-1 text-2xl font-bold text-slate-950">
                     {myActiveCourses.length > 0 ? "Compléter mon parcours" : "Choisissez votre parcours actif"}
                   </h2>
                 </div>
@@ -270,7 +270,7 @@ export default function DashboardPage() {
                         </span>
                       </div>
 
-                      <h3 className="font-serif text-xl font-bold text-slate-950 transition group-hover:text-[#008b58]">
+                      <h3 className="text-xl font-bold text-slate-950 transition group-hover:text-[#008b58]">
                         {course.title}
                       </h3>
                       <p className="mt-2 text-xs leading-relaxed text-slate-600">
@@ -337,7 +337,7 @@ export default function DashboardPage() {
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-[#00a86b]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#008b58]">
                   Tableau de bord apprenant
                 </span>
-                <h1 className="mt-4 font-serif text-3xl sm:text-5xl font-bold tracking-tight text-slate-950">
+                <h1 className="mt-4 text-3xl sm:text-5xl font-bold tracking-tight text-slate-950">
                   {`Continuez votre parcours ${courseMeta.title}.`}
                 </h1>
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
@@ -397,7 +397,7 @@ export default function DashboardPage() {
               <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Modules du programme</p>
-                  <h2 className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-950">Progression étape par étape</h2>
+                  <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Progression étape par étape</h2>
                 </div>
                 <Link
                   href={courseRoutes.modules(courseSlug)}
@@ -458,7 +458,7 @@ export default function DashboardPage() {
                   <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">
                     Boîte à outils du parcours
                   </p>
-                  <h2 className="mt-1 font-serif text-2xl font-bold tracking-tight text-slate-950">
+                  <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">
                     Fiches mémo des fonctions Python clés
                   </h2>
                 </div>

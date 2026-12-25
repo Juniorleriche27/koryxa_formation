@@ -116,7 +116,7 @@ export default function BookProductPage() {
               <ArrowLeft size={14} /> Catalogue
             </Link>
             <div className="hidden sm:flex flex-col">
-              <span className="font-serif text-base font-black tracking-tight text-[#0B2545] leading-none">
+              <span className="text-base font-black tracking-tight text-[#0B2545] leading-none">
                 KORYXA
               </span>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#008B58] leading-tight">
@@ -166,7 +166,7 @@ export default function BookProductPage() {
                 </div>
 
                 <div>
-                  <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#0B2545] leading-tight">
+                  <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0B2545] leading-tight">
                     {book.title}
                   </h1>
                   <p className="mt-1.5 text-sm font-bold text-slate-500">
@@ -292,7 +292,7 @@ export default function BookProductPage() {
                 <p className="text-xs font-bold uppercase tracking-wider text-[#008B58]">
                   Aperçu limité avant achat
                 </p>
-                <h2 className="mt-1 font-serif text-2xl font-bold text-[#0B2545]">
+                <h2 className="mt-1 text-2xl font-bold text-[#0B2545]">
                   Sommaire complet et extrait du Chapitre 1
                 </h2>
               </div>
@@ -318,7 +318,7 @@ export default function BookProductPage() {
                 {/* Extrait */}
                 <div className="lg:col-span-6 space-y-4">
                   <div className="rounded-2xl border border-slate-200/80 bg-[#FAF8F4] p-5 sm:p-6">
-                    <h3 className="font-serif text-lg font-bold text-[#0B2545]">
+                    <h3 className="text-lg font-bold text-[#0B2545]">
                       {preview?.excerpt.heading || "Extrait — Avant-propos & Chapitre 1"}
                     </h3>
                     <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700">
@@ -340,7 +340,7 @@ export default function BookProductPage() {
 
                 {/* Sommaire 5 parties / 20 chapitres */}
                 <div className="lg:col-span-6 space-y-4">
-                  <h3 className="font-serif text-lg font-bold text-[#0B2545]">
+                  <h3 className="text-lg font-bold text-[#0B2545]">
                     Plan de l’ouvrage (5 parties · 20 chapitres + Glossaire & 3 Annexes)
                   </h3>
                   <div className="space-y-3">
