@@ -235,7 +235,7 @@ def get_analytics_dashboard(include_demo: bool = False, db_path: Path | None = N
     next_episode_requests = sum(1 for e in filtered_events if e["event_name"] == "next_episode_requested")
     likes = sum(1 for e in filtered_events if e["event_name"] == "story_liked")
     dislikes = sum(1 for e in filtered_events if e["event_name"] == "story_disliked")
-    app_installations = len({str(e["session_id"]) for e in filtered_events if e["event_name"] == "app_installed" and e.get("session_id")})
+    app_installations = len({str(e["session_id"]) for e in filtered_events if e["event_name"] == "app_installed" and e["session_id"]})
     free_course_clicks = sum(1 for e in filtered_events if e["event_name"] == "free_course_clicked")
     free_course_starts = sum(1 for e in filtered_events if e["event_name"] == "free_course_started")
 
