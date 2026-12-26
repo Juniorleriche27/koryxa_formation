@@ -556,12 +556,12 @@ export default function AdminHistoiresPage() {
           <p className="text-xs text-slate-600">
             Le compte connecté (<strong>{adminEmail}</strong>) n&apos;est pas déclaré dans la table <code>story_admin_emails</code>.
           </p>
-          <Link
-            href="/histoires"
+          <a
+            href="https://stories.koryxa.fr"
             className="inline-block rounded-full border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-700 hover:border-[#00a86b]"
           >
-            Retour aux Histoires
-          </Link>
+            Retour sur KORYXA Stories
+          </a>
         </div>
       </main>
     );
@@ -573,9 +573,14 @@ export default function AdminHistoiresPage() {
         <header className="space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <Link href="/histoires" className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#008b58]">
-                <ArrowLeft size={14} /> Voir l&apos;espace public Histoires
-              </Link>
+              <a
+                href="https://stories.koryxa.fr"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#008b58]"
+              >
+                <ArrowLeft size={14} /> Voir l&apos;app publique stories.koryxa.fr
+              </a>
               <h1 className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-[#0B2545]">
                 Studio &amp; Pilotage Histoires
               </h1>
@@ -743,13 +748,14 @@ export default function AdminHistoiresPage() {
                         </button>
                       ) : (
                         <>
-                          <Link
-                            href={`/histoires/${encodeURIComponent(s.id)}`}
+                          <a
+                            href={`https://stories.koryxa.fr/lire/${encodeURIComponent(s.id)}`}
                             target="_blank"
+                            rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-[#00a86b]"
                           >
                             <Eye size={13} /> Voir
-                          </Link>
+                          </a>
                           <button
                             type="button"
                             onClick={() => updateStatus(s.id, "draft")}

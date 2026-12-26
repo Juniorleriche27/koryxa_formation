@@ -72,13 +72,13 @@ def _notify_single_story(story_id: str) -> None:
         notif_title = f"Nouvel épisode : {series_title}{ep_part}"
         notif_body = f"{story_title} — {hook}" if hook else story_title
     else:
-        notif_title = "Nouvelle histoire sur KORYXA"
+        notif_title = "Nouvelle histoire sur KORYXA Stories"
         notif_body = f"{story_title} — {hook}" if hook else story_title
 
     _safe_broadcast_push(
         title=notif_title,
         body=notif_body,
-        url=f"/histoires/{story_id}?source=push_notification",
+        url=f"https://stories.koryxa.fr/lire/{story_id}?source=push_notification",
     )
 
 
@@ -325,12 +325,12 @@ def admin_bulk_update_stories_status(
     updated_count = int((result or {}).get("updated_count") or 0)
     if editorial_status == "published" and updated_count > 0:
         if updated_count == 1:
-            notif_title = "Nouvelle histoire publiée sur KORYXA"
+            notif_title = "Nouvelle histoire publiée sur KORYXA Stories"
             notif_body = "Un nouveau récit vient de sortir. Ouvre l'application pour le lire maintenant !"
         else:
-            notif_title = f"{updated_count} nouvelles histoires sur KORYXA"
+            notif_title = f"{updated_count} nouvelles histoires sur KORYXA Stories"
             notif_body = "De nouveaux récits et épisodes viennent d'être publiés. Découvre-les maintenant !"
-        background_tasks.add_task(_safe_broadcast_push, notif_title, notif_body, "/histoires?source=push_notification")
+        background_tasks.add_task(_safe_broadcast_push, notif_title, notif_body, "https://stories.koryxa.fr/?source=push_notification")
     return result
 
 
@@ -374,12 +374,12 @@ def admin_notify_story_subscribers(
         notif_title = f"Nouvel épisode : {series_title}{ep_part}"
         notif_body = f"{story_title} — {hook}" if hook else story_title
     else:
-        notif_title = "Nouvelle histoire sur KORYXA"
+        notif_title = "Nouvelle histoire sur KORYXA Stories"
         notif_body = f"{story_title} — {hook}" if hook else story_title
     return broadcast_custom_notification(
         title=notif_title[:115],
         body=notif_body[:260],
-        url=f"/histoires/{story_id}?source=push_notification",
+        url=f"https://stories.koryxa.fr/lire/{story_id}?source=push_notification",
     )
 
 

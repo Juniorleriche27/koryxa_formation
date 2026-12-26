@@ -32,6 +32,25 @@ const nextConfig = {
   images: {
     domains: ["avatars.githubusercontent.com"],
   },
+  async redirects() {
+    return [
+      {
+        source: "/histoires",
+        destination: "https://stories.koryxa.fr/",
+        permanent: true,
+      },
+      {
+        source: "/histoires/series/:id",
+        destination: "https://stories.koryxa.fr/series/:id",
+        permanent: true,
+      },
+      {
+        source: "/histoires/:id",
+        destination: "https://stories.koryxa.fr/lire/:id",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
