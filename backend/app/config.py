@@ -87,6 +87,9 @@ class Settings(BaseSettings):
             for origin in self.CORS_ORIGINS.split(",")
             if self._is_valid_origin(origin)
         )
+        for extra_origin in ("https://stories.koryxa.fr", "http://localhost:3001"):
+            if extra_origin not in origins:
+                origins.append(extra_origin)
 
         seen: set[str] = set()
         return [origin for origin in origins if not (origin in seen or seen.add(origin))]
