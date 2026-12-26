@@ -60,6 +60,7 @@ type AnalyticsData = {
     next_episode_requests?: number;
     next_episode_clicks?: number;
     push_subscribers_active?: number | null;
+    app_installations?: number;
     shares_initiated: number;
     links_copied: number;
     suggestion_clicks: number;
@@ -1218,6 +1219,7 @@ export default function AdminHistoiresPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
               {[
                 { label: "Sessions lecteurs", value: analytics.summary.sessions_count },
+                { label: "Installations de l’app", value: analytics.summary.app_installations ?? 0 },
                 { label: "Abonnés Push actifs", value: analytics.summary.push_subscribers_active ?? "—" },
                 { label: "Lectures commencées", value: analytics.summary.readings_started },
                 { label: "Taux de complétion", value: formatRate(analytics.summary.completion_rate) },
