@@ -706,35 +706,53 @@ export default function MinimalStorefront() {
           </div>
         )}
 
-        {/* 4.0. Mémento Python gratuit (160 fonctions en ligne, sans PDF) */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-[0_2px_14px_rgba(11,37,69,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0B2545] text-emerald-300">
-              <Code2 size={20} />
-            </span>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#008b58]">
-                  Gratuit · En ligne
-                </span>
-                <span className="text-[11px] font-semibold text-slate-400">
-                  8 bibliothèques · 160 fonctions
-                </span>
+        {/* 4.0. Hub Mémentos & Feuilles de route gratuits (100 % en ligne, sans PDF) */}
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-[0_2px_14px_rgba(11,37,69,0.05)] space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0B2545] text-emerald-300">
+                <Code2 size={20} />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#008b58]">
+                    Gratuit · 100 % en ligne
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-400">
+                    4 feuilles de route interactives
+                  </span>
+                </div>
+                <h3 className="mt-1 text-base font-extrabold text-[#0B2545]">
+                  Mémentos &amp; Feuilles de route Data, Stats &amp; IA
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Python (160 fonctions), Data Analyst 2027 (Excel, SQL, Power BI, KPIs métier), Statistiques et AI Engineering 2027.
+                </p>
               </div>
-              <h3 className="mt-1 text-base font-extrabold text-[#0B2545]">
-                Mémento Python Data, Statistiques, ML &amp; IA
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-600">
-                NumPy, Pandas, Matplotlib, Seaborn, SciPy, Statsmodels, Scikit-learn et TensorFlow avec exemples copiables et suivi de maîtrise.
-              </p>
             </div>
+            <Link
+              href="/mementos"
+              className="shrink-0 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#0B2545] px-5 py-2 text-xs font-bold text-white hover:bg-[#00a86b] transition whitespace-nowrap"
+            >
+              Ouvrir le Hub <ArrowRight size={14} />
+            </Link>
           </div>
-          <Link
-            href="/memento-python"
-            className="shrink-0 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#0B2545] px-5 py-2 text-xs font-bold text-white hover:bg-[#00a86b] transition whitespace-nowrap"
-          >
-            Ouvrir le mémento <ArrowRight size={14} />
-          </Link>
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+            {[
+              { label: "Python (160 fonctions)", href: "/memento-python" },
+              { label: "Data Analyst 2027", href: "/memento-data-analyst" },
+              { label: "Statistiques", href: "/memento-statistiques" },
+              { label: "AI Engineering 2027", href: "/memento-ai-engineering" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-full border border-slate-200 bg-[#F4F7FA] px-3 py-1 text-[11px] font-bold text-[#0B2545] hover:border-[#00a86b] hover:bg-emerald-50 hover:text-[#008b58] transition"
+              >
+                {item.label} →
+              </Link>
+            ))}
+          </div>
         </section>
 
         {/* 4.1. Livre numérique KORYXA (produit distinct des formations) */}

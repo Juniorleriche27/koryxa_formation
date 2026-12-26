@@ -35,10 +35,10 @@ export default function MementoPythonPage() {
               <Code2 size={13} /> Mémento 100 % Offert
             </span>
             <Link
-              href="/"
+              href="/mementos"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-[#008b58] transition"
             >
-              <ArrowLeft size={14} /> Retour au catalogue
+              <ArrowLeft size={14} /> Tous les mémentos
             </Link>
           </div>
         </div>
