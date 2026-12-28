@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Database, Loader2, Play, RotateCcw, Table2 } from "lucide-react";
 
 type SqlPyodideRuntime = {
@@ -19,10 +19,10 @@ const PYODIDE_INDEX_URL = "/pyodide/";
 
 const TABLES = [
   { name: "regions", desc: "4 régions" },
-  { name: "produits", desc: "5 produits" },
-  { name: "clients", desc: "Portefeuille" },
-  { name: "ventes", desc: "Transactions" },
-  { name: "objectifs", desc: "Objectifs CA" },
+  { name: "produits", desc: "6 produits" },
+  { name: "clients", desc: "40 clients" },
+  { name: "ventes", desc: "120 ventes" },
+  { name: "objectifs", desc: "12 mois" },
 ];
 
 function getPresetsForModule(moduleOrder: number): Array<{ label: string; sql: string }> {
@@ -43,6 +43,46 @@ function getPresetsForModule(moduleOrder: number): Array<{ label: string; sql: s
       {
         label: "4. Compter les ventes",
         sql: "SELECT COUNT(*) AS nb_total_ventes\nFROM ventes;",
+      },
+    ];
+  }
+  if (moduleOrder === 1) {
+    return [
+      {
+        label: "1. PME & Grands comptes (R01/R02)",
+        sql: "SELECT code_client, client, segment, code_region\nFROM clients\nWHERE segment IN ('PME', 'Grand compte')\n  AND code_region IN ('R01', 'R02')\nORDER BY segment ASC, client ASC;",
+      },
+      {
+        label: "2. Ventes Janvier (qté ≥ 4)",
+        sql: "SELECT id_vente, date_vente, code_produit, quantite, canal\nFROM ventes\nWHERE date_vente BETWEEN '2026-01-01' AND '2026-01-31'\n  AND quantite >= 4\nORDER BY date_vente ASC;",
+      },
+      {
+        label: "3. Canaux distincts",
+        sql: "SELECT DISTINCT canal\nFROM ventes\nORDER BY canal ASC;",
+      },
+      {
+        label: "4. Contrôle NULL & LIKE",
+        sql: "SELECT code_client, client, email\nFROM clients\nWHERE client LIKE '%01%'\n  AND email IS NOT NULL\nORDER BY code_client;",
+      },
+    ];
+  }
+  if (moduleOrder === 2) {
+    return [
+      {
+        label: "1. Statut de marge (CASE)",
+        sql: "SELECT\n  v.id_vente,\n  v.date_vente,\n  p.produit,\n  v.quantite,\n  (v.quantite * p.prix_unitaire) AS chiffre_affaires,\n  (v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge,\n  ROUND(((v.quantite * (p.prix_unitaire - p.cout_unitaire)) * 100.0) / NULLIF(v.quantite * p.prix_unitaire, 0), 1) AS taux_marge_pct,\n  CASE\n    WHEN v.quantite * (p.prix_unitaire - p.cout_unitaire) >= 300000 THEN 'Fort'\n    WHEN v.quantite * (p.prix_unitaire - p.cout_unitaire) >= 150000 THEN 'Moyen'\n    ELSE 'Faible'\n  END AS statut_marge\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nORDER BY marge DESC, v.id_vente\nLIMIT 10;",
+      },
+      {
+        label: "2. Répartition Fort / Moyen / Faible",
+        sql: "SELECT\n  CASE\n    WHEN v.quantite * (p.prix_unitaire - p.cout_unitaire) >= 300000 THEN 'Fort'\n    WHEN v.quantite * (p.prix_unitaire - p.cout_unitaire) >= 150000 THEN 'Moyen'\n    ELSE 'Faible'\n  END AS statut_marge,\n  COUNT(*) AS nb_ventes\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nGROUP BY statut_marge\nORDER BY nb_ventes DESC;",
+      },
+      {
+        label: "3. Nettoyage CRM (COALESCE & SPLIT_PART)",
+        sql: "SELECT\n  code_client,\n  CONCAT(client, ' - ', segment) AS libelle_client,\n  COALESCE(LOWER(TRIM(email)), 'Email non renseigné') AS email_propre,\n  SPLIT_PART(LOWER(TRIM(email)), '@', 2) AS domaine_email\nFROM clients\nORDER BY code_client\nLIMIT 10;",
+      },
+      {
+        label: "4. Dates (DATE_TRUNC & EXTRACT)",
+        sql: "SELECT\n  id_vente,\n  date_vente,\n  DATE_TRUNC('month', date_vente) AS mois_vente,\n  EXTRACT(YEAR FROM date_vente) AS annee,\n  EXTRACT(MONTH FROM date_vente) AS mois_num\nFROM ventes\nORDER BY date_vente\nLIMIT 10;",
       },
     ];
   }
@@ -189,15 +229,87 @@ _load_csv(${JSON.stringify(ventesCsv)}, "ventes", int_cols={"quantite"})
 _load_csv(${JSON.stringify(objectifsCsv)}, "objectifs", numeric_cols={"objectif_ca"})
 _koryxa_conn.commit()
 
+# Fonctions de compatibilité PostgreSQL pour le Laboratoire SQL navigateur
+def _pg_date_trunc(part, val):
+    if val is None:
+        return None
+    s = str(val).strip()
+    p = (part or "").strip().lower()
+    if p == "month" and len(s) >= 7:
+        return s[:7] + "-01"
+    if p == "year" and len(s) >= 4:
+        return s[:4] + "-01-01"
+    if p == "day" and len(s) >= 10:
+        return s[:10]
+    return s
+
+def _pg_split_part(val, delim, pos):
+    if val is None or delim is None or pos is None:
+        return None
+    parts = str(val).split(str(delim))
+    idx = int(pos) - 1
+    if 0 <= idx < len(parts):
+        return parts[idx]
+    return ""
+
+def _pg_concat(*args):
+    return "".join("" if a is None else str(a) for a in args)
+
+def _pg_left(val, n):
+    if val is None or n is None:
+        return None
+    return str(val)[: max(0, int(n))]
+
+def _pg_right(val, n):
+    if val is None or n is None:
+        return None
+    k = max(0, int(n))
+    return "" if k == 0 else str(val)[-k:]
+
+def _pg_initcap(val):
+    return None if val is None else str(val).title()
+
+def _pg_to_char(val, fmt):
+    if val is None:
+        return None
+    s = str(val).strip()
+    f = (fmt or "").strip().upper()
+    if f == "YYYY-MM" and len(s) >= 7:
+        return s[:7]
+    if f == "DD/MM/YYYY" and len(s) >= 10:
+        return f"{s[8:10]}/{s[5:7]}/{s[0:4]}"
+    return s
+
+_koryxa_conn.create_function("DATE_TRUNC", 2, _pg_date_trunc)
+_koryxa_conn.create_function("SPLIT_PART", 3, _pg_split_part)
+_koryxa_conn.create_function("CONCAT", -1, _pg_concat)
+_koryxa_conn.create_function("LEFT", 2, _pg_left)
+_koryxa_conn.create_function("RIGHT", 2, _pg_right)
+_koryxa_conn.create_function("INITCAP", 1, _pg_initcap)
+_koryxa_conn.create_function("TO_CHAR", 2, _pg_to_char)
+
+def _rewrite_extract(match):
+    field = match.group(1).strip().upper()
+    expr = match.group(2).strip()
+    fmt_map = {"YEAR": "%Y", "MONTH": "%m", "DAY": "%d", "DOW": "%w"}
+    if field == "QUARTER":
+        return f"((CAST(strftime('%m', {expr}) AS INTEGER) - 1) / 3 + 1)"
+    fmt = fmt_map.get(field)
+    if not fmt:
+        return match.group(0)
+    return f"CAST(strftime('{fmt}', {expr}) AS INTEGER)"
+
 def _run_koryxa_sql(raw_sql):
     cleaned = raw_sql.strip()
     if not cleaned:
         return json.dumps({"error": "Écris une requête SQL avant d'exécuter."})
-    # Compatibilité légère avec le préfixe de schéma PostgreSQL formation_sql.
+    # Compatibilité légère avec le préfixe de schéma et la syntaxe PostgreSQL
     cleaned = re.sub(r"\\bformation_sql\\.", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\\bSET\\s+search_path[^;]*;?", "", cleaned, flags=re.IGNORECASE).strip()
-    cleaned = re.sub(r"::(numeric|integer|int|float|real|text)\\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"::(numeric|integer|int|float|real|text|date)\\b", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\\bILIKE\\b", "LIKE", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\\bEXTRACT\\s*\\(\\s*(YEAR|MONTH|DAY|DOW|QUARTER)\\s+FROM\\s+([^)]+)\\)", _rewrite_extract, cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\\bNULLS\\s+(FIRST|LAST)\\b", "", cleaned, flags=re.IGNORECASE)
     cur = _koryxa_conn.cursor()
     try:
         cur.execute(cleaned)
@@ -226,6 +338,14 @@ def _run_koryxa_sql(raw_sql):
 export default function SqlInteractiveLab({ moduleOrder }: { moduleOrder: number }) {
   const presets = getPresetsForModule(moduleOrder);
   const [sql, setSql] = useState(presets[0].sql);
+
+  useEffect(() => {
+    setSql(getPresetsForModule(moduleOrder)[0].sql);
+    setColumns([]);
+    setRows([]);
+    setError(null);
+    setInfoMessage(null);
+  }, [moduleOrder]);
   const [running, setRunning] = useState(false);
   const [engineReady, setEngineReady] = useState(false);
   const [columns, setColumns] = useState<string[]>([]);
