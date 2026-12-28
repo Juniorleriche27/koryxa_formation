@@ -206,6 +206,66 @@ function getPresetsForModule(moduleOrder: number): Array<{ label: string; sql: s
       },
     ];
   }
+  if (moduleOrder === 9) {
+    return [
+      {
+        label: "1. Transaction INSERT + UPDATE + ROLLBACK",
+        sql: "BEGIN;\nINSERT INTO produits (code_produit, produit, categorie, prix_unitaire, cout_unitaire)\nVALUES ('P999', 'Webcam HD Test', 'Accessoires', 45000, 28000);\n\nUPDATE produits\nSET prix_unitaire = 49000\nWHERE code_produit = 'P999'\nRETURNING code_produit, produit, prix_unitaire, cout_unitaire;\n\nROLLBACK;",
+      },
+      {
+        label: "2. Vérifier intégrité après ROLLBACK",
+        sql: "SELECT COUNT(*) AS nb_produits_actuels, MIN(prix_unitaire) AS prix_min, MAX(prix_unitaire) AS prix_max\nFROM produits;",
+      },
+      {
+        label: "3. Test DELETE RETURNING + ROLLBACK",
+        sql: "BEGIN;\nINSERT INTO produits (code_produit, produit, categorie, prix_unitaire, cout_unitaire)\nVALUES ('P999', 'Webcam HD Test', 'Accessoires', 45000, 28000);\n\nDELETE FROM produits\nWHERE code_produit = 'P999'\nRETURNING code_produit, produit, prix_unitaire;\n\nROLLBACK;",
+      },
+      {
+        label: "4. Tester le blocage CHECK (prix négatif)",
+        sql: "-- Cette insertion doit être BLOQUÉE par CHECK (prix_unitaire >= 0) !\nINSERT INTO produits (code_produit, produit, categorie, prix_unitaire, cout_unitaire)\nVALUES ('P998', 'Produit Invalide', 'Test', -5000, 1000);",
+      },
+    ];
+  }
+  if (moduleOrder === 10) {
+    return [
+      {
+        label: "1. Plan EXPLAIN AVANT index (SCAN)",
+        sql: "DROP INDEX IF EXISTS idx_ventes_client_date;\n\nEXPLAIN\nSELECT id_vente, date_vente, code_produit, quantite\nFROM ventes\nWHERE code_client = 'C010'\n  AND date_vente >= '2026-02-01';",
+      },
+      {
+        label: "2. Créer index composite + EXPLAIN APRÈS",
+        sql: "CREATE INDEX IF NOT EXISTS idx_ventes_client_date\n  ON ventes (code_client, date_vente);\n\nEXPLAIN\nSELECT id_vente, date_vente, code_produit, quantite\nFROM ventes\nWHERE code_client = 'C010'\n  AND date_vente >= '2026-02-01';",
+      },
+      {
+        label: "3. Filtre date indexé (plage directe)",
+        sql: "CREATE INDEX IF NOT EXISTS idx_ventes_date ON ventes (date_vente);\n\nEXPLAIN\nSELECT id_vente, date_vente, quantite\nFROM ventes\nWHERE date_vente >= '2026-01-01'\n  AND date_vente < '2026-02-01';",
+      },
+      {
+        label: "4. Filtre qui casse l'index (EXTRACT)",
+        sql: "CREATE INDEX IF NOT EXISTS idx_ventes_date ON ventes (date_vente);\n\nEXPLAIN\nSELECT id_vente, date_vente, quantite\nFROM ventes\nWHERE EXTRACT(MONTH FROM date_vente) = 1;",
+      },
+    ];
+  }
+  if (moduleOrder === 11) {
+    return [
+      {
+        label: "1. Créer la vue v_ventes_power_bi",
+        sql: "CREATE OR REPLACE VIEW v_ventes_power_bi AS\nSELECT\n  v.id_vente, v.date_vente,\n  DATE_TRUNC('month', v.date_vente) AS mois_vente,\n  EXTRACT(YEAR FROM v.date_vente) AS annee,\n  EXTRACT(MONTH FROM v.date_vente) AS mois_num,\n  v.canal, v.quantite,\n  p.code_produit, p.produit, p.categorie, p.prix_unitaire, p.cout_unitaire,\n  (v.quantite * p.prix_unitaire) AS chiffre_affaires,\n  (v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge,\n  CASE\n    WHEN v.quantite * (p.prix_unitaire - p.cout_unitaire) >= 300000 THEN 'Fort'\n    WHEN v.quantite * (p.prix_unitaire - p.cout_unitaire) >= 150000 THEN 'Moyen'\n    ELSE 'Faible'\n  END AS statut_marge,\n  c.code_client, c.client, c.segment,\n  r.code_region, r.region, r.responsable\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c  ON c.code_client  = v.code_client\nINNER JOIN regions r  ON r.code_region  = c.code_region;\n\nSELECT id_vente, mois_vente, produit, region, chiffre_affaires, marge, statut_marge\nFROM v_ventes_power_bi\nORDER BY date_vente, id_vente\nLIMIT 10;",
+      },
+      {
+        label: "2. Réconciliation SQL ↔ Power BI",
+        sql: "CREATE OR REPLACE VIEW v_ventes_power_bi AS\nSELECT\n  v.id_vente, v.code_client, v.quantite,\n  (v.quantite * p.prix_unitaire) AS chiffre_affaires,\n  (v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c  ON c.code_client  = v.code_client\nINNER JOIN regions r  ON r.code_region  = c.code_region;\n\nSELECT\n  COUNT(*) AS nb_ventes_ref,\n  COUNT(DISTINCT code_client) AS clients_actifs_ref,\n  SUM(quantite) AS qte_totale_ref,\n  SUM(chiffre_affaires) AS ca_total_ref,\n  SUM(marge) AS marge_totale_ref,\n  ROUND((SUM(marge) * 100.0) / NULLIF(SUM(chiffre_affaires), 0), 1) AS taux_marge_pct_ref\nFROM v_ventes_power_bi;",
+      },
+      {
+        label: "3. Synthèse Direction : Part % par canal",
+        sql: "WITH par_canal AS (\n  SELECT\n    v.canal,\n    COUNT(*) AS nb_ventes,\n    SUM(v.quantite * p.prix_unitaire) AS ca_canal,\n    SUM(v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge_canal\n  FROM ventes v\n  INNER JOIN produits p ON p.code_produit = v.code_produit\n  GROUP BY v.canal\n)\nSELECT\n  canal,\n  nb_ventes,\n  ca_canal,\n  marge_canal,\n  ROUND((ca_canal * 100.0) / NULLIF(SUM(ca_canal) OVER (), 0), 1) AS part_ca_pct\nFROM par_canal\nORDER BY ca_canal DESC;",
+      },
+      {
+        label: "4. Constat Recommandation 1 (produits dormants)",
+        sql: "SELECT\n  p.code_produit,\n  p.produit,\n  p.categorie,\n  p.prix_unitaire,\n  ROUND(((p.prix_unitaire - p.cout_unitaire) * 100.0) / NULLIF(p.prix_unitaire, 0), 1) AS taux_marge_pct,\n  COUNT(v.id_vente) AS nb_ventes\nFROM produits p\nLEFT JOIN ventes v ON v.code_produit = p.code_produit\nGROUP BY p.code_produit, p.produit, p.categorie, p.prix_unitaire, p.cout_unitaire\nORDER BY nb_ventes ASC, taux_marge_pct DESC;",
+      },
+    ];
+  }
   return [
     {
       label: "Explorer produits",
@@ -283,11 +343,12 @@ async function getInitializedSqlRuntime(): Promise<SqlPyodideRuntime> {
     const setupPy = `
 import sqlite3, csv, io, json, re
 
-_koryxa_conn = sqlite3.connect(":memory:")
+_koryxa_conn = sqlite3.connect(":memory:", isolation_level=None)
 _koryxa_conn.row_factory = sqlite3.Row
 _cur = _koryxa_conn.cursor()
 
 _cur.executescript("""
+PRAGMA foreign_keys = ON;
 CREATE TABLE regions (
   code_region TEXT PRIMARY KEY,
   region TEXT NOT NULL,
@@ -297,8 +358,8 @@ CREATE TABLE produits (
   code_produit TEXT PRIMARY KEY,
   produit TEXT NOT NULL,
   categorie TEXT NOT NULL,
-  prix_unitaire REAL NOT NULL,
-  cout_unitaire REAL NOT NULL
+  prix_unitaire REAL NOT NULL CHECK (prix_unitaire >= 0),
+  cout_unitaire REAL NOT NULL CHECK (cout_unitaire >= 0)
 );
 CREATE TABLE clients (
   code_client TEXT PRIMARY KEY,
@@ -312,12 +373,12 @@ CREATE TABLE ventes (
   date_vente TEXT NOT NULL,
   code_produit TEXT NOT NULL REFERENCES produits(code_produit),
   code_client TEXT NOT NULL REFERENCES clients(code_client),
-  quantite INTEGER NOT NULL,
+  quantite INTEGER NOT NULL CHECK (quantite > 0),
   canal TEXT NOT NULL
 );
 CREATE TABLE objectifs (
   mois TEXT PRIMARY KEY,
-  objectif_ca REAL NOT NULL
+  objectif_ca REAL NOT NULL CHECK (objectif_ca >= 0)
 );
 """)
 
@@ -483,24 +544,28 @@ def _run_koryxa_sql(raw_sql):
     last_cols = []
     last_rows = []
     last_rowcount = 0
-    has_explicit_tx = any(re.match(r"^(BEGIN|ROLLBACK|COMMIT)\\b", s.strip(), flags=re.IGNORECASE) for s in stmts)
     try:
         for stmt in stmts:
-            cur.execute(stmt)
+            # Traduction EXPLAIN / EXPLAIN ANALYZE (PostgreSQL) -> EXPLAIN QUERY PLAN (Labo navigateur)
+            exec_stmt = re.sub(
+                r"^EXPLAIN\\s+(?:ANALYZE\\s+)?(?!QUERY\\s+PLAN\\b)",
+                "EXPLAIN QUERY PLAN ",
+                stmt.strip(),
+                flags=re.IGNORECASE,
+            )
+            cur.execute(exec_stmt)
             if cur.description:
                 last_cols = [d[0] for d in cur.description]
                 last_rows = [list(r) for r in cur.fetchmany(200)]
             else:
                 last_rowcount = cur.rowcount
-        if not has_explicit_tx:
-            _koryxa_conn.commit()
         if last_cols:
             return json.dumps({"columns": last_cols, "rows": last_rows, "truncated": len(last_rows) == 200})
         return json.dumps({"columns": [], "rows": [], "message": f"Requête exécutée ({max(0, last_rowcount)} ligne(s) affectée(s))."})
     except Exception as exc:
-        if not has_explicit_tx:
+        if _koryxa_conn.in_transaction:
             try:
-                _koryxa_conn.rollback()
+                _koryxa_conn.execute("ROLLBACK")
             except Exception:
                 pass
         return json.dumps({"error": str(exc)})
