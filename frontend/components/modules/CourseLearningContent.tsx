@@ -849,27 +849,29 @@ export default function CourseLearningContent({
         </div>
       )}
 
-      {/* BARRE DE NAVIGATION DU TUNNEL (Précédent / Suivant) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-2xs">
+      {/* BARRE DE NAVIGATION DU TUNNEL FIXE EN BAS (sticky pendant le scroll) */}
+      <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-md px-4 py-3 shadow-[0_10px_30px_rgba(11,37,69,0.12)]">
         {prevStep ? (
           <button
             type="button"
             onClick={() => goToStep(prevStep.id)}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition"
           >
             <ArrowLeft size={15} /> {prevStep.shortLabel}
           </button>
         ) : (
-          <span className="text-xs font-semibold text-slate-400">
-            Étape {currentIndex + 1} / {steps.length}
-          </span>
+          <span className="text-xs font-semibold text-slate-400">Début du module</span>
         )}
+
+        <span className="hidden sm:inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">
+          Étape {currentIndex + 1} / {steps.length}
+        </span>
 
         {nextStep ? (
           <button
             type="button"
             onClick={() => goToStep(nextStep.id)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#00a86b] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
+            className="inline-flex items-center gap-2 rounded-full bg-[#00a86b] px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
           >
             {nextStep.kind === "lab" && <Database size={15} />}
             {nextStep.kind === "quiz" && <Brain size={15} />}
@@ -879,13 +881,13 @@ export default function CourseLearningContent({
         ) : completed && nextModuleHref ? (
           <Link
             href={nextModuleHref}
-            className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#00a86b] transition"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#00a86b] transition"
           >
             Module suivant <ArrowRight size={15} />
           </Link>
         ) : (
           <span className="text-xs font-bold text-[#008b58]">
-            Valide le QCM (≥ {passScore}/20) pour débloquer la suite
+            Valide le QCM (≥ {passScore}/20) pour la suite
           </span>
         )}
       </div>
