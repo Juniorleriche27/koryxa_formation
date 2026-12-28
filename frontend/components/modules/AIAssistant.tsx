@@ -56,8 +56,8 @@ export default function AIAssistant({ moduleId, moduleTitle }: AIAssistantProps)
         whileTap={{ scale: 0.95 }}
         animate={{ boxShadow: ["0 0 10px #3b82f6", "0 0 25px #3b82f6", "0 0 10px #3b82f6"] }}
         transition={{ boxShadow: { duration: 2, repeat: Infinity } }}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 bg-gradient-to-br from-blue-600 to-cyan-500 text-white rounded-full p-3 sm:p-4 shadow-xl"
-        title="Assistant IA"
+        className="fixed bottom-[136px] right-3 md:bottom-[84px] md:right-5 z-[55] bg-gradient-to-br from-blue-600 to-cyan-500 text-white rounded-full p-3.5 shadow-xl"
+        title="Tuteur IA du module"
       >
         <MessageSquare size={22} />
       </motion.button>
@@ -69,7 +69,7 @@ export default function AIAssistant({ moduleId, moduleTitle }: AIAssistantProps)
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.95 }}
-            className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[380px] max-h-[70vh] sm:max-h-[560px] flex flex-col bg-[#0d1829] border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
+            className="fixed bottom-[196px] right-3 md:bottom-[146px] md:right-5 z-[56] w-[calc(100vw-1.5rem)] sm:w-[380px] max-h-[65vh] sm:max-h-[520px] flex flex-col bg-[#0d1829] border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-blue-600/20 to-cyan-600/10 border-b border-white/10">
