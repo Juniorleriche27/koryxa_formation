@@ -1,4 +1,4 @@
-import { Brain, CheckCircle2, CircleHelp, Flag, ListChecks, ShieldCheck } from "lucide-react";
+import { CheckCircle2, CircleHelp, Flag, ListChecks, ShieldCheck } from "lucide-react";
 
 const formats = [
   {
@@ -14,7 +14,7 @@ const formats = [
   {
     title: "Compréhension",
     description: "Expliquer le rôle d’un composant ou diagnostiquer une situation.",
-    icon: Brain,
+    icon: CircleHelp,
   },
   {
     title: "Mini-défi",
