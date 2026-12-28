@@ -490,7 +490,7 @@ export default function CourseLearningContent({
   const activeLesson = activeLessonIdx >= 0 ? lessons[activeLessonIdx] : null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-20">
       {/* Barre d'étapes du Tunnel (navigation directe 1 clic) */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-2 shadow-2xs">
         <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -851,47 +851,49 @@ export default function CourseLearningContent({
         </div>
       )}
 
-      {/* BARRE DE NAVIGATION DU TUNNEL FIXE EN BAS (sticky pendant le scroll) */}
-      <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-md px-4 py-3 shadow-[0_10px_30px_rgba(11,37,69,0.12)]">
-        {prevStep ? (
-          <button
-            type="button"
-            onClick={() => goToStep(prevStep.id)}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition"
-          >
-            <ArrowLeft size={15} /> {prevStep.shortLabel}
-          </button>
-        ) : (
-          <span className="text-xs font-semibold text-slate-400">Début du module</span>
-        )}
+      {/* BARRE DE NAVIGATION DU TUNNEL COLLÉE TOUT EN BAS DE L'ÉCRAN (bottom-0, zéro espace dessous) */}
+      <div className="fixed bottom-0 left-0 right-0 lg:left-72 xl:left-80 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(11,37,69,0.08)]">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          {prevStep ? (
+            <button
+              type="button"
+              onClick={() => goToStep(prevStep.id)}
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition"
+            >
+              <ArrowLeft size={15} /> {prevStep.shortLabel}
+            </button>
+          ) : (
+            <span className="text-xs font-semibold text-slate-400">Début du module</span>
+          )}
 
-        <span className="hidden sm:inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">
-          Étape {currentIndex + 1} / {steps.length}
-        </span>
-
-        {nextStep ? (
-          <button
-            type="button"
-            onClick={() => goToStep(nextStep.id)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#00a86b] px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
-          >
-            {nextStep.kind === "lab" && <Database size={15} />}
-            {nextStep.kind === "quiz" && <Brain size={15} />}
-            <span>Suivant : {nextStep.shortLabel}</span>
-            <ArrowRight size={15} />
-          </button>
-        ) : completed && nextModuleHref ? (
-          <Link
-            href={nextModuleHref}
-            className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#00a86b] transition"
-          >
-            Module suivant <ArrowRight size={15} />
-          </Link>
-        ) : (
-          <span className="text-xs font-bold text-[#008b58]">
-            Valide le QCM (≥ {passScore}/20) pour la suite
+          <span className="hidden sm:inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">
+            Étape {currentIndex + 1} / {steps.length}
           </span>
-        )}
+
+          {nextStep ? (
+            <button
+              type="button"
+              onClick={() => goToStep(nextStep.id)}
+              className="inline-flex items-center gap-2 rounded-full bg-[#00a86b] px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
+            >
+              {nextStep.kind === "lab" && <Database size={15} />}
+              {nextStep.kind === "quiz" && <Brain size={15} />}
+              <span>Suivant : {nextStep.shortLabel}</span>
+              <ArrowRight size={15} />
+            </button>
+          ) : completed && nextModuleHref ? (
+            <Link
+              href={nextModuleHref}
+              className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#00a86b] transition"
+            >
+              Module suivant <ArrowRight size={15} />
+            </Link>
+          ) : (
+            <span className="text-xs font-bold text-[#008b58]">
+              Valide le QCM (≥ {passScore}/20) pour la suite
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
