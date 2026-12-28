@@ -85,7 +85,7 @@ export default function ModulesPage() {
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-[#00a86b]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#008b58]">
                   {courseMeta.title}
                 </span>
-                <h1 className="mt-4 font-serif text-3xl sm:text-5xl font-bold tracking-tight text-slate-950">
+                <h1 className="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0B2545]">
                   Avancez dans l&apos;ordre, validez chaque étape.
                 </h1>
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">

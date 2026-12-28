@@ -76,7 +76,7 @@ export default function LearnerCourseContext({
 
           <nav aria-label="Navigation du parcours" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <Link
-              href={courseRoutes.dashboard(courseSlug)}
+              href="/dashboard"
               className={`inline-flex h-9 items-center gap-2 rounded-xl px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                 current === "overview"
                   ? "bg-[#00a86b] text-white shadow-xs"
@@ -84,11 +84,11 @@ export default function LearnerCourseContext({
               }`}
             >
               <LayoutDashboard size={14} />
-              <span>Tableau de bord</span>
+              <span>Mes formations</span>
             </Link>
             <Link
               href={courseRoutes.modules(courseSlug)}
-              aria-current={current === "overview" ? "page" : undefined}
+              aria-current={current === "module" ? "page" : undefined}
               className={`inline-flex h-9 items-center gap-2 rounded-xl px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                 current === "module"
                   ? "bg-[#00a86b] text-white shadow-xs"
