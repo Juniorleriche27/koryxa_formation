@@ -394,7 +394,7 @@ def load_docx_text(path: str, max_chars: int) -> str:
 
 class ChatMessage(BaseModel):
     role: str
-    message: str = Field(min_length=1, max_length=2000)
+    message: str = Field(min_length=1, max_length=12000)
 
     @field_validator("role")
     @classmethod
@@ -406,8 +406,8 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     module_id: str = Field(min_length=1, max_length=128)
-    question: str = Field(min_length=2, max_length=2000)
-    history: list[ChatMessage] = Field(default_factory=list, max_length=12)
+    question: str = Field(min_length=2, max_length=4000)
+    history: list[ChatMessage] = Field(default_factory=list, max_length=20)
     course_slug: Optional[str] = Field(default=None, max_length=100)
 
 
@@ -432,7 +432,7 @@ def chat(req: ChatRequest):
     messages: list[dict[str, str]] = [{"role": "system", "content": system}]
     for msg in req.history[-10:]:
         if msg.role in {"user", "assistant"}:
-            messages.append({"role": msg.role, "content": msg.message})
+            messages.append({"role": msg.role, "content": msg.message[:3000]})
     if not messages or messages[-1]["role"] != "user" or messages[-1]["content"].strip() != req.question.strip():
         messages.append({"role": "user", "content": req.question})
 

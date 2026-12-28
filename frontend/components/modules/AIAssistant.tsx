@@ -112,7 +112,11 @@ export default function AIAssistant({
     setLoading(true);
 
     try {
-      const res = await aiAPI.chat(moduleId, question, nextHistory.slice(-10), courseSlug);
+      const compactHistory = nextHistory.slice(-10).map((m) => ({
+        role: m.role,
+        message: m.message.slice(0, 1800),
+      }));
+      const res = await aiAPI.chat(moduleId, question.slice(0, 1900), compactHistory, courseSlug);
       const answer = String(res.data?.answer || "").trim() || "Je n'ai pas pu formuler de réponse. Réessaie.";
       setHistory((prev) => [...prev, { role: "assistant", message: answer }]);
     } catch (err) {
@@ -273,7 +277,7 @@ export default function AIAssistant({
             onKeyDown={handleKeyDown}
             placeholder="Pose une question sur ce module…"
             rows={2}
-            className="flex-1 resize-none bg-transparent px-2.5 py-1.5 text-xs sm:text-sm text-[#0B2545] placeholder:text-slate-400 focus:outline-none"
+            className="flex-1 resize-none border-0 bg-transparent px-2.5 py-1.5 text-xs sm:text-sm text-[#0B2545] placeholder:text-slate-400 outline-none focus:outline-none focus-visible:outline-none focus:ring-0"
           />
           <button
             type="button"
