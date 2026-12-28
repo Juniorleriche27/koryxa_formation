@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { contentAPI, getApiErrorMessage, validationAPI } from "@/lib/api";
 import QuizBlock from "@/components/modules/QuizBlock";
+import SqlInteractiveLab from "@/components/modules/SqlInteractiveLab";
 
 interface Lesson {
   id: string;
@@ -494,6 +495,9 @@ export default function CourseLearningContent({
           </div>
         </section>
       )}
+
+      {/* 1 bis. LABORATOIRE SQL INTERACTIF (pour SQL Data Analyst) */}
+      {courseSlug === "sql-data-analyst" && <SqlInteractiveLab moduleOrder={moduleOrder} />}
 
       {/* 2. EXERCICES DU MODULE */}
       {exercises.length > 0 && (
