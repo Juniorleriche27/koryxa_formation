@@ -285,39 +285,43 @@ export default function ModuleDetailPage() {
                 )}
               </div>
 
-              <h1 className="mt-5 max-w-4xl font-serif text-3xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+              <h1 className="mt-4 max-w-4xl text-2xl font-extrabold tracking-tight text-[#0B2545] sm:text-4xl leading-tight">
                 {module.title}
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
                 {module.description}
               </p>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4">
-                  <Clock className="mb-3 h-5 w-5 text-blue-600" />
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Durée</p>
-                  <p className="mt-1 font-bold text-slate-950">{module.duration}</p>
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4">
+                  <Clock className="mb-2 h-5 w-5 text-blue-600" />
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Durée</p>
+                  <p className="mt-1 text-sm font-extrabold text-[#0B2545]">{module.duration}</p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4">
-                  <BookOpen className="mb-3 h-5 w-5 text-emerald-600" />
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Cours</p>
-                  <p className="mt-1 font-bold text-slate-950">{cells.length || "—"} cellules</p>
+                <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4">
+                  <BookOpen className="mb-2 h-5 w-5 text-[#00a86b]" />
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Format</p>
+                  <p className="mt-1 text-sm font-extrabold text-[#0B2545]">
+                    {courseSlug === DEFAULT_COURSE_SLUG
+                      ? `${cells.length || "—"} cellules`
+                      : "Cours structuré & QCM"}
+                  </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4">
-                  <Layers3 className="mb-3 h-5 w-5 text-purple-600" />
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Ressources</p>
-                  <p className="mt-1 font-bold text-slate-950">{resourcesCount} éléments</p>
+                <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4">
+                  <Layers3 className="mb-2 h-5 w-5 text-indigo-600" />
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Ressources</p>
+                  <p className="mt-1 text-sm font-extrabold text-[#0B2545]">{resourcesCount} éléments</p>
                 </div>
               </div>
             </div>
 
-            <aside className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xl lg:sticky lg:top-24">
-              <div className="rounded-2xl bg-[#F4F7FA] border border-slate-200/80 p-4 text-slate-950">
-                <p className="flex items-center gap-2 text-sm font-black text-slate-900">
-                  <Sparkles size={16} className="text-[#00a86b]" />
+            <aside className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_2px_14px_rgba(11,37,69,0.06)] lg:sticky lg:top-24">
+              <div className="rounded-xl bg-[#F4F7FA] border border-slate-200/80 p-4 text-[#0B2545]">
+                <p className="flex items-center gap-2 text-sm font-extrabold text-[#0B2545]">
+                  <BookOpen size={16} className="text-[#00a86b]" />
                   Action recommandée
                 </p>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
+                <p className="mt-1.5 text-xs sm:text-sm leading-6 text-slate-600">
                   {isLocked
                     ? "Ce module est verrouillé. Valide d’abord le module précédent."
                     : completed
@@ -325,22 +329,22 @@ export default function ModuleDetailPage() {
                     : "Lis le cours, pratique, puis valide le QCM avec au moins 12/20."}
                 </p>
               </div>
-              <div className="mt-4 grid gap-3">
-                {!hasFallbackModuleZero && (
+              <div className="mt-3 grid gap-3">
+                {courseSlug === DEFAULT_COURSE_SLUG && !hasFallbackModuleZero && (
                   <a
                     href={downloadUrl}
                     download
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#00a86b] px-5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#008b58]"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-4 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#008b58]"
                   >
-                    <Download size={17} /> Télécharger .ipynb
+                    <Download size={16} /> Télécharger .ipynb
                   </a>
                 )}
-                <div className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4 text-sm text-slate-800">
-                  <p className="flex items-center gap-2 font-black text-slate-900">
+                <div className="rounded-xl border border-slate-200/80 bg-[#F4F7FA] p-4 text-sm text-slate-800">
+                  <p className="flex items-center gap-2 text-sm font-extrabold text-[#0B2545]">
                     {completed ? <CheckCircle2 size={16} className="text-[#00a86b]" /> : <Trophy size={16} className="text-amber-500" />}
                     Validation certifiante
                   </p>
-                  <p className="mt-2 leading-6 text-slate-600">
+                  <p className="mt-1.5 text-xs sm:text-sm leading-6 text-slate-600">
                     {completed
                       ? `QCM validé${moduleStatus?.quiz_best_score != null ? ` avec ${moduleStatus.quiz_best_score}/20` : ""}.`
                       : `QCM obligatoire : minimum ${moduleStatus?.quiz_pass_score || module.quiz_pass_score || 12}/20.`}

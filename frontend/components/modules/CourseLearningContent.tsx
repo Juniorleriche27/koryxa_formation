@@ -11,7 +11,6 @@ import {
   Download,
   FileCode,
   FlaskConical,
-  FolderKanban,
   Lightbulb,
   Loader2,
   Network,
@@ -177,16 +176,86 @@ const practicalResourcesByCourse: Record<string, Record<number, { title: string;
     6: { title: "Modélisation Schéma en Étoile DWH", href: "/resources/data-engineering-python-sql/starter/06_star_schema.sql" },
     7: { title: "Configuration Projet Transformations dbt", href: "/resources/data-engineering-python-sql/starter/07_dbt_project.yml" },
     8: { title: "Orchestration & DAG Apache Airflow", href: "/resources/data-engineering-python-sql/starter/08_airflow_dag.py" },
-    9: { title: "Stack Conteneurisée Docker Compose", href: "/resources/data-engineering-python-sql/starter/09_docker-compose.yml" },
+    9: { title: "Stack Conteneurisée Docker Compose", href: "/resources/data-engineering-python-sql/starter/09_docker_compose.yml" },
     10: { title: "Monitoring, Alerting & Observabilité", href: "/resources/data-engineering-python-sql/starter/10_observability.py" },
     11: { title: "Pipeline CI/CD & Tests Automatisés", href: "/resources/data-engineering-python-sql/starter/11_ci.yml" },
   },
 };
 
+function normalizeMarkdown(raw?: string): string {
+  if (!raw) return "";
+  return raw.replace(/\\n/g, "\n").trim();
+}
+
 function Markdown({ children }: { children?: string }) {
+  const normalized = normalizeMarkdown(children);
   return (
-    <div className="prose prose-invert max-w-none prose-headings:font-black prose-a:text-blue-300 prose-code:text-emerald-200">
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{children || ""}</ReactMarkdown>
+    <div className="space-y-3 text-sm sm:text-[15px] leading-7 text-slate-700">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          h1: ({ children: c }) => (
+            <h3 className="mt-5 mb-2 text-lg sm:text-xl font-extrabold text-[#0B2545] tracking-tight border-b border-slate-100 pb-2">
+              {c}
+            </h3>
+          ),
+          h2: ({ children: c }) => (
+            <h4 className="mt-5 mb-2 flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#0B2545]">
+              <span className="h-4 w-1 rounded-full bg-[#00a86b]" />
+              <span>{c}</span>
+            </h4>
+          ),
+          h3: ({ children: c }) => (
+            <h5 className="mt-4 mb-1.5 text-sm sm:text-base font-bold text-[#0B2545]">{c}</h5>
+          ),
+          p: ({ children: c }) => <p className="leading-7 text-slate-700">{c}</p>,
+          ul: ({ children: c }) => <ul className="list-disc pl-5 space-y-1.5 text-slate-700">{c}</ul>,
+          ol: ({ children: c }) => <ol className="list-decimal pl-5 space-y-1.5 text-slate-700">{c}</ol>,
+          li: ({ children: c }) => <li className="leading-6">{c}</li>,
+          strong: ({ children: c }) => <strong className="font-bold text-[#0B2545]">{c}</strong>,
+          a: ({ href, children: c }) => (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#008b58] underline underline-offset-2 hover:text-[#0B2545]"
+            >
+              {c}
+            </a>
+          ),
+          blockquote: ({ children: c }) => (
+            <blockquote className="my-3 rounded-r-xl border-l-4 border-[#00a86b] bg-emerald-50/70 px-4 py-3 text-slate-700">
+              {c}
+            </blockquote>
+          ),
+          pre: ({ children: c }) => (
+            <pre className="my-3 overflow-x-auto rounded-2xl bg-[#0B1528] p-4 text-xs sm:text-sm font-mono text-emerald-300 shadow-sm">
+              {c}
+            </pre>
+          ),
+          code: ({ className, children: c }) => {
+            const isBlock = Boolean(className);
+            if (isBlock) {
+              return <code className="font-mono text-emerald-300">{c}</code>;
+            }
+            return (
+              <code className="rounded-md bg-slate-100 border border-slate-200/80 px-1.5 py-0.5 font-mono text-[13px] font-semibold text-[#0B2545]">
+                {c}
+              </code>
+            );
+          },
+          table: ({ children: c }) => (
+            <div className="my-4 overflow-x-auto rounded-xl border border-slate-200">
+              <table className="w-full text-left text-xs sm:text-sm border-collapse">{c}</table>
+            </div>
+          ),
+          thead: ({ children: c }) => <thead className="bg-[#F4F7FA] text-[#0B2545]">{c}</thead>,
+          th: ({ children: c }) => <th className="border-b border-slate-200 px-3 py-2 font-bold">{c}</th>,
+          td: ({ children: c }) => <td className="border-b border-slate-100 px-3 py-2 text-slate-700">{c}</td>,
+        }}
+      >
+        {normalized}
+      </ReactMarkdown>
     </div>
   );
 }
@@ -303,7 +372,7 @@ export default function CourseLearningContent({
         submissionNotes || undefined,
         courseSlug
       );
-      setProjectMessage("Projet envoyé avec succès pour évaluation.");
+      setProjectMessage("Avancement enregistré et envoyé pour évaluation.");
       if (typeof window !== "undefined") {
         localStorage.removeItem(projectStorageKey);
       }
@@ -316,73 +385,103 @@ export default function CourseLearningContent({
 
   if (loading) {
     return (
-      <div className="flex items-center gap-3 rounded-3xl border border-white/10 bg-white/[0.05] p-6 text-slate-300">
-        <Loader2 className="animate-spin" /> Chargement du contenu pédagogique…
+      <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-6 text-slate-600 shadow-xs">
+        <Loader2 className="animate-spin text-[#00a86b]" size={20} />
+        <span className="text-sm font-semibold">Chargement du contenu pédagogique…</span>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-3xl border border-red-300/20 bg-red-500/10 p-6 text-red-100">
+      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm font-semibold text-rose-800">
         Impossible de charger ce module. {error}
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      {/* 1. LEÇONS DU MODULE */}
       {lessons.length > 0 && (
-        <section className="rounded-3xl border border-white/10 bg-white/[0.05] p-5 sm:p-7">
+        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
           <div className="flex items-center gap-3">
-            <BookOpenCheck className="text-blue-300" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#008b58]">
+              <BookOpenCheck size={20} />
+            </span>
             <div>
-              <p className="text-xs font-black uppercase tracking-[.16em] text-blue-200">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#008b58]">
                 Cours structuré
               </p>
-              <h2 className="text-2xl font-black text-white">Leçons du module</h2>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B2545] tracking-tight">
+                Leçons du module
+              </h2>
             </div>
           </div>
-          <div className="mt-6 space-y-3">
+
+          <div className="mt-5 space-y-3">
             {lessons.map((lesson) => {
               const open = openLesson === lesson.id;
               return (
                 <article
                   key={lesson.id}
-                  className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/30"
+                  className={`overflow-hidden rounded-2xl border transition ${
+                    open
+                      ? "border-[#00a86b]/40 bg-white shadow-sm"
+                      : "border-slate-200/80 bg-[#F8FAFC] hover:border-slate-300"
+                  }`}
                 >
                   <button
+                    type="button"
                     onClick={() => setOpenLesson(open ? null : lesson.id)}
-                    className="flex w-full items-start gap-4 p-5 text-left"
+                    className="flex w-full items-center gap-4 p-4 sm:p-5 text-left"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 font-black text-blue-200">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ${
+                        open ? "bg-[#0B2545] text-white" : "bg-white border border-slate-200 text-[#0B2545]"
+                      }`}
+                    >
                       {lesson.order_index}
                     </span>
-                    <span className="flex-1">
-                      <span className="block font-black text-white">{lesson.title}</span>
-                      <span className="mt-1 block text-sm text-slate-400">
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-sm sm:text-base font-extrabold text-[#0B2545]">
+                        {lesson.title}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-slate-500">
                         {lesson.summary} · {lesson.estimated_minutes} min
                       </span>
                     </span>
-                    {open ? <ChevronUp /> : <ChevronDown />}
+                    <span className="text-slate-400 shrink-0">
+                      {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                    </span>
                   </button>
+
                   {open && (
-                    <div className="border-t border-white/10 p-5 sm:p-7">
+                    <div className="border-t border-slate-100 bg-white p-5 sm:p-7 space-y-5">
                       {lesson.objectives?.length > 0 && (
-                        <div className="mb-6 rounded-2xl bg-blue-500/10 p-4">
-                          <p className="mb-2 font-black text-blue-100">Objectifs</p>
-                          <ul className="space-y-1 text-sm text-slate-200">
+                        <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4">
+                          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-blue-800">
+                            Objectifs de la leçon
+                          </p>
+                          <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
                             {lesson.objectives.map((o) => (
-                              <li key={o}>• {o}</li>
+                              <li key={o} className="flex items-start gap-2">
+                                <CheckCircle2 size={14} className="mt-1 shrink-0 text-[#00a86b]" />
+                                <span>{o}</span>
+                              </li>
                             ))}
                           </ul>
                         </div>
                       )}
+
                       <Markdown>{lesson.content_md}</Markdown>
+
                       {lesson.validation_prompt && (
-                        <div className="mt-6 rounded-2xl border border-emerald-300/20 bg-emerald-500/10 p-4">
-                          <p className="font-black text-emerald-100">Point de validation</p>
-                          <p className="mt-2 text-sm leading-6 text-slate-200">
+                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+                          <p className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
+                            Point de validation
+                          </p>
+                          <p className="mt-1.5 text-sm leading-6 text-slate-700">
                             {lesson.validation_prompt}
                           </p>
                         </div>
@@ -396,49 +495,69 @@ export default function CourseLearningContent({
         </section>
       )}
 
+      {/* 2. EXERCICES DU MODULE */}
       {exercises.length > 0 && (
-        <section className="rounded-3xl border border-white/10 bg-white/[0.05] p-5 sm:p-7">
+        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
           <div className="flex items-center gap-3">
-            <FlaskConical className="text-emerald-300" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+              <FlaskConical size={20} />
+            </span>
             <div>
-              <p className="text-xs font-black uppercase tracking-[.16em] text-emerald-200">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
                 Pratique appliquée
               </p>
-              <h2 className="text-2xl font-black text-white">Exercices du module</h2>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B2545] tracking-tight">
+                Exercices du module
+              </h2>
             </div>
           </div>
-          <div className="mt-6 space-y-4">
+
+          <div className="mt-5 space-y-4">
             {exercises.map((exercise) => (
               <div
                 key={exercise.id}
-                className="rounded-2xl border border-white/10 bg-slate-950/30 p-5 sm:p-6"
+                className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 sm:p-6"
               >
-                <h3 className="text-lg font-black text-white">{exercise.title}</h3>
+                <h3 className="text-base sm:text-lg font-extrabold text-[#0B2545]">
+                  {exercise.title}
+                </h3>
                 <div className="mt-3">
                   <Markdown>{exercise.brief_md}</Markdown>
                 </div>
+
                 {exercise.starter_files && exercise.starter_files.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {exercise.starter_files.map((file, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-bold text-slate-300"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0B2545]"
                       >
-                        <FileCode size={13} className="text-cyan-300" /> {file.name || "fichier"}
+                        <FileCode size={13} className="text-[#00a86b]" /> {file.name || file.path || "fichier"}
                       </span>
                     ))}
                   </div>
                 )}
+
+                {exercise.expected_result_md && (
+                  <div className="mt-4 rounded-xl border border-emerald-200/70 bg-white p-4">
+                    <p className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
+                      Résultat attendu
+                    </p>
+                    <Markdown>{exercise.expected_result_md}</Markdown>
+                  </div>
+                )}
+
                 {exercise.hints?.length > 0 && (
-                  <div className="mt-5">
+                  <div className="mt-4">
                     <button
+                      type="button"
                       onClick={() => setOpenHints(!openHints)}
-                      className="inline-flex items-center gap-2 text-xs font-bold text-amber-300 hover:text-amber-200"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition"
                     >
                       <Lightbulb size={14} /> {openHints ? "Masquer les indices" : "Afficher les indices"}
                     </button>
                     {openHints && (
-                      <ul className="mt-3 space-y-1 rounded-xl bg-amber-400/10 p-3 text-xs text-amber-100">
+                      <ul className="mt-3 space-y-1.5 rounded-xl border border-amber-200 bg-white p-4 text-xs sm:text-sm text-slate-700">
                         {exercise.hints.map((h, i) => (
                           <li key={i}>• {h}</li>
                         ))}
@@ -452,25 +571,36 @@ export default function CourseLearningContent({
         </section>
       )}
 
+      {/* 3. SUPPORTS THÉORIQUES */}
       {(moduleTheory.diagrams.length > 0 || moduleTheory.resources.length > 0) && (
-        <section className="rounded-3xl border border-white/10 bg-white/[0.05] p-5 sm:p-7">
+        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
           <div className="flex items-center gap-3">
-            <Network className="text-cyan-300" />
-            <h2 className="text-2xl font-black text-white">Supports théoriques</h2>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+              <Network size={20} />
+            </span>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
+                Références
+              </p>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B2545] tracking-tight">
+                Supports théoriques
+              </h2>
+            </div>
           </div>
+
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             {moduleTheory.diagrams.map((d) => (
-              <div key={d.id} className="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
-                <p className="font-black text-white">{d.title}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-300">{d.description}</p>
+              <div key={d.id} className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5">
+                <p className="text-base font-extrabold text-[#0B2545]">{d.title}</p>
+                <p className="mt-1.5 text-sm leading-6 text-slate-600">{d.description}</p>
               </div>
             ))}
             {moduleTheory.resources.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-white/10 bg-slate-950/30 p-5">
-                <p className="font-black text-white">{r.title}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-300">{r.summary}</p>
+              <div key={r.id} className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5">
+                <p className="text-base font-extrabold text-[#0B2545]">{r.title}</p>
+                <p className="mt-1.5 text-sm leading-6 text-slate-600">{r.summary}</p>
                 {r.content_md && (
-                  <div className="mt-4">
+                  <div className="mt-3 pt-3 border-t border-slate-200/70">
                     <Markdown>{r.content_md}</Markdown>
                   </div>
                 )}
@@ -480,79 +610,90 @@ export default function CourseLearningContent({
         </section>
       )}
 
+      {/* 4. RESSOURCE PRATIQUE DU MODULE */}
       {practicalResource && (
-        <section className="rounded-3xl border border-cyan-300/20 bg-cyan-500/10 p-5 sm:p-7">
+        <section className="rounded-3xl border border-emerald-200 bg-gradient-to-r from-[#0B2545] to-[#113A63] p-5 sm:p-6 text-white shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <FlaskConical className="text-cyan-200" />
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-300">
+                <FlaskConical size={20} />
+              </span>
               <div>
-                <p className="text-xs font-black uppercase tracking-[.16em] text-cyan-100">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                   Ressource pratique du module
                 </p>
-                <h2 className="text-xl font-black text-white">{practicalResource.title}</h2>
+                <h2 className="text-base sm:text-lg font-extrabold text-white">
+                  {practicalResource.title}
+                </h2>
               </div>
             </div>
             <a
               href={practicalResource.href}
               download
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-black text-slate-950 transition hover:bg-cyan-100"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00a86b] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#008b58] shrink-0"
             >
-              <Download size={16} /> Télécharger la ressource
+              <Download size={15} /> Télécharger la ressource
             </a>
           </div>
         </section>
       )}
 
+      {/* 5. JALON DU PROJET FINAL */}
       {milestone && (
-        <section className="rounded-3xl border border-amber-300/25 bg-amber-400/10 p-5 sm:p-7">
+        <section className="rounded-3xl border border-amber-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
           <div className="flex items-center gap-3">
-            <Target className="text-amber-300" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <Target size={20} />
+            </span>
             <div>
-              <p className="text-xs font-black uppercase tracking-[.16em] text-amber-200">
-                Jalon du Projet Final
+              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+                Jalon du projet final
               </p>
-              <h2 className="text-xl font-black text-white">{milestone.title}</h2>
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#0B2545]">
+                {milestone.title}
+              </h2>
             </div>
           </div>
-          <p className="mt-3 text-sm leading-6 text-slate-200">{milestone.description}</p>
-          <div className="mt-6 space-y-3">
+          <p className="mt-2.5 text-sm leading-6 text-slate-600">{milestone.description}</p>
+
+          <div className="mt-5 space-y-3">
             <input
               type="url"
               placeholder="URL du dépôt GitHub ou livrable (optionnel)"
               value={submissionUrl}
               onChange={(e) => handleUrlChange(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-amber-300"
+              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm text-[#0B2545] placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white transition"
             />
             <textarea
               placeholder="Notes ou explications sur votre avancement (optionnel)"
               value={submissionNotes}
               onChange={(e) => handleNotesChange(e.target.value)}
               rows={3}
-              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-amber-300"
+              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm text-[#0B2545] placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white transition"
             />
             <button
+              type="button"
               onClick={submitProject}
               disabled={submittingProject}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-black text-slate-950 transition hover:bg-amber-300 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-[#00a86b] disabled:opacity-50"
             >
-              {submittingProject ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
+              {submittingProject ? <Loader2 className="animate-spin" size={15} /> : <Send size={15} />}
               Enregistrer l&apos;avancement
             </button>
             {projectMessage && (
-              <p className="mt-2 text-xs font-bold text-amber-200">{projectMessage}</p>
+              <p className="text-xs font-bold text-[#008b58]">{projectMessage}</p>
             )}
           </div>
         </section>
       )}
 
-      <section className="mt-8">
-        <QuizBlock
-          moduleId={moduleId}
-          passScore={passScore}
-          isValidated={completed}
-          onValidated={onValidated}
-        />
-      </section>
+      {/* 6. QCM DE VALIDATION */}
+      <QuizBlock
+        moduleId={moduleId}
+        passScore={passScore}
+        isValidated={completed}
+        onValidated={onValidated}
+      />
     </div>
   );
 }
