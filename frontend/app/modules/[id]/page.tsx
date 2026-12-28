@@ -426,7 +426,7 @@ export default function ModuleDetailPage() {
                       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           <p className="text-xs font-black uppercase tracking-[0.18em] text-[#008b58]">Étape suivante débloquée</p>
-                          <h2 className="mt-2 font-serif text-2xl font-black tracking-tight text-slate-950">Continue vers le module {nextModuleStatus.order_index}</h2>
+                          <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">Continue vers le module {nextModuleStatus.order_index}</h2>
                           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-700">
                             {nextModuleStatus.title || "Le module suivant"} est maintenant disponible. Tu peux continuer sans revenir au tableau du parcours.
                           </p>
@@ -446,7 +446,7 @@ export default function ModuleDetailPage() {
                       <div className="mb-6 flex items-center justify-between gap-4">
                         <div>
                           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#008b58]">Compléments</p>
-                          <h2 className="mt-1 font-serif text-2xl font-black tracking-tight text-slate-950">Ressources du module</h2>
+                          <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950">Ressources du module</h2>
                         </div>
                       </div>
 
@@ -512,7 +512,7 @@ export default function ModuleDetailPage() {
                   {isModuleZero(module) && (
                     <section className="mt-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-md sm:p-8">
                       <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#008b58]">Ressources externes fiables</p>
-                      <h2 className="mt-1 font-serif text-2xl font-black tracking-tight text-slate-950">Pour installer, pratiquer et débloquer</h2>
+                      <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950">Pour installer, pratiquer et débloquer</h2>
                       <div className="mt-6 grid gap-3 md:grid-cols-2">
                         {moduleZeroResources.map((resource) => (
                           <a key={resource.url} href={resource.url} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-slate-200 bg-[#F4F7FA] p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-white hover:shadow-sm">
