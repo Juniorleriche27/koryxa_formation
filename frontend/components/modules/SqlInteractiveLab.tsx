@@ -3,14 +3,15 @@
 import { useCallback, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Database, Loader2, Play, RotateCcw, Table2 } from "lucide-react";
 
-type PyodideRuntime = {
+type SqlPyodideRuntime = {
+  loadPackage?: (packages: string | string[]) => Promise<void>;
   runPythonAsync: (code: string) => Promise<unknown>;
 };
 
-type SqlWindow = Window & {
-  loadPyodide?: (config?: { indexURL?: string }) => Promise<PyodideRuntime>;
-  __koryxaPyodidePromise?: Promise<PyodideRuntime>;
-  __koryxaSqlDbReady?: Promise<PyodideRuntime>;
+type SqlWindow = {
+  loadPyodide?: (config?: { indexURL?: string }) => Promise<SqlPyodideRuntime>;
+  __koryxaPyodidePromise?: Promise<SqlPyodideRuntime>;
+  __koryxaSqlDbReady?: Promise<SqlPyodideRuntime>;
 };
 
 const PYODIDE_LOADER_URL = "/pyodide/pyodide.js";
@@ -85,11 +86,11 @@ function loadScript(src: string): Promise<void> {
   });
 }
 
-async function getInitializedSqlRuntime(): Promise<PyodideRuntime> {
+async function getInitializedSqlRuntime(): Promise<SqlPyodideRuntime> {
   const win = window as unknown as SqlWindow;
   if (win.__koryxaSqlDbReady) return win.__koryxaSqlDbReady;
 
-  win.__koryxaSqlDbReady = (async () => {
+  const initPromise: Promise<SqlPyodideRuntime> = (async () => {
     if (!win.__koryxaPyodidePromise) {
       win.__koryxaPyodidePromise = (async () => {
         if (!win.loadPyodide) {
@@ -110,6 +111,14 @@ async function getInitializedSqlRuntime(): Promise<PyodideRuntime> {
       fetch("/resources/sql-data-analyst/ventes.csv").then((r) => r.text()),
       fetch("/resources/sql-data-analyst/objectifs.csv").then((r) => r.text()),
     ]);
+
+    if (pyodide.loadPackage) {
+      try {
+        await pyodide.loadPackage("sqlite3");
+      } catch {
+        await pyodide.loadPackage("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/sqlite3-1.0.0.zip");
+      }
+    }
 
     const setupPy = `
 import sqlite3, csv, io, json, re
@@ -206,11 +215,12 @@ def _run_koryxa_sql(raw_sql):
     return pyodide;
   })();
 
-  win.__koryxaSqlDbReady.catch(() => {
+  win.__koryxaSqlDbReady = initPromise;
+  initPromise.catch(() => {
     win.__koryxaSqlDbReady = undefined;
   });
 
-  return win.__koryxaSqlDbReady;
+  return initPromise;
 }
 
 export default function SqlInteractiveLab({ moduleOrder }: { moduleOrder: number }) {

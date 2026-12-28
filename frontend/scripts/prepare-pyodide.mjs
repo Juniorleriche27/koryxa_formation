@@ -24,4 +24,9 @@ for (const file of requiredFiles) {
   copyFileSync(source, destination);
 }
 
+const sqliteSource = resolve(root, "public/resources/sql-data-analyst/sqlite3-1.0.0.zip");
+if (existsSync(sqliteSource)) {
+  copyFileSync(sqliteSource, resolve(destinationDir, "sqlite3-1.0.0.zip"));
+}
+
 console.log(`Runtime Pyodide local préparé (${requiredFiles.length} fichiers): ${destinationDir}`);
