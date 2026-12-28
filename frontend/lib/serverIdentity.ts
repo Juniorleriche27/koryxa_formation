@@ -9,8 +9,13 @@ export async function resolveServerIdentity(): Promise<ResolvedServerIdentity | 
   try {
     const { userId } = auth();
     if (!userId) return null;
-    const user = await currentUser();
-    const email = user?.primaryEmailAddress?.emailAddress?.trim().toLowerCase() || "";
+    let email = "";
+    try {
+      const user = await currentUser();
+      email = user?.primaryEmailAddress?.emailAddress?.trim().toLowerCase() || "";
+    } catch {
+      email = "";
+    }
     return {
       identityUserId: userId,
       email,

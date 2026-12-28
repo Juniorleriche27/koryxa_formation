@@ -21,7 +21,7 @@ import {
   Target,
 } from "lucide-react";
 import { contentAPI, getApiErrorMessage, validationAPI } from "@/lib/api";
-import QuizBlock from "@/components/modules/QuizBlock";
+import QuizBlock, { type QuizResult } from "@/components/modules/QuizBlock";
 import SqlInteractiveLab from "@/components/modules/SqlInteractiveLab";
 
 export interface LearningStepItem {
@@ -278,6 +278,7 @@ export default function CourseLearningContent({
   moduleOrder,
   completed,
   passScore,
+  bestScore,
   onValidated,
   activeStepId,
   onSelectStep,
@@ -290,7 +291,8 @@ export default function CourseLearningContent({
   moduleOrder: number;
   completed: boolean;
   passScore: number;
-  onValidated: () => void;
+  bestScore?: number | null;
+  onValidated: (result?: QuizResult) => void;
   activeStepId?: string;
   onSelectStep?: (stepId: string) => void;
   onStepsReady?: (steps: LearningStepItem[]) => void;
@@ -828,26 +830,11 @@ export default function CourseLearningContent({
             moduleId={moduleId}
             passScore={passScore}
             isValidated={completed}
+            bestScore={bestScore}
+            nextModuleHref={nextModuleHref}
+            nextModuleTitle={nextModuleTitle}
             onValidated={onValidated}
           />
-          {completed && nextModuleHref && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6">
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
-                  Module validé !
-                </p>
-                <p className="mt-1 text-lg font-extrabold text-[#0B2545]">
-                  {nextModuleTitle || "Module suivant débloqué"}
-                </p>
-              </div>
-              <Link
-                href={nextModuleHref}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00a86b] px-6 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition shrink-0"
-              >
-                Passer au module suivant <ArrowRight size={16} />
-              </Link>
-            </div>
-          )}
         </div>
       )}
 

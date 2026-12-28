@@ -55,6 +55,7 @@ export async function proxyBackend(request: Request, path: string, init: Request
     status: response.status,
     headers: {
       "content-type": contentType,
+      "cache-control": "no-store, no-cache, must-revalidate",
     },
   });
 }

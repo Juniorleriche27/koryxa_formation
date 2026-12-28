@@ -206,8 +206,13 @@ def find_admin_grant(clerk_user_id: str) -> dict[str, Any] | None:
 
 
 def find_grant_by_id(access_id: str) -> dict[str, Any] | None:
-    response = service_client().table("formation_access_codes").select("*").eq("id", access_id).limit(1).execute()
-    return (response.data or [None])[0]
+    if not access_id:
+        return None
+    try:
+        response = service_client().table("formation_access_codes").select("*").eq("id", access_id).limit(1).execute()
+        return (response.data or [None])[0]
+    except Exception:
+        return None
 
 
 def grant_is_active(grant: dict[str, Any] | None) -> bool:
@@ -354,8 +359,11 @@ def find_or_create_identity_grant(
     }
 
     if existing:
-        response = client.table("formation_access_codes").update(common).eq("id", existing["id"]).execute()
-        return (response.data or [existing])[0]
+        try:
+            response = client.table("formation_access_codes").update(common).eq("id", existing["id"]).execute()
+            return (response.data or [existing])[0]
+        except Exception:
+            return existing
 
     payload = {
         **common,
@@ -364,10 +372,23 @@ def find_or_create_identity_grant(
         "max_uses": 1,
         "certificate_eligible_from": eligible_from,
     }
-    response = client.table("formation_access_codes").insert(payload).execute()
-    if not response.data:
-        raise HTTPException(status_code=502, detail="Impossible d'initialiser la session formation")
-    return response.data[0]
+    try:
+        response = client.table("formation_access_codes").insert(payload).execute()
+        if response.data:
+            return response.data[0]
+    except Exception:
+        pass
+
+    retry = (
+        client.table("formation_access_codes")
+        .select("*")
+        .eq("code_hash", deterministic_hash)
+        .limit(1)
+        .execute()
+    )
+    if retry.data:
+        return retry.data[0]
+    raise HTTPException(status_code=502, detail="Impossible d'initialiser la session formation")
 
 
 def get_internal_access_id(request: Request) -> str | None:
@@ -405,12 +426,17 @@ def _resolve_internal_identity_grant(request: Request) -> dict[str, Any] | None:
     if not profile and identity_email:
         res = (
             client.table("profiles")
-            .select("id,email,full_name")
+            .select("id,email,full_name,koryxa_identity_user_id")
             .ilike("email", identity_email)
             .limit(1)
             .execute()
         )
         profile = (res.data or [None])[0]
+        if profile and identity_user_id and not profile.get("koryxa_identity_user_id"):
+            try:
+                client.table("profiles").update({"koryxa_identity_user_id": identity_user_id}).eq("id", profile["id"]).execute()
+            except Exception:
+                pass
     if not profile:
         return None
 
@@ -676,6 +702,95 @@ def fetch_progress(access_id: str) -> list[dict[str, Any]]:
     return response.data or []
 
 
+def _related_access_ids_for_grant(grant: dict[str, Any]) -> list[str]:
+    primary_id = str(grant["id"])
+    ids = [primary_id]
+    email = str(grant.get("student_email") or grant.get("koryxa_admin_email") or "").strip().lower()
+    course_id = str(grant.get("course_id") or "").strip()
+    if email and course_id:
+        try:
+            res = (
+                service_client()
+                .table("formation_access_codes")
+                .select("id")
+                .eq("course_id", course_id)
+                .ilike("student_email", email)
+                .execute()
+            )
+            for row in res.data or []:
+                rid = str(row.get("id") or "")
+                if rid and rid not in ids:
+                    ids.append(rid)
+        except Exception:
+            pass
+    return ids
+
+
+def fetch_progress_by_module_for_grant(grant: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    client = service_client()
+    access_ids = _related_access_ids_for_grant(grant)
+    rows: list[dict[str, Any]] = []
+    try:
+        res = client.table("formation_module_progress").select("*").in_("access_code_id", access_ids).execute()
+        rows = res.data or []
+    except Exception:
+        rows = fetch_progress(str(grant["id"]))
+
+    merged: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        mid = str(row.get("module_id") or "")
+        if not mid:
+            continue
+        existing = merged.get(mid)
+        if not existing:
+            merged[mid] = dict(row)
+            continue
+        # Préférer toute validation acquise et le meilleur score
+        existing_val = is_validated(existing)
+        row_val = is_validated(row)
+        best_score = max(int(existing.get("quiz_best_score") or 0), int(row.get("quiz_best_score") or 0))
+        if row_val and not existing_val:
+            chosen = dict(row)
+        else:
+            chosen = dict(existing)
+        if best_score > 0:
+            chosen["quiz_best_score"] = best_score
+        if row_val or existing_val:
+            chosen["completed"] = True
+            chosen["status"] = "validated"
+            chosen["validated_at"] = chosen.get("validated_at") or row.get("validated_at") or existing.get("validated_at")
+            chosen["platform_points_awarded"] = max(
+                float(existing.get("platform_points_awarded") or 0),
+                float(row.get("platform_points_awarded") or 0),
+            )
+        merged[mid] = chosen
+
+    # Filet de sécurité : si une tentative QCM réussie existe dans formation_quiz_attempts,
+    # considérer le module validé même en cas de désynchronisation antérieure.
+    try:
+        attempts_res = (
+            client.table("formation_quiz_attempts")
+            .select("module_id,score,passed,created_at")
+            .in_("access_code_id", access_ids)
+            .eq("passed", True)
+            .execute()
+        )
+        for att in attempts_res.data or []:
+            mid = str(att.get("module_id") or "")
+            if not mid:
+                continue
+            cur = merged.get(mid) or {"module_id": mid}
+            cur["completed"] = True
+            cur["status"] = "validated"
+            cur["quiz_best_score"] = max(int(cur.get("quiz_best_score") or 0), int(att.get("score") or 0))
+            cur["validated_at"] = cur.get("validated_at") or att.get("created_at")
+            merged[mid] = cur
+    except Exception:
+        pass
+
+    return merged
+
+
 def is_validated(row: dict[str, Any] | None) -> bool:
     return bool(row and (row.get("completed") or row.get("status") == "validated"))
 
@@ -683,9 +798,8 @@ def is_validated(row: dict[str, Any] | None) -> bool:
 def ensure_module_accessible(grant: dict[str, Any], module: dict[str, Any]) -> None:
     if str(module.get("course_id")) != str(grant.get("course_id")):
         raise HTTPException(status_code=403, detail="Ce module n'appartient pas au parcours autorisé.")
-    access_id = str(grant["id"])
     modules = fetch_modules(str(grant["course_id"]))
-    progress = {row["module_id"]: row for row in fetch_progress(access_id)}
+    progress = fetch_progress_by_module_for_grant(grant)
     previous = next((item for item in modules if int(item.get("order_index", -1)) == int(module.get("order_index", 0)) - 1), None)
     if module.get("order_index") == 0:
         return
@@ -694,10 +808,11 @@ def ensure_module_accessible(grant: dict[str, Any], module: dict[str, Any]) -> N
 
 
 @router.get("/validation/modules/status")
-def modules_status(request: Request):
+def modules_status(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
     grant = get_session_grant(request)
     modules = fetch_modules(str(grant["course_id"]))
-    progress = {row["module_id"]: row for row in fetch_progress(grant["id"])}
+    progress = fetch_progress_by_module_for_grant(grant)
     result = []
     for module in modules:
         previous = next((item for item in modules if int(item.get("order_index", -1)) == int(module.get("order_index", 0)) - 1), None)
@@ -824,8 +939,7 @@ def compute_certification(access_id: str) -> dict[str, Any]:
     if not grant:
         raise HTTPException(status_code=404, detail="Accès formation introuvable")
     modules = fetch_modules(str(grant["course_id"]))
-    progress = fetch_progress(access_id)
-    progress_by_module = {row["module_id"]: row for row in progress}
+    progress_by_module = fetch_progress_by_module_for_grant(grant)
     required_modules = [module for module in modules if int(module.get("order_index", 0)) <= 6]
     modules_validated = 0
     platform_score = 0.0

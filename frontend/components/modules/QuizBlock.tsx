@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, Brain, CheckCircle2, Loader2, RefreshCw, Trophy, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, Brain, CheckCircle2, Loader2, RefreshCw, Trophy, XCircle } from "lucide-react";
 import { getApiErrorMessage, validationAPI } from "@/lib/api";
 
 interface QuizQuestion {
@@ -13,7 +14,7 @@ interface QuizQuestion {
   skill?: string;
 }
 
-interface QuizResult {
+export interface QuizResult {
   score: number;
   max_score: number;
   pass_score: number;
@@ -30,7 +31,10 @@ interface QuizBlockProps {
   moduleId: string;
   passScore?: number;
   isValidated?: boolean;
-  onValidated?: () => void;
+  bestScore?: number | null;
+  nextModuleHref?: string | null;
+  nextModuleTitle?: string | null;
+  onValidated?: (result?: QuizResult) => void;
 }
 
 const difficultyLabel = {
@@ -48,6 +52,9 @@ export default function QuizBlock({
   moduleId,
   passScore = 12,
   isValidated = false,
+  bestScore = null,
+  nextModuleHref = null,
+  nextModuleTitle = null,
   onValidated,
 }: QuizBlockProps) {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -82,7 +89,7 @@ export default function QuizBlock({
       const response = await validationAPI.submitQuiz(moduleId, answers);
       setResult(response.data);
       if (response.data?.module_validated) {
-        onValidated?.();
+        onValidated?.(response.data);
       }
     } catch (err) {
       setError(`Impossible de corriger le QCM. ${getApiErrorMessage(err)}`);
@@ -120,14 +127,56 @@ export default function QuizBlock({
       </div>
 
       {questions.length === 0 && !loading && !error && (
-        <button
-          type="button"
-          onClick={loadQuiz}
-          className="inline-flex items-center gap-2.5 rounded-full bg-[#00a86b] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#008b58] transition"
-        >
-          <Brain size={17} />
-          Commencer le QCM
-        </button>
+        isValidated ? (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-5 sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#00a86b] text-white shadow-xs">
+                  <Trophy size={22} />
+                </span>
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
+                    Déjà validé{typeof bestScore === "number" ? ` · Meilleur score : ${bestScore}/20` : ""}
+                  </p>
+                  <p className="mt-1 text-base font-extrabold text-[#0B2545]">
+                    Tu as déjà réussi ce QCM ! Le module suivant est débloqué.
+                  </p>
+                  {nextModuleTitle && (
+                    <p className="mt-0.5 text-xs font-medium text-slate-600">
+                      Suite disponible : {nextModuleTitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                {nextModuleHref && (
+                  <Link
+                    href={nextModuleHref}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#00a86b] px-5 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
+                  >
+                    Module suivant <ArrowRight size={15} />
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={loadQuiz}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-[#0B2545] hover:border-[#00a86b] transition"
+                >
+                  <RefreshCw size={13} /> Refaire pour réviser
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={loadQuiz}
+            className="inline-flex items-center gap-2.5 rounded-full bg-[#00a86b] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#008b58] transition"
+          >
+            <Brain size={17} />
+            Commencer le QCM
+          </button>
+        )
       )}
 
       {loading && (
@@ -253,13 +302,23 @@ export default function QuizBlock({
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={loadQuiz}
-                  className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-4 py-2 text-xs font-bold text-[#0B2545] hover:border-[#00a86b] transition"
-                >
-                  <RefreshCw size={13} /> {result.passed ? "Revoir le QCM" : "Refaire le QCM"}
-                </button>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                  {result.passed && nextModuleHref && (
+                    <Link
+                      href={nextModuleHref}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#00a86b] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
+                    >
+                      Passer au module suivant <ArrowRight size={15} />
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={loadQuiz}
+                    className="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-4 py-2 text-xs font-bold text-[#0B2545] hover:border-[#00a86b] transition"
+                  >
+                    <RefreshCw size={13} /> {result.passed ? "Revoir le QCM" : "Refaire le QCM"}
+                  </button>
+                </div>
               </div>
             )}
           </motion.div>

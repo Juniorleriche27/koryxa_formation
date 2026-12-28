@@ -26,7 +26,7 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
-import { modulesAPI, notebookAPI, validationAPI } from "@/lib/api";
+import { getApiErrorMessage, modulesAPI, notebookAPI, validationAPI } from "@/lib/api";
 import {
   DEFAULT_COURSE_SLUG,
   EXCEL_DATA_ANALYST_COURSE_SLUG,
@@ -46,7 +46,7 @@ import LearnerCourseContext from "@/components/learner/LearnerCourseContext";
 import Badge from "@/components/ui/Badge";
 import NotebookViewer, { NotebookCell } from "@/components/modules/NotebookViewer";
 import AIAssistant from "@/components/modules/AIAssistant";
-import QuizBlock from "@/components/modules/QuizBlock";
+import QuizBlock, { type QuizResult } from "@/components/modules/QuizBlock";
 import DocumentViewer from "@/components/modules/DocumentViewer";
 import CourseLearningContent, { type LearningStepItem } from "@/components/modules/CourseLearningContent";
 
@@ -119,23 +119,89 @@ export default function ModuleDetailPage() {
   const [tab, setTab] = useState<"cours" | "ressources">("cours");
   const [moduleStatus, setModuleStatus] = useState<ModuleStatus | null>(null);
   const [moduleStatuses, setModuleStatuses] = useState<ModuleStatus[]>([]);
+  const [statusError, setStatusError] = useState("");
   const [tunnelSteps, setTunnelSteps] = useState<LearningStepItem[]>([]);
   const [activeStepId, setActiveStepId] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const refreshModuleStatus = useCallback(
-    async (selectedCourse = courseSlug) => {
+    async (selectedCourse: string) => {
       try {
+        setStatusError("");
         const response = await validationAPI.getModuleStatuses(selectedCourse);
         const statuses = (response.data.modules || []) as ModuleStatus[];
         setModuleStatuses(statuses);
         setModuleStatus(statuses.find((status) => status.module_id === id) || null);
-      } catch {
-        setModuleStatuses([]);
-        setModuleStatus(null);
+      } catch (err) {
+        setStatusError(getApiErrorMessage(err));
       }
     },
-    [courseSlug, id]
+    [id]
+  );
+
+  const handleModuleValidated = useCallback(
+    (result?: QuizResult) => {
+      const best = result?.score ?? undefined;
+      setModuleStatus((prev) => ({
+        module_id: id,
+        order_index: prev?.order_index ?? module?.order_index ?? 0,
+        title: prev?.title ?? module?.title ?? "",
+        status: "validated",
+        is_accessible: true,
+        is_validated: true,
+        quiz_best_score:
+          typeof best === "number"
+            ? Math.max(best, Number(prev?.quiz_best_score ?? 0))
+            : prev?.quiz_best_score ?? null,
+        quiz_pass_score: prev?.quiz_pass_score ?? module?.quiz_pass_score ?? 12,
+      }));
+      setModuleStatuses((prev) => {
+        const currentOrder = module?.order_index ?? prev.find((s) => s.module_id === id)?.order_index ?? 0;
+        if (prev.length === 0 && allModules.length > 0) {
+          return allModules.map((m) => ({
+            module_id: m.id,
+            order_index: m.order_index,
+            title: m.title,
+            status:
+              m.id === id
+                ? "validated"
+                : m.order_index === currentOrder + 1
+                ? "available"
+                : m.order_index === 0
+                ? "available"
+                : "locked",
+            is_accessible: m.order_index <= currentOrder + 1,
+            is_validated: m.id === id,
+            quiz_best_score: m.id === id && typeof best === "number" ? best : null,
+            quiz_pass_score: m.quiz_pass_score ?? 12,
+          }));
+        }
+        return prev.map((s) => {
+          if (s.module_id === id) {
+            return {
+              ...s,
+              status: "validated",
+              is_accessible: true,
+              is_validated: true,
+              quiz_best_score:
+                typeof best === "number"
+                  ? Math.max(best, Number(s.quiz_best_score ?? 0))
+                  : s.quiz_best_score ?? null,
+            };
+          }
+          if (Number(s.order_index ?? -1) === Number(currentOrder) + 1 && !s.is_validated) {
+            return {
+              ...s,
+              status: "available",
+              is_accessible: true,
+            };
+          }
+          return s;
+        });
+      });
+      refreshModuleStatus(courseSlug);
+    },
+    [allModules, courseSlug, id, module, refreshModuleStatus]
   );
 
   useEffect(() => {
@@ -331,6 +397,21 @@ export default function ModuleDetailPage() {
               style={{ width: `${progressPct}%` }}
             />
           </div>
+          {statusError && (
+            <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-900">
+              <p className="font-bold">Progression non synchronisée</p>
+              <p className="mt-0.5 text-[10px] leading-snug text-amber-800/90 break-words line-clamp-2" title={statusError}>
+                {statusError}
+              </p>
+              <button
+                type="button"
+                onClick={() => refreshModuleStatus(courseSlug)}
+                className="mt-1 inline-flex items-center gap-1 font-extrabold text-[#0B2545] underline"
+              >
+                <RefreshCw size={11} /> Actualiser la progression
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -570,7 +651,8 @@ export default function ModuleDetailPage() {
                     moduleOrder={module.order_index}
                     completed={completed}
                     passScore={moduleStatus?.quiz_pass_score || module.quiz_pass_score || 12}
-                    onValidated={() => refreshModuleStatus(courseSlug)}
+                    bestScore={moduleStatus?.quiz_best_score ?? null}
+                    onValidated={handleModuleValidated}
                     activeStepId={activeStepId}
                     onSelectStep={setActiveStepId}
                     onStepsReady={handleStepsReady}
@@ -601,7 +683,18 @@ export default function ModuleDetailPage() {
                       moduleId={id}
                       passScore={moduleStatus?.quiz_pass_score || module.quiz_pass_score || 12}
                       isValidated={completed}
-                      onValidated={refreshModuleStatus}
+                      bestScore={moduleStatus?.quiz_best_score ?? null}
+                      nextModuleHref={
+                        nextModuleStatus?.module_id
+                          ? courseRoutes.module(nextModuleStatus.module_id, courseSlug)
+                          : null
+                      }
+                      nextModuleTitle={
+                        nextModuleStatus
+                          ? `Module ${nextModuleStatus.order_index} : ${nextModuleStatus.title || "Suite"}`
+                          : null
+                      }
+                      onValidated={handleModuleValidated}
                     />
                     {canGoToNextModule && nextModuleStatus && (
                       <section className="rounded-3xl border border-emerald-300 bg-emerald-50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -648,7 +741,8 @@ export default function ModuleDetailPage() {
                             moduleId={id}
                             passScore={moduleStatus?.quiz_pass_score || module.quiz_pass_score || 12}
                             isValidated={completed}
-                            onValidated={refreshModuleStatus}
+                            bestScore={moduleStatus?.quiz_best_score ?? null}
+                            onValidated={handleModuleValidated}
                           />
                         </div>
                       );
