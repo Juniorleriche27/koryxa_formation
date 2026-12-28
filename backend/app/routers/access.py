@@ -457,20 +457,46 @@ def _resolve_internal_identity_grant(request: Request) -> dict[str, Any] | None:
         return None
 
 
+def _requested_course_id(request: Request) -> str | None:
+    course_slug = (request.query_params.get("course") or "").strip()
+    if course_slug:
+        try:
+            return get_course_id(course_slug)
+        except HTTPException:
+            return None
+    module_id = (request.path_params.get("module_id") or "").strip()
+    if module_id:
+        try:
+            res = service_client().table("modules").select("course_id").eq("id", module_id).limit(1).execute()
+            row = (res.data or [None])[0]
+            if row and row.get("course_id"):
+                return str(row["course_id"])
+        except Exception:
+            return None
+    return None
+
+
 def get_session_grant(request: Request) -> dict[str, Any]:
     session = verify_access_session(request.cookies.get(ACCESS_COOKIE_NAME))
     access_id = None if not session or session.get("sub") == "legacy-access" else str(session["sub"])
     access_id = access_id or get_internal_access_id(request)
+    expected_course_id = _requested_course_id(request)
 
     if access_id:
         grant = find_grant_by_id(access_id)
         if grant_is_active(grant):
-            return grant
+            if not expected_course_id or str(grant.get("course_id") or "") == expected_course_id:
+                return grant
 
     # Fallback transparent : session KORYXA Identity (Clerk) + enrollment actif dans Supabase
     identity_grant = _resolve_internal_identity_grant(request)
     if identity_grant and grant_is_active(identity_grant):
         return identity_grant
+
+    if access_id:
+        grant = find_grant_by_id(access_id)
+        if grant_is_active(grant):
+            return grant
 
     if not access_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session formation requise")
