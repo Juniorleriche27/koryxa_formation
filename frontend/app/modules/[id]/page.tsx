@@ -9,6 +9,7 @@ import {
   Award,
   BookOpen,
   BookOpenCheck,
+  Bot,
   Brain,
   CheckCircle2,
   ChevronLeft,
@@ -123,6 +124,7 @@ export default function ModuleDetailPage() {
   const [tunnelSteps, setTunnelSteps] = useState<LearningStepItem[]>([]);
   const [activeStepId, setActiveStepId] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
 
   const refreshModuleStatus = useCallback(
     async (selectedCourse: string) => {
@@ -540,15 +542,15 @@ export default function ModuleDetailPage() {
         </div>
       )}
 
-      {/* Disposition App Formation : Sidebar fixe gauche (12 modules) + Tunnel de lecture */}
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1">
+      {/* Disposition App Formation 3 colonnes : Sidebar gauche (12 modules) + Tunnel dynamique + Panneau Tuteur IA à droite */}
+      <div className="flex w-full flex-1">
         <aside className="hidden lg:block w-72 xl:w-80 shrink-0 border-r border-slate-200/80 bg-white">
           <div className="sticky top-[57px] h-[calc(100vh-57px)]">
             {renderSidebarBody()}
           </div>
         </aside>
 
-        <main className="flex-1 min-w-0 px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8">
+        <main className="flex-1 min-w-0 px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 transition-all duration-300">
           <div className="mx-auto max-w-4xl space-y-5">
             {/* Barre compacte de titre du module (on arrive tout de suite dans le cours !) */}
             <div className="rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs space-y-3">
@@ -612,6 +614,19 @@ export default function ModuleDetailPage() {
                       <Link2 size={12} /> Liens
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setAiOpen((prev) => !prev)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                      aiOpen
+                        ? "bg-[#0B2545] text-white shadow-xs"
+                        : "border border-emerald-200 bg-emerald-50 text-[#008b58] hover:bg-[#00a86b] hover:text-white"
+                    }`}
+                    title="Ouvrir ou fermer le panneau Tuteur IA à droite"
+                  >
+                    <Bot size={13} />
+                    <span>Tuteur IA</span>
+                  </button>
                 </div>
               </div>
 
@@ -666,6 +681,7 @@ export default function ModuleDetailPage() {
                         ? `Module ${nextModuleStatus.order_index} : ${nextModuleStatus.title || "Suite du parcours"}`
                         : null
                     }
+                    rightPanelOpen={aiOpen}
                   />
                 ) : loadingNb ? (
                   <div className="rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center text-slate-600 shadow-xs">
@@ -840,9 +856,18 @@ export default function ModuleDetailPage() {
             )}
           </div>
         </main>
+
+        {/* Panneau Tuteur IA latéral dynamique (repousse le cours sur desktop, plein écran sur mobile) */}
+        <AIAssistant
+          moduleId={id}
+          moduleTitle={module.title}
+          courseSlug={courseSlug}
+          courseTitle={courseMeta?.title || "KORYXA Formation"}
+          open={aiOpen}
+          onOpenChange={setAiOpen}
+        />
       </div>
 
-      <AIAssistant moduleId={id} moduleTitle={module.title} />
       {!dedicatedLearnerLayout && <Footer />}
     </div>
   );

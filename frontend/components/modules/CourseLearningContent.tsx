@@ -285,6 +285,7 @@ export default function CourseLearningContent({
   onStepsReady,
   nextModuleHref,
   nextModuleTitle,
+  rightPanelOpen = false,
 }: {
   courseSlug: string;
   moduleId: string;
@@ -298,6 +299,7 @@ export default function CourseLearningContent({
   onStepsReady?: (steps: LearningStepItem[]) => void;
   nextModuleHref?: string | null;
   nextModuleTitle?: string | null;
+  rightPanelOpen?: boolean;
 }) {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -838,8 +840,12 @@ export default function CourseLearningContent({
         </div>
       )}
 
-      {/* BARRE DE NAVIGATION DU TUNNEL COLLÉE TOUT EN BAS DE L'ÉCRAN (bottom-0, zéro espace dessous) */}
-      <div className="fixed bottom-0 left-0 right-0 lg:left-72 xl:left-80 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(11,37,69,0.08)]">
+      {/* BARRE DE NAVIGATION DU TUNNEL COLLÉE TOUT EN BAS DE L'ÉCRAN (s'adapte dynamiquement au panneau Tuteur IA) */}
+      <div
+        className={`fixed bottom-0 left-0 lg:left-72 xl:left-80 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(11,37,69,0.08)] transition-[right] duration-300 ease-out ${
+          rightPanelOpen ? "right-0 lg:right-[380px] xl:right-[420px]" : "right-0"
+        }`}
+      >
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           {prevStep ? (
             <button

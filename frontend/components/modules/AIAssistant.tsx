@@ -1,9 +1,10 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { MessageSquare, Send, X, Bot, User, Loader2 } from "lucide-react";
-import { aiAPI } from "@/lib/api";
+
+import { useEffect, useRef, useState } from "react";
+import { Bot, Loader2, MessageSquare, RotateCcw, Send, User, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { aiAPI, getApiErrorMessage } from "@/lib/api";
 
 interface Message {
   role: "user" | "assistant";
@@ -13,152 +14,320 @@ interface Message {
 interface AIAssistantProps {
   moduleId: string;
   moduleTitle: string;
+  courseSlug?: string;
+  courseTitle?: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-export default function AIAssistant({ moduleId, moduleTitle }: AIAssistantProps) {
-  const [open, setOpen]         = useState(false);
-  const [history, setHistory]   = useState<Message[]>([]);
-  const [input, setInput]       = useState("");
-  const [loading, setLoading]   = useState(false);
-  const bottomRef               = useRef<HTMLDivElement>(null);
+const SUGGESTIONS_BY_COURSE: Record<string, string[]> = {
+  "sql-data-analyst": [
+    "Résume-moi les notions clés de ce module SQL",
+    "Donne-moi un exemple concret sur les tables ventes et produits",
+    "Aide-moi à démarrer l'exercice sans me donner la réponse directe",
+  ],
+  "python-data-analyst": [
+    "Résume-moi les concepts clés de ce module Python",
+    "Donne-moi un exemple commenté avec Pandas",
+    "Quelles sont les erreurs classiques à éviter ici ?",
+  ],
+  "excel-data-analyst": [
+    "Explique-moi simplement les formules clés de ce module",
+    "Donne-moi un cas pratique Excel étape par étape",
+    "Quelle erreur éviter dans mes tableaux ou TCD ?",
+  ],
+  "power-bi-data-analyst": [
+    "Explique-moi le concept clé Power BI / DAX de ce module",
+    "Comment structurer proprement mon modèle en étoile ?",
+    "Donne-moi un exemple concret de mesure DAX",
+  ],
+  "statistics-data-science-python": [
+    "Explique-moi simplement la notion statistique de ce module",
+    "Comment interpréter correctement le résultat dans un cas métier ?",
+    "Donne-moi un exemple Python simple et commenté",
+  ],
+  "machine-learning-python": [
+    "Explique-moi l'algorithme ou la méthode de ce module",
+    "Comment éviter le surapprentissage et le data leakage ?",
+    "Donne-moi un exemple propre avec scikit-learn",
+  ],
+  "data-engineering-python-sql": [
+    "Explique-moi l'architecture du pipeline dans ce module",
+    "Comment rendre ce traitement fiable et idempotent ?",
+    "Quelles bonnes pratiques appliquer en production ?",
+  ],
+  "llm-rag": [
+    "Explique-moi simplement ce mécanisme RAG",
+    "Comment améliorer la pertinence des passages récupérés ?",
+    "Quels risques de sécurité ou d'hallucination surveiller ?",
+  ],
+};
+
+const DEFAULT_SUGGESTIONS = [
+  "Résume-moi l'essentiel de ce module",
+  "Donne-moi un exemple concret et simple",
+  "Guide-moi étape par étape sur l'exercice",
+];
+
+export default function AIAssistant({
+  moduleId,
+  moduleTitle,
+  courseSlug = "python-data-analyst",
+  courseTitle = "KORYXA Formation",
+  open,
+  onOpenChange,
+}: AIAssistantProps) {
+  const [history, setHistory] = useState<Message[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Réinitialiser la discussion quand l'apprenant change de module
+  useEffect(() => {
+    setHistory([]);
+    setInput("");
+    setLoading(false);
+  }, [moduleId]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [history, loading]);
+    if (open) {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [history, loading, open]);
 
-  const send = async () => {
-    const question = input.trim();
+  useEffect(() => {
+    if (open) {
+      const timer = setTimeout(() => inputRef.current?.focus(), 220);
+      return () => clearTimeout(timer);
+    }
+  }, [open]);
+
+  const sendMessage = async (rawText?: string) => {
+    const question = (rawText ?? input).trim();
     if (!question || loading) return;
     setInput("");
     const userMsg: Message = { role: "user", message: question };
-    setHistory((h) => [...h, userMsg]);
+    const nextHistory = [...history, userMsg];
+    setHistory(nextHistory);
     setLoading(true);
+
     try {
-      const res = await aiAPI.chat(moduleId, question, [...history, userMsg]);
-      setHistory((h) => [...h, { role: "assistant", message: res.data.answer }]);
-    } catch {
-      setHistory((h) => [...h, { role: "assistant", message: "Désolé, une erreur est survenue. Réessaie." }]);
+      const res = await aiAPI.chat(moduleId, question, nextHistory.slice(-10), courseSlug);
+      const answer = String(res.data?.answer || "").trim() || "Je n'ai pas pu formuler de réponse. Réessaie.";
+      setHistory((prev) => [...prev, { role: "assistant", message: answer }]);
+    } catch (err) {
+      const detail = getApiErrorMessage(err);
+      setHistory((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          message: `Le Tuteur IA rencontre un souci temporaire (${detail}). Réessaie dans quelques secondes.`,
+        },
+      ]);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleKey = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
   };
+
+  const suggestions = SUGGESTIONS_BY_COURSE[courseSlug] || DEFAULT_SUGGESTIONS;
+
+  const panelBody = (
+    <div className="flex h-full w-full flex-col bg-white">
+      {/* En-tête du panneau Tuteur IA */}
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-[#F8FAFC] px-4 py-3.5 shrink-0">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B2545] text-emerald-300 shadow-2xs">
+            <Bot size={18} />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <p className="text-sm font-extrabold text-[#0B2545] leading-tight">Tuteur IA</p>
+              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-[#008b58] truncate max-w-[140px]">
+                Spécialisé
+              </span>
+            </div>
+            <p className="truncate text-[11px] font-medium text-slate-500 mt-0.5" title={`${courseTitle} · ${moduleTitle}`}>
+              {moduleTitle}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          {history.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setHistory([])}
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-[#0B2545] transition"
+              title="Nouvelle discussion"
+            >
+              <RotateCcw size={15} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-[#0B2545] transition"
+            title="Fermer le panneau"
+            aria-label="Fermer le Tuteur IA"
+          >
+            <X size={18} />
+          </button>
+        </div>
+      </div>
+
+      {/* Zone des messages scrollable */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 min-h-0">
+        {history.length === 0 && (
+          <div className="space-y-4 py-4">
+            <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
+                {courseTitle}
+              </p>
+              <p className="mt-1.5 text-sm font-bold text-[#0B2545] leading-snug">
+                Je connais tes leçons et exercices de ce module.
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                Pose une question sur une notion, colle une erreur ou demande un indice sur un exercice tout en gardant le cours sous les yeux.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+                Questions rapides
+              </p>
+              {suggestions.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => sendMessage(q)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left text-xs font-semibold text-slate-700 hover:border-[#00a86b] hover:bg-emerald-50/50 hover:text-[#0B2545] transition"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {history.map((msg, i) => (
+          <div key={i} className={`flex gap-2.5 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
+            <div
+              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs ${
+                msg.role === "user"
+                  ? "bg-[#00a86b] text-white"
+                  : "bg-[#0B2545] text-emerald-300"
+              }`}
+            >
+              {msg.role === "user" ? <User size={13} /> : <Bot size={13} />}
+            </div>
+
+            <div
+              className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed ${
+                msg.role === "user"
+                  ? "bg-[#0B2545] text-white rounded-tr-sm font-medium"
+                  : "bg-[#F8FAFC] text-slate-800 border border-slate-200/80 rounded-tl-sm"
+              }`}
+            >
+              {msg.role === "assistant" ? (
+                <div className="space-y-2 break-words [&_p]:my-1 [&_ul]:my-1.5 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-4 [&_strong]:font-bold [&_strong]:text-[#0B2545] [&_h3]:text-sm [&_h3]:font-extrabold [&_h3]:text-[#0B2545] [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-[#0B1528] [&_pre]:p-3 [&_pre]:text-xs [&_pre]:text-slate-100 [&_code]:rounded [&_code]:bg-slate-200/80 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[11px] [&_code]:text-[#0B2545] [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-slate-100">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.message}</ReactMarkdown>
+                </div>
+              ) : (
+                <p className="whitespace-pre-wrap break-words">{msg.message}</p>
+              )}
+            </div>
+          </div>
+        ))}
+
+        {loading && (
+          <div className="flex gap-2.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B2545] text-emerald-300">
+              <Bot size={13} />
+            </div>
+            <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-slate-500">
+              <Loader2 size={14} className="animate-spin text-[#00a86b]" />
+              <span>Réflexion en cours…</span>
+            </div>
+          </div>
+        )}
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Zone de saisie ancrée en bas */}
+      <div className="border-t border-slate-200/80 bg-white p-3 shrink-0">
+        <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-1.5 focus-within:border-[#00a86b] focus-within:bg-white transition">
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Pose une question sur ce module…"
+            rows={2}
+            className="flex-1 resize-none bg-transparent px-2.5 py-1.5 text-xs sm:text-sm text-[#0B2545] placeholder:text-slate-400 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => sendMessage()}
+            disabled={!input.trim() || loading}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00a86b] text-white shadow-2xs transition hover:bg-[#008b58] disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Envoyer"
+          >
+            <Send size={15} />
+          </button>
+        </div>
+        <p className="mt-1.5 text-center text-[10px] font-medium text-slate-400">
+          Tuteur IA KORYXA · Entrée pour envoyer
+        </p>
+      </div>
+    </div>
+  );
 
   return (
     <>
-      {/* Floating button */}
-      <motion.button
-        onClick={() => setOpen(true)}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.95 }}
-        animate={{ boxShadow: ["0 0 10px #3b82f6", "0 0 25px #3b82f6", "0 0 10px #3b82f6"] }}
-        transition={{ boxShadow: { duration: 2, repeat: Infinity } }}
-        className="fixed bottom-[136px] right-3 md:bottom-[84px] md:right-5 z-[55] bg-gradient-to-br from-blue-600 to-cyan-500 text-white rounded-full p-3.5 shadow-xl"
-        title="Tuteur IA du module"
+      {/* Bouton flottant discret quand le panneau est fermé (au-dessus de Cora sans chevauchement) */}
+      {!open && (
+        <button
+          type="button"
+          onClick={() => onOpenChange(true)}
+          className="fixed bottom-[136px] right-3 md:bottom-[84px] md:right-5 z-[55] inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-4 py-3 text-xs font-extrabold text-white shadow-xl ring-2 ring-white hover:bg-[#00a86b] transition"
+          title="Ouvrir le Tuteur IA du module"
+        >
+          <MessageSquare size={17} className="text-emerald-300" />
+          <span className="hidden sm:inline">Tuteur IA</span>
+        </button>
+      )}
+
+      {/* DESKTOP (lg+) : Panneau latéral droit PLEINE HAUTEUR qui repousse dynamiquement le site ! */}
+      <aside
+        aria-label="Panneau Tuteur IA"
+        aria-hidden={!open}
+        className={`hidden lg:block shrink-0 bg-white transition-[width,border-color] duration-300 ease-out overflow-hidden ${
+          open
+            ? "w-[380px] xl:w-[420px] border-l border-slate-200/80 shadow-[-4px_0_24px_rgba(11,37,69,0.06)]"
+            : "w-0 border-l-0"
+        }`}
       >
-        <MessageSquare size={22} />
-      </motion.button>
+        <div className="sticky top-[57px] h-[calc(100vh-57px)] w-[380px] xl:w-[420px]">
+          {panelBody}
+        </div>
+      </aside>
 
-      {/* Chat panel */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.95 }}
-            className="fixed bottom-[196px] right-3 md:bottom-[146px] md:right-5 z-[56] w-[calc(100vw-1.5rem)] sm:w-[380px] max-h-[65vh] sm:max-h-[520px] flex flex-col bg-[#0d1829] border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-blue-600/20 to-cyan-600/10 border-b border-white/10">
-              <div className="flex items-center gap-2">
-                <Bot size={18} className="text-blue-400" />
-                <div>
-                  <p className="text-white text-sm font-semibold">Assistant IA</p>
-                  <p className="text-slate-400 text-xs">{moduleTitle}</p>
-                </div>
-              </div>
-              <button onClick={() => setOpen(false)} className="text-slate-400 hover:text-white transition">
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0 max-h-[400px]">
-              {history.length === 0 && (
-                <div className="text-center py-8">
-                  <Bot size={32} className="mx-auto mb-3 text-blue-400/50" />
-                  <p className="text-slate-400 text-sm">Pose-moi une question sur ce module !</p>
-                  <div className="mt-4 flex flex-col gap-2">
-                    {["C'est quoi un DataFrame ?", "Explique-moi groupby", "Donne un exemple de boucle"].map((q) => (
-                      <button key={q} onClick={() => { setInput(q); }}
-                        className="text-xs text-left bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 px-3 py-2 rounded-xl transition">
-                        {q}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {history.map((msg, i) => (
-                <div key={i} className={`flex gap-2 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
-                  <div className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs
-                    ${msg.role === "user" ? "bg-blue-600" : "bg-white/10"}`}>
-                    {msg.role === "user" ? <User size={14} /> : <Bot size={14} className="text-blue-400" />}
-                  </div>
-                  <div className={`max-w-[85%] px-3 py-2 rounded-xl text-sm leading-relaxed
-                    ${msg.role === "user"
-                      ? "bg-blue-600 text-white rounded-tr-sm"
-                      : "bg-white/5 text-slate-200 border border-white/8 rounded-tl-sm"}`}>
-                    {msg.role === "assistant"
-                      ? <div className="prose prose-invert prose-sm max-w-none prose-p:m-0 prose-code:text-orange-300">
-                          <ReactMarkdown>{msg.message}</ReactMarkdown>
-                        </div>
-                      : msg.message
-                    }
-                  </div>
-                </div>
-              ))}
-
-              {loading && (
-                <div className="flex gap-2">
-                  <div className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center">
-                    <Bot size={14} className="text-blue-400" />
-                  </div>
-                  <div className="bg-white/5 border border-white/8 px-3 py-2 rounded-xl rounded-tl-sm">
-                    <Loader2 size={14} className="text-blue-400 animate-spin" />
-                  </div>
-                </div>
-              )}
-              <div ref={bottomRef} />
-            </div>
-
-            {/* Input */}
-            <div className="p-3 border-t border-white/10">
-              <div className="flex gap-2 items-end">
-                <textarea
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKey}
-                  placeholder="Pose ta question..."
-                  rows={1}
-                  className="flex-1 bg-white/5 border border-white/10 text-white placeholder-slate-500 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
-                />
-                <motion.button
-                  onClick={send} disabled={!input.trim() || loading}
-                  whileTap={{ scale: 0.9 }}
-                  className="bg-blue-600 disabled:opacity-40 text-white p-2 rounded-xl shrink-0 transition"
-                >
-                  <Send size={16} />
-                </motion.button>
-              </div>
-              <p className="text-xs text-slate-600 mt-1.5 text-center">Propulsé par Cohere · Enter pour envoyer</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* MOBILE / TABLETTE (< lg) : Tiroir plein écran fluide */}
+      {open && (
+        <div className="fixed inset-0 z-[70] flex lg:hidden bg-[#0B1528]/50 backdrop-blur-xs">
+          <div className="ml-auto flex h-full w-full sm:max-w-md flex-col bg-white shadow-2xl">
+            {panelBody}
+          </div>
+        </div>
+      )}
     </>
   );
 }

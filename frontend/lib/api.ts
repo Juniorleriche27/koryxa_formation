@@ -165,10 +165,14 @@ export const notebookAPI = {
 };
 
 export const aiAPI = {
-  chat: (module_id: string, question: string, history: { role: string; message: string }[]) =>
-    api.post("/ai/chat", { module_id, question, history }),
-  explain: (code: string, module_title?: string) =>
-    api.post("/ai/explain", { code, module_title }),
+  chat: (
+    module_id: string,
+    question: string,
+    history: { role: string; message: string }[],
+    course_slug?: string
+  ) => api.post("/ai/chat", { module_id, question, history, course_slug }),
+  explain: (code: string, module_title?: string, course_slug?: string) =>
+    api.post("/ai/explain", { code, module_title, course_slug }),
   quiz: (module_id: string) => api.post("/ai/quiz", { module_id }),
 };
 
