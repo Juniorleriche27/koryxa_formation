@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { commerceAPI } from "@/lib/api";
 import {
   ArrowRight,
   Award,
@@ -309,6 +310,17 @@ const COURSE_GRADIENTS: Record<string, string> = {
 export default function MinimalStorefront() {
   const [activeTab, setActiveTab] = useState<"courses" | "packs">("courses");
   const [selectedCategory, setSelectedCategory] = useState<"Toutes" | CourseItem["category"]>("Toutes");
+  const [activeCourseSlugs, setActiveCourseSlugs] = useState<string[]>([]);
+
+  useEffect(() => {
+    commerceAPI
+      .listMyActiveCourseSlugs()
+      .then((res) => {
+        const slugs = res.data?.active_course_slugs;
+        if (Array.isArray(slugs)) setActiveCourseSlugs(slugs);
+      })
+      .catch(() => undefined);
+  }, []);
 
   const filteredCourses =
     selectedCategory === "Toutes"
@@ -342,8 +354,20 @@ export default function MinimalStorefront() {
             </div>
           </Link>
 
-          {/* Profil utilisateur / Connexion + Coach Notifs + Installer l'app */}
+          {/* Profil utilisateur / Connexion + Mes formations + Coach Notifs + Installer l'app */}
           <div className="flex items-center gap-2">
+            {activeCourseSlugs.length > 0 && (
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#00a86b] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#008b58] transition"
+              >
+                <GraduationCap size={14} />
+                <span className="hidden sm:inline">Mes formations</span>
+                <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-extrabold leading-none">
+                  {activeCourseSlugs.length}
+                </span>
+              </Link>
+            )}
             <NotificationCoachButton compact />
             <InstallAppButton compact />
             <KoryxaUserNav variant="desktop" />
@@ -492,10 +516,14 @@ export default function MinimalStorefront() {
               {filteredCourses.map((c) => {
                 const Icon = c.icon;
                 const headerGrad = COURSE_GRADIENTS[c.id] || "from-[#0B2545] to-[#00a86b]";
+                const isEnrolled = activeCourseSlugs.includes(c.slug);
+                const courseDashboardUrl = `/dashboard?course=${encodeURIComponent(c.slug)}`;
                 return (
                   <div
                     key={c.id}
-                    className="group flex flex-col justify-between overflow-hidden rounded-2xl bg-white shadow-[0_2px_14px_rgba(11,37,69,0.06)] hover:shadow-[0_10px_28px_rgba(11,37,69,0.12)] hover:-translate-y-0.5 transition-all duration-200"
+                    className={`group flex flex-col justify-between overflow-hidden rounded-2xl bg-white shadow-[0_2px_14px_rgba(11,37,69,0.06)] hover:shadow-[0_10px_28px_rgba(11,37,69,0.12)] hover:-translate-y-0.5 transition-all duration-200 ${
+                      isEnrolled ? "ring-2 ring-[#00a86b]/50" : ""
+                    }`}
                   >
                     <div>
                       {/* Bandeau couleur + Icône + Durée */}
@@ -509,13 +537,13 @@ export default function MinimalStorefront() {
                           </span>
                         </div>
                         <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold">
-                          {c.duration}
+                          {isEnrolled ? "✓ Débloquée" : c.duration}
                         </span>
                       </div>
 
                       {/* Titre & résumé */}
                       <div className="p-4 pb-3">
-                        <Link href={c.detailUrl} className="block">
+                        <Link href={isEnrolled ? courseDashboardUrl : c.detailUrl} className="block">
                           <h2 className="text-[15px] sm:text-base font-extrabold text-[#0B2545] leading-snug group-hover:text-[#008b58] transition-colors">
                             {c.title}
                           </h2>
@@ -536,36 +564,54 @@ export default function MinimalStorefront() {
                       </div>
                     </div>
 
-                    {/* Pied de carte compact : Prix à gauche + 2 actions propres à droite */}
+                    {/* Pied de carte compact : Accès actif OU Prix + actions */}
                     <div className="px-4 pb-4 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-base sm:text-lg font-black text-[#0B2545] whitespace-nowrap">
-                            {c.price}
-                          </span>
-                          <span className="text-[10px] text-slate-400 line-through whitespace-nowrap">
-                            {c.oldPrice.replace(" FCFA", " F")}
-                          </span>
-                        </div>
-                        <span className="text-[11px] font-bold text-[#008b58]">
-                          ≈ {c.priceUsd}
-                        </span>
-                      </div>
+                      {isEnrolled ? (
+                        <>
+                          <div className="min-w-0">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-extrabold text-[#008b58]">
+                              <CheckCircle2 size={13} /> Accès actif
+                            </span>
+                          </div>
+                          <Link
+                            href={courseDashboardUrl}
+                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#0B2545] px-4 text-xs font-extrabold text-white shadow-xs hover:bg-[#00a86b] transition shrink-0"
+                          >
+                            Accéder au cours <ArrowRight size={13} />
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          <div className="min-w-0">
+                            <div className="flex items-baseline gap-1.5">
+                              <span className="text-base sm:text-lg font-black text-[#0B2545] whitespace-nowrap">
+                                {c.price}
+                              </span>
+                              <span className="text-[10px] text-slate-400 line-through whitespace-nowrap">
+                                {c.oldPrice.replace(" FCFA", " F")}
+                              </span>
+                            </div>
+                            <span className="text-[11px] font-bold text-[#008b58]">
+                              ≈ {c.priceUsd}
+                            </span>
+                          </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <Link
-                          href={c.detailUrl}
-                          className="inline-flex h-9 items-center justify-center rounded-full border border-slate-200 px-3 text-[11px] font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition"
-                        >
-                          Détails
-                        </Link>
-                        <Link
-                          href={c.checkoutUrl}
-                          className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#00a86b] px-3.5 text-[11px] font-bold text-white shadow-xs hover:bg-[#008b58] transition"
-                        >
-                          S&apos;inscrire <ArrowRight size={13} />
-                        </Link>
-                      </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <Link
+                              href={c.detailUrl}
+                              className="inline-flex h-9 items-center justify-center rounded-full border border-slate-200 px-3 text-[11px] font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition"
+                            >
+                              Détails
+                            </Link>
+                            <Link
+                              href={c.checkoutUrl}
+                              className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#00a86b] px-3.5 text-[11px] font-bold text-white shadow-xs hover:bg-[#008b58] transition"
+                            >
+                              S&apos;inscrire <ArrowRight size={13} />
+                            </Link>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 );
