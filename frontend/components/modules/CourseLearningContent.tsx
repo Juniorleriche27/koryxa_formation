@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+  ArrowLeft,
+  ArrowRight,
   BookOpenCheck,
+  Brain,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
+  Database,
   Download,
   FileCode,
   FlaskConical,
@@ -20,6 +23,14 @@ import {
 import { contentAPI, getApiErrorMessage, validationAPI } from "@/lib/api";
 import QuizBlock from "@/components/modules/QuizBlock";
 import SqlInteractiveLab from "@/components/modules/SqlInteractiveLab";
+
+export interface LearningStepItem {
+  id: string;
+  label: string;
+  shortLabel: string;
+  kind: "lesson" | "lab" | "practice" | "quiz";
+  duration?: string;
+}
 
 interface Lesson {
   id: string;
@@ -191,7 +202,7 @@ function normalizeMarkdown(raw?: string): string {
 function Markdown({ children }: { children?: string }) {
   const normalized = normalizeMarkdown(children);
   return (
-    <div className="space-y-3 text-sm sm:text-[15px] leading-7 text-slate-700">
+    <div className="space-y-3.5 text-sm sm:text-[15px] leading-7 text-slate-700">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -201,7 +212,7 @@ function Markdown({ children }: { children?: string }) {
             </h3>
           ),
           h2: ({ children: c }) => (
-            <h4 className="mt-5 mb-2 flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#0B2545]">
+            <h4 className="mt-6 mb-2 flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#0B2545]">
               <span className="h-4 w-1 rounded-full bg-[#00a86b]" />
               <span>{c}</span>
             </h4>
@@ -268,6 +279,11 @@ export default function CourseLearningContent({
   completed,
   passScore,
   onValidated,
+  activeStepId,
+  onSelectStep,
+  onStepsReady,
+  nextModuleHref,
+  nextModuleTitle,
 }: {
   courseSlug: string;
   moduleId: string;
@@ -275,12 +291,18 @@ export default function CourseLearningContent({
   completed: boolean;
   passScore: number;
   onValidated: () => void;
+  activeStepId?: string;
+  onSelectStep?: (stepId: string) => void;
+  onStepsReady?: (steps: LearningStepItem[]) => void;
+  nextModuleHref?: string | null;
+  nextModuleTitle?: string | null;
 }) {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [theory, setTheory] = useState<Theory>({ glossary: [], diagrams: [], resources: [] });
   const [projects, setProjects] = useState<Project[]>([]);
-  const [openLesson, setOpenLesson] = useState<string | null>(null);
+  const [internalStepId, setInternalStepId] = useState<string>("");
+  const [visitedSteps, setVisitedSteps] = useState<Record<string, boolean>>({});
   const [openHints, setOpenHints] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -295,6 +317,7 @@ export default function CourseLearningContent({
     let active = true;
     setLoading(true);
     setError("");
+    setVisitedSteps({});
 
     Promise.all([
       contentAPI.lessons(courseSlug, moduleId),
@@ -304,9 +327,8 @@ export default function CourseLearningContent({
     ])
       .then(([l, e, t, p]) => {
         if (!active) return;
-        const rows = l.data || [];
+        const rows = (l.data || []) as Lesson[];
         setLessons(rows);
-        setOpenLesson(rows[0]?.id || null);
         setExercises(e.data || []);
         setTheory(t.data || { glossary: [], diagrams: [], resources: [] });
         setProjects(p.data || []);
@@ -322,35 +344,13 @@ export default function CourseLearningContent({
           if (parsed.url) setSubmissionUrl(parsed.url);
           if (parsed.notes) setSubmissionNotes(parsed.notes);
         }
-      } catch {
-        // Ignorer les erreurs de parsing localStorage
-      }
+      } catch {}
     }
 
     return () => {
       active = false;
     };
   }, [courseSlug, moduleId, projectStorageKey]);
-
-  const handleUrlChange = (val: string) => {
-    setSubmissionUrl(val);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(
-        projectStorageKey,
-        JSON.stringify({ url: val, notes: submissionNotes })
-      );
-    }
-  };
-
-  const handleNotesChange = (val: string) => {
-    setSubmissionNotes(val);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(
-        projectStorageKey,
-        JSON.stringify({ url: submissionUrl, notes: val })
-      );
-    }
-  };
 
   const moduleTheory = useMemo(
     () => ({
@@ -363,6 +363,91 @@ export default function CourseLearningContent({
   const project = projects[0];
   const milestone = project?.milestones?.find((item) => item.module_id === moduleId);
   const practicalResource = practicalResourcesByCourse[courseSlug]?.[moduleOrder];
+
+  const hasPracticeContent =
+    exercises.length > 0 ||
+    moduleTheory.diagrams.length > 0 ||
+    moduleTheory.resources.length > 0 ||
+    Boolean(practicalResource) ||
+    Boolean(milestone);
+
+  // Construire le tunnel ordonné des étapes du module
+  const steps = useMemo<LearningStepItem[]>(() => {
+    const list: LearningStepItem[] = [];
+    lessons.forEach((lesson, idx) => {
+      list.push({
+        id: `lesson-${lesson.id}`,
+        label: `Leçon ${lesson.order_index} · ${lesson.title}`,
+        shortLabel: `Leçon ${idx + 1}`,
+        kind: "lesson",
+        duration: `${lesson.estimated_minutes} min`,
+      });
+    });
+    if (courseSlug === "sql-data-analyst") {
+      list.push({
+        id: "lab",
+        label: "Laboratoire SQL interactif",
+        shortLabel: "Labo SQL",
+        kind: "lab",
+      });
+    }
+    if (hasPracticeContent) {
+      list.push({
+        id: "practice",
+        label: "Exercices, Ressources & Projet",
+        shortLabel: "Pratique",
+        kind: "practice",
+      });
+    }
+    list.push({
+      id: "quiz",
+      label: `QCM de validation (≥ ${passScore}/20)`,
+      shortLabel: "QCM",
+      kind: "quiz",
+    });
+    return list;
+  }, [lessons, courseSlug, hasPracticeContent, passScore]);
+
+  useEffect(() => {
+    if (steps.length > 0) {
+      onStepsReady?.(steps);
+      if (!internalStepId || !steps.some((s) => s.id === internalStepId)) {
+        setInternalStepId(steps[0].id);
+      }
+    }
+  }, [steps, internalStepId, onStepsReady]);
+
+  const currentStepId =
+    activeStepId && steps.some((s) => s.id === activeStepId)
+      ? activeStepId
+      : internalStepId || steps[0]?.id || "";
+
+  const currentIndex = Math.max(0, steps.findIndex((s) => s.id === currentStepId));
+  const prevStep = currentIndex > 0 ? steps[currentIndex - 1] : null;
+  const nextStep = currentIndex < steps.length - 1 ? steps[currentIndex + 1] : null;
+
+  const goToStep = (stepId: string) => {
+    setVisitedSteps((prev) => ({ ...prev, [currentStepId]: true }));
+    setInternalStepId(stepId);
+    onSelectStep?.(stepId);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleUrlChange = (val: string) => {
+    setSubmissionUrl(val);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(projectStorageKey, JSON.stringify({ url: val, notes: submissionNotes }));
+    }
+  };
+
+  const handleNotesChange = (val: string) => {
+    setSubmissionNotes(val);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(projectStorageKey, JSON.stringify({ url: submissionUrl, notes: val }));
+    }
+  };
 
   const submitProject = async () => {
     setSubmittingProject(true);
@@ -401,347 +486,407 @@ export default function CourseLearningContent({
     );
   }
 
-  return (
-    <div className="space-y-6">
-      {/* 1. LEÇONS DU MODULE */}
-      {lessons.length > 0 && (
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#008b58]">
-              <BookOpenCheck size={20} />
-            </span>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#008b58]">
-                Cours structuré
-              </p>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B2545] tracking-tight">
-                Leçons du module
-              </h2>
-            </div>
-          </div>
+  const activeLesson = currentStepId.startsWith("lesson-")
+    ? lessons.find((l) => `lesson-${l.id}` === currentStepId) || null
+    : null;
 
-          <div className="mt-5 space-y-3">
-            {lessons.map((lesson) => {
-              const open = openLesson === lesson.id;
-              return (
-                <article
-                  key={lesson.id}
-                  className={`overflow-hidden rounded-2xl border transition ${
-                    open
-                      ? "border-[#00a86b]/40 bg-white shadow-sm"
-                      : "border-slate-200/80 bg-[#F8FAFC] hover:border-slate-300"
+  return (
+    <div className="space-y-5">
+      {/* Barre d'étapes du Tunnel (navigation directe 1 clic) */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-2 shadow-2xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {steps.map((step, idx) => {
+            const isActive = step.id === currentStepId;
+            const isDone = Boolean(visitedSteps[step.id]) || (step.kind === "quiz" && completed);
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => goToStep(step.id)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                  isActive
+                    ? "bg-[#0B2545] text-white shadow-xs"
+                    : isDone
+                    ? "bg-emerald-50 text-[#008b58] hover:bg-emerald-100"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-[#0B2545]"
+                }`}
+              >
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-extrabold ${
+                    isActive
+                      ? "bg-[#00a86b] text-white"
+                      : isDone
+                      ? "bg-[#00a86b] text-white"
+                      : "bg-slate-200 text-slate-700"
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setOpenLesson(open ? null : lesson.id)}
-                    className="flex w-full items-center gap-4 p-4 sm:p-5 text-left"
-                  >
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ${
-                        open ? "bg-[#0B2545] text-white" : "bg-white border border-slate-200 text-[#0B2545]"
-                      }`}
-                    >
-                      {lesson.order_index}
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-sm sm:text-base font-extrabold text-[#0B2545]">
-                        {lesson.title}
-                      </span>
-                      <span className="mt-0.5 block text-xs text-slate-500">
-                        {lesson.summary} · {lesson.estimated_minutes} min
-                      </span>
-                    </span>
-                    <span className="text-slate-400 shrink-0">
-                      {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                    </span>
-                  </button>
+                  {isDone && !isActive ? "✓" : idx + 1}
+                </span>
+                <span>{step.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-                  {open && (
-                    <div className="border-t border-slate-100 bg-white p-5 sm:p-7 space-y-5">
-                      {lesson.objectives?.length > 0 && (
-                        <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4">
-                          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-blue-800">
-                            Objectifs de la leçon
-                          </p>
-                          <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
-                            {lesson.objectives.map((o) => (
-                              <li key={o} className="flex items-start gap-2">
-                                <CheckCircle2 size={14} className="mt-1 shrink-0 text-[#00a86b]" />
-                                <span>{o}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-
-                      <Markdown>{lesson.content_md}</Markdown>
-
-                      {lesson.validation_prompt && (
-                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-                          <p className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
-                            Point de validation
-                          </p>
-                          <p className="mt-1.5 text-sm leading-6 text-slate-700">
-                            {lesson.validation_prompt}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* 1 bis. LABORATOIRE SQL INTERACTIF (pour SQL Data Analyst) */}
-      {courseSlug === "sql-data-analyst" && <SqlInteractiveLab moduleOrder={moduleOrder} />}
-
-      {/* 2. EXERCICES DU MODULE */}
-      {exercises.length > 0 && (
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-              <FlaskConical size={20} />
-            </span>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-                Pratique appliquée
-              </p>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B2545] tracking-tight">
-                Exercices du module
-              </h2>
-            </div>
-          </div>
-
-          <div className="mt-5 space-y-4">
-            {exercises.map((exercise) => (
-              <div
-                key={exercise.id}
-                className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 sm:p-6"
-              >
-                <h3 className="text-base sm:text-lg font-extrabold text-[#0B2545]">
-                  {exercise.title}
-                </h3>
-                <div className="mt-3">
-                  <Markdown>{exercise.brief_md}</Markdown>
-                </div>
-
-                {exercise.starter_files && exercise.starter_files.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {exercise.starter_files.map((file, idx) => (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0B2545]"
-                      >
-                        <FileCode size={13} className="text-[#00a86b]" /> {file.name || file.path || "fichier"}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {exercise.expected_result_md && (
-                  <div className="mt-4 rounded-xl border border-emerald-200/70 bg-white p-4">
-                    <p className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
-                      Résultat attendu
-                    </p>
-                    <Markdown>{exercise.expected_result_md}</Markdown>
-                  </div>
-                )}
-
-                {exercise.hints?.length > 0 && (
-                  <div className="mt-4">
-                    <button
-                      type="button"
-                      onClick={() => setOpenHints(!openHints)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition"
-                    >
-                      <Lightbulb size={14} /> {openHints ? "Masquer les indices" : "Afficher les indices"}
-                    </button>
-                    {openHints && (
-                      <ul className="mt-3 space-y-1.5 rounded-xl border border-amber-200 bg-white p-4 text-xs sm:text-sm text-slate-700">
-                        {exercise.hints.map((h, i) => (
-                          <li key={i}>• {h}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 3. SUPPORTS THÉORIQUES */}
-      {(moduleTheory.diagrams.length > 0 || moduleTheory.resources.length > 0) && (
-        <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
-              <Network size={20} />
-            </span>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
-                Références
-              </p>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B2545] tracking-tight">
-                Supports théoriques
-              </h2>
-            </div>
-          </div>
-
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            {moduleTheory.diagrams.map((d) => (
-              <div key={d.id} className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5">
-                <p className="text-base font-extrabold text-[#0B2545]">{d.title}</p>
-                <p className="mt-1.5 text-sm leading-6 text-slate-600">{d.description}</p>
-              </div>
-            ))}
-            {moduleTheory.resources.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5">
-                <p className="text-base font-extrabold text-[#0B2545]">{r.title}</p>
-                <p className="mt-1.5 text-sm leading-6 text-slate-600">{r.summary}</p>
-                {r.content_md && (
-                  <div className="mt-3 pt-3 border-t border-slate-200/70">
-                    <Markdown>{r.content_md}</Markdown>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 4. RESSOURCE PRATIQUE DU MODULE */}
-      {practicalResource && (
-        <section className="rounded-3xl border border-emerald-200 bg-gradient-to-r from-[#0B2545] to-[#113A63] p-5 sm:p-6 text-white shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-300">
-                <FlaskConical size={20} />
+      {/* ÉTAPE LEÇON (1 seule leçon ciblée à la fois, zéro mur interminable) */}
+      {activeLesson && (
+        <article className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-8 shadow-[0_2px_14px_rgba(11,37,69,0.05)] space-y-6">
+          <div className="border-b border-slate-100 pb-5">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[#008b58]">
+                <BookOpenCheck size={13} /> Leçon {activeLesson.order_index}
               </span>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                  Ressource pratique du module
-                </p>
-                <h2 className="text-base sm:text-lg font-extrabold text-white">
-                  {practicalResource.title}
-                </h2>
-              </div>
+              <span className="text-slate-400">·</span>
+              <span className="text-slate-500">{activeLesson.estimated_minutes} min de lecture</span>
             </div>
-            <a
-              href={practicalResource.href}
-              download
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00a86b] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#008b58] shrink-0"
-            >
-              <Download size={15} /> Télécharger la ressource
-            </a>
-          </div>
-        </section>
-      )}
-
-      {/* 5. ÉTAPE DU PROJET FIL ROUGE */}
-      {milestone && (
-        <section className="rounded-3xl border border-amber-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)] space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                <Target size={20} />
-              </span>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-                  Projet fil rouge · Étape {milestone.order_index}
-                </p>
-                <h2 className="text-lg sm:text-xl font-extrabold text-[#0B2545]">
-                  {milestone.title}
-                </h2>
-              </div>
-            </div>
-            <span className="rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1 text-[11px] font-bold text-slate-600">
-              Facultatif pour le module suivant
-            </span>
+            <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-[#0B2545] tracking-tight leading-snug">
+              {activeLesson.title}
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{activeLesson.summary}</p>
           </div>
 
-          <p className="text-sm leading-6 text-slate-600">{milestone.description}</p>
-          <p className="rounded-xl bg-[#F8FAFC] border border-slate-200/70 px-3.5 py-2.5 text-xs text-slate-600">
-            Cette étape t&apos;aide à construire progressivement ton projet final de portfolio. Seul le <strong className="text-[#0B2545]">QCM ci-dessous (≥ {passScore}/20)</strong> est obligatoire pour débloquer le module suivant.
-          </p>
-
-          {(milestone.deliverables?.length > 0 || milestone.acceptance_criteria?.length > 0) && (
-            <div className="grid gap-3 md:grid-cols-2">
-              {milestone.deliverables?.length > 0 && (
-                <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B2545]">
-                    Livrables attendus
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-700">
-                    {milestone.deliverables.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#00a86b]" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {milestone.acceptance_criteria?.length > 0 && (
-                <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B2545]">
-                    Critères de réussite
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-700">
-                    {milestone.acceptance_criteria.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-amber-600" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+          {activeLesson.objectives?.length > 0 && (
+            <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4 sm:p-5">
+              <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-blue-800">
+                Ce que tu vas maîtriser dans cette leçon
+              </p>
+              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                {activeLesson.objectives.map((o) => (
+                  <li key={o} className="flex items-start gap-2">
+                    <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#00a86b]" />
+                    <span>{o}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
-          <div className="space-y-3 pt-1">
-            <input
-              type="url"
-              placeholder="Lien vers ton livrable (GitHub, Drive, fichier SQL…) — optionnel"
-              value={submissionUrl}
-              onChange={(e) => handleUrlChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm text-[#0B2545] placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white transition"
-            />
-            <textarea
-              placeholder="Tes notes ou remarques sur cette étape — optionnel"
-              value={submissionNotes}
-              onChange={(e) => handleNotesChange(e.target.value)}
-              rows={3}
-              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm text-[#0B2545] placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white transition"
-            />
-            <button
-              type="button"
-              onClick={submitProject}
-              disabled={submittingProject}
-              className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-[#00a86b] disabled:opacity-50"
-            >
-              {submittingProject ? <Loader2 className="animate-spin" size={15} /> : <Send size={15} />}
-              Enregistrer mon avancement
-            </button>
-            {projectMessage && (
-              <p className="text-xs font-bold text-[#008b58]">{projectMessage}</p>
-            )}
-          </div>
-        </section>
+          <Markdown>{activeLesson.content_md}</Markdown>
+
+          {activeLesson.validation_prompt && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
+                Question de contrôle rapide
+              </p>
+              <p className="mt-1.5 text-sm font-medium leading-6 text-slate-700">
+                {activeLesson.validation_prompt}
+              </p>
+            </div>
+          )}
+        </article>
       )}
 
-      {/* 6. QCM DE VALIDATION */}
-      <QuizBlock
-        moduleId={moduleId}
-        passScore={passScore}
-        isValidated={completed}
-        onValidated={onValidated}
-      />
+      {/* ÉTAPE LABORATOIRE SQL */}
+      {currentStepId === "lab" && courseSlug === "sql-data-analyst" && (
+        <SqlInteractiveLab moduleOrder={moduleOrder} />
+      )}
+
+      {/* ÉTAPE PRATIQUE, RESSOURCES & PROJET */}
+      {currentStepId === "practice" && (
+        <div className="space-y-6">
+          {practicalResource && (
+            <section className="rounded-3xl border border-emerald-200 bg-gradient-to-r from-[#0B2545] to-[#113A63] p-5 sm:p-6 text-white shadow-sm">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3.5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-300">
+                    <FlaskConical size={20} />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                      Ressource pratique du module
+                    </p>
+                    <h2 className="text-base sm:text-lg font-extrabold text-white">
+                      {practicalResource.title}
+                    </h2>
+                  </div>
+                </div>
+                <a
+                  href={practicalResource.href}
+                  download
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00a86b] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#008b58] shrink-0"
+                >
+                  <Download size={15} /> Télécharger le fichier
+                </a>
+              </div>
+            </section>
+          )}
+
+          {exercises.length > 0 && (
+            <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                  <FlaskConical size={20} />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+                    Mise en pratique
+                  </p>
+                  <h2 className="text-xl font-extrabold text-[#0B2545]">Exercices guidés</h2>
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                {exercises.map((exercise) => (
+                  <div
+                    key={exercise.id}
+                    className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5"
+                  >
+                    <h3 className="text-base sm:text-lg font-extrabold text-[#0B2545]">
+                      {exercise.title}
+                    </h3>
+                    <div className="mt-3">
+                      <Markdown>{exercise.brief_md}</Markdown>
+                    </div>
+
+                    {exercise.starter_files && exercise.starter_files.length > 0 && (
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {exercise.starter_files.map((file, idx) => (
+                          <a
+                            key={idx}
+                            href={file.path || "#"}
+                            download
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0B2545] hover:border-[#00a86b] hover:text-[#008b58] transition"
+                          >
+                            <FileCode size={13} className="text-[#00a86b]" /> {file.name || "fichier"}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
+                    {exercise.expected_result_md && (
+                      <div className="mt-4 rounded-xl border border-emerald-200/70 bg-white p-4">
+                        <p className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
+                          Résultat attendu
+                        </p>
+                        <Markdown>{exercise.expected_result_md}</Markdown>
+                      </div>
+                    )}
+
+                    {exercise.hints?.length > 0 && (
+                      <div className="mt-4">
+                        <button
+                          type="button"
+                          onClick={() => setOpenHints(!openHints)}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition"
+                        >
+                          <Lightbulb size={14} /> {openHints ? "Masquer les indices" : "Afficher les indices"}
+                        </button>
+                        {openHints && (
+                          <ul className="mt-3 space-y-1.5 rounded-xl border border-amber-200 bg-white p-4 text-xs sm:text-sm text-slate-700">
+                            {exercise.hints.map((h, i) => (
+                              <li key={i}>• {h}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {(moduleTheory.diagrams.length > 0 || moduleTheory.resources.length > 0) && (
+            <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                  <Network size={20} />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
+                    Références
+                  </p>
+                  <h2 className="text-xl font-extrabold text-[#0B2545]">Supports &amp; Aide-mémoire</h2>
+                </div>
+              </div>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                {moduleTheory.diagrams.map((d) => (
+                  <div key={d.id} className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5">
+                    <p className="text-base font-extrabold text-[#0B2545]">{d.title}</p>
+                    <p className="mt-1.5 text-sm leading-6 text-slate-600">{d.description}</p>
+                  </div>
+                ))}
+                {moduleTheory.resources.map((r) => (
+                  <div key={r.id} className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5">
+                    <p className="text-base font-extrabold text-[#0B2545]">{r.title}</p>
+                    <p className="mt-1.5 text-sm leading-6 text-slate-600">{r.summary}</p>
+                    {r.content_md && (
+                      <div className="mt-3 pt-3 border-t border-slate-200/70">
+                        <Markdown>{r.content_md}</Markdown>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {milestone && (
+            <section className="rounded-3xl border border-amber-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)] space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                    <Target size={20} />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+                      Projet fil rouge · Étape {milestone.order_index}
+                    </p>
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#0B2545]">
+                      {milestone.title}
+                    </h2>
+                  </div>
+                </div>
+                <span className="rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1 text-[11px] font-bold text-slate-600">
+                  Facultatif pour le module suivant
+                </span>
+              </div>
+
+              <p className="text-sm leading-6 text-slate-600">{milestone.description}</p>
+              <p className="rounded-xl bg-[#F8FAFC] border border-slate-200/70 px-3.5 py-2.5 text-xs text-slate-600">
+                Cette étape t&apos;aide à construire progressivement ton projet final de portfolio. Seul le{" "}
+                <strong className="text-[#0B2545]">QCM (≥ {passScore}/20)</strong> est obligatoire pour débloquer le module suivant.
+              </p>
+
+              {(milestone.deliverables?.length > 0 || milestone.acceptance_criteria?.length > 0) && (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {milestone.deliverables?.length > 0 && (
+                    <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B2545]">
+                        Livrables attendus
+                      </p>
+                      <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                        {milestone.deliverables.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#00a86b]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {milestone.acceptance_criteria?.length > 0 && (
+                    <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B2545]">
+                        Critères de réussite
+                      </p>
+                      <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                        {milestone.acceptance_criteria.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-amber-600" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-3 pt-1">
+                <input
+                  type="url"
+                  placeholder="Lien vers ton livrable (GitHub, Drive, fichier SQL…) — optionnel"
+                  value={submissionUrl}
+                  onChange={(e) => handleUrlChange(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm text-[#0B2545] placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white transition"
+                />
+                <textarea
+                  placeholder="Tes notes ou remarques sur cette étape — optionnel"
+                  value={submissionNotes}
+                  onChange={(e) => handleNotesChange(e.target.value)}
+                  rows={3}
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm text-[#0B2545] placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white transition"
+                />
+                <button
+                  type="button"
+                  onClick={submitProject}
+                  disabled={submittingProject}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-[#00a86b] disabled:opacity-50"
+                >
+                  {submittingProject ? <Loader2 className="animate-spin" size={15} /> : <Send size={15} />}
+                  Enregistrer mon avancement
+                </button>
+                {projectMessage && (
+                  <p className="text-xs font-bold text-[#008b58]">{projectMessage}</p>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {/* ÉTAPE QCM DE VALIDATION */}
+      {currentStepId === "quiz" && (
+        <div className="space-y-5">
+          <QuizBlock
+            moduleId={moduleId}
+            passScore={passScore}
+            isValidated={completed}
+            onValidated={onValidated}
+          />
+          {completed && nextModuleHref && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
+                  Module validé !
+                </p>
+                <p className="mt-1 text-lg font-extrabold text-[#0B2545]">
+                  {nextModuleTitle || "Module suivant débloqué"}
+                </p>
+              </div>
+              <Link
+                href={nextModuleHref}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00a86b] px-6 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition shrink-0"
+              >
+                Passer au module suivant <ArrowRight size={16} />
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* BARRE DE NAVIGATION DU TUNNEL (Précédent / Suivant) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-2xs">
+        {prevStep ? (
+          <button
+            type="button"
+            onClick={() => goToStep(prevStep.id)}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition"
+          >
+            <ArrowLeft size={15} /> {prevStep.shortLabel}
+          </button>
+        ) : (
+          <span className="text-xs font-semibold text-slate-400">
+            Étape {currentIndex + 1} / {steps.length}
+          </span>
+        )}
+
+        {nextStep ? (
+          <button
+            type="button"
+            onClick={() => goToStep(nextStep.id)}
+            className="inline-flex items-center gap-2 rounded-full bg-[#00a86b] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
+          >
+            {nextStep.kind === "lab" && <Database size={15} />}
+            {nextStep.kind === "quiz" && <Brain size={15} />}
+            <span>Suivant : {nextStep.shortLabel}</span>
+            <ArrowRight size={15} />
+          </button>
+        ) : completed && nextModuleHref ? (
+          <Link
+            href={nextModuleHref}
+            className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#00a86b] transition"
+          >
+            Module suivant <ArrowRight size={15} />
+          </Link>
+        ) : (
+          <span className="text-xs font-bold text-[#008b58]">
+            Valide le QCM (≥ {passScore}/20) pour débloquer la suite
+          </span>
+        )}
+      </div>
     </div>
   );
 }
