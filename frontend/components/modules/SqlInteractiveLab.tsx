@@ -86,6 +86,66 @@ function getPresetsForModule(moduleOrder: number): Array<{ label: string; sql: s
       },
     ];
   }
+  if (moduleOrder === 3) {
+    return [
+      {
+        label: "1. Synthèse KPI globaux",
+        sql: "SELECT\n  COUNT(*) AS nb_ventes,\n  COUNT(DISTINCT v.code_client) AS clients_actifs,\n  SUM(v.quantite) AS qte_totale,\n  SUM(v.quantite * p.prix_unitaire) AS ca_total,\n  SUM(v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge_totale,\n  ROUND((SUM(v.quantite * (p.prix_unitaire - p.cout_unitaire)) * 100.0) / NULLIF(SUM(v.quantite * p.prix_unitaire), 0), 1) AS taux_marge_global_pct\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit;",
+      },
+      {
+        label: "2. KPI par région",
+        sql: "SELECT\n  r.region,\n  r.responsable,\n  COUNT(*) AS nb_ventes,\n  COUNT(DISTINCT v.code_client) AS clients_actifs,\n  SUM(v.quantite) AS qte_totale,\n  SUM(v.quantite * p.prix_unitaire) AS ca_total,\n  SUM(v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge_totale\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c ON c.code_client = v.code_client\nINNER JOIN regions r ON r.code_region = c.code_region\nGROUP BY r.region, r.responsable\nORDER BY ca_total DESC, r.region ASC;",
+      },
+      {
+        label: "3. Segments > 35M (HAVING)",
+        sql: "SELECT\n  c.segment,\n  COUNT(*) AS nb_ventes,\n  COUNT(DISTINCT v.code_client) AS clients_actifs,\n  SUM(v.quantite * p.prix_unitaire) AS ca_total\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c ON c.code_client = v.code_client\nGROUP BY c.segment\nHAVING SUM(v.quantite * p.prix_unitaire) > 35000000\nORDER BY ca_total DESC;",
+      },
+      {
+        label: "4. Pivot CA par canal (CASE / FILTER)",
+        sql: "SELECT\n  r.region,\n  SUM(CASE WHEN v.canal = 'Boutique'   THEN v.quantite * p.prix_unitaire ELSE 0 END) AS ca_boutique,\n  SUM(CASE WHEN v.canal = 'En ligne'   THEN v.quantite * p.prix_unitaire ELSE 0 END) AS ca_en_ligne,\n  SUM(CASE WHEN v.canal = 'Partenaire' THEN v.quantite * p.prix_unitaire ELSE 0 END) AS ca_partenaire,\n  SUM(v.quantite * p.prix_unitaire) AS ca_total\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c ON c.code_client = v.code_client\nINNER JOIN regions r ON r.code_region = c.code_region\nGROUP BY r.region\nORDER BY r.region;",
+      },
+    ];
+  }
+  if (moduleOrder === 4) {
+    return [
+      {
+        label: "1. Ventes enrichies (4 tables)",
+        sql: "SELECT\n  v.id_vente,\n  v.date_vente,\n  p.produit,\n  c.client,\n  c.segment,\n  r.region,\n  v.quantite,\n  (v.quantite * p.prix_unitaire) AS chiffre_affaires,\n  (v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c  ON c.code_client  = v.code_client\nINNER JOIN regions r  ON r.code_region  = c.code_region\nORDER BY v.date_vente, v.id_vente\nLIMIT 10;",
+      },
+      {
+        label: "2. Contrôle cardinalité (avant/après)",
+        sql: "SELECT\n  (SELECT COUNT(*) FROM ventes) AS nb_ventes_source,\n  (SELECT SUM(quantite) FROM ventes) AS qte_source,\n  (SELECT COUNT(*)\n   FROM ventes v\n   INNER JOIN produits p ON p.code_produit = v.code_produit\n   INNER JOIN clients c  ON c.code_client  = v.code_client\n   INNER JOIN regions r  ON r.code_region  = c.code_region) AS nb_ventes_enrichies,\n  (SELECT SUM(v.quantite)\n   FROM ventes v\n   INNER JOIN produits p ON p.code_produit = v.code_produit\n   INNER JOIN clients c  ON c.code_client  = v.code_client\n   INNER JOIN regions r  ON r.code_region  = c.code_region) AS qte_enrichie;",
+      },
+      {
+        label: "3. Catalogue complet (LEFT JOIN)",
+        sql: "SELECT\n  p.code_produit,\n  p.produit,\n  p.categorie,\n  COUNT(v.id_vente) AS nb_ventes,\n  COALESCE(SUM(v.quantite * p.prix_unitaire), 0) AS ca_total\nFROM produits p\nLEFT JOIN ventes v ON v.code_produit = p.code_produit\nGROUP BY p.code_produit, p.produit, p.categorie\nORDER BY ca_total DESC, p.code_produit;",
+      },
+      {
+        label: "4. Anti-jointure : produits jamais vendus",
+        sql: "SELECT p.code_produit, p.produit, p.categorie, p.prix_unitaire\nFROM produits p\nLEFT JOIN ventes v ON v.code_produit = p.code_produit\nWHERE v.id_vente IS NULL\nORDER BY p.code_produit;",
+      },
+    ];
+  }
+  if (moduleOrder === 5) {
+    return [
+      {
+        label: "1. Ventes > panier moyen (scalaire)",
+        sql: "SELECT\n  v.id_vente,\n  v.date_vente,\n  p.produit,\n  v.quantite,\n  (v.quantite * p.prix_unitaire) AS ca_vente\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nWHERE (v.quantite * p.prix_unitaire) > (\n  SELECT AVG(v2.quantite * p2.prix_unitaire)\n  FROM ventes v2\n  INNER JOIN produits p2 ON p2.code_produit = v2.code_produit\n)\nORDER BY ca_vente DESC, v.id_vente\nLIMIT 10;",
+      },
+      {
+        label: "2. Clients > CA moyen (table dérivée)",
+        sql: "SELECT\n  t.code_client,\n  c.client,\n  c.segment,\n  t.ca_client\nFROM (\n  SELECT v.code_client, SUM(v.quantite * p.prix_unitaire) AS ca_client\n  FROM ventes v\n  INNER JOIN produits p ON p.code_produit = v.code_produit\n  GROUP BY v.code_client\n) AS t\nINNER JOIN clients c ON c.code_client = t.code_client\nWHERE t.ca_client > (\n  SELECT AVG(s.ca_client)\n  FROM (\n    SELECT v2.code_client, SUM(v2.quantite * p2.prix_unitaire) AS ca_client\n    FROM ventes v2\n    INNER JOIN produits p2 ON p2.code_produit = v2.code_produit\n    GROUP BY v2.code_client\n  ) AS s\n)\nORDER BY t.ca_client DESC, t.code_client;",
+      },
+      {
+        label: "3. Clients VIP qté = 5 (EXISTS)",
+        sql: "SELECT c.code_client, c.client, c.segment, c.code_region\nFROM clients c\nWHERE EXISTS (\n  SELECT 1\n  FROM ventes v\n  WHERE v.code_client = c.code_client\n    AND v.quantite = 5\n)\nORDER BY c.code_client;",
+      },
+      {
+        label: "4. Produits jamais vendus (NOT EXISTS)",
+        sql: "SELECT p.code_produit, p.produit, p.categorie, p.prix_unitaire\nFROM produits p\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM ventes v\n  WHERE v.code_produit = p.code_produit\n)\nORDER BY p.code_produit;",
+      },
+    ];
+  }
   return [
     {
       label: "Explorer produits",
