@@ -372,6 +372,8 @@ export default function CourseLearningContent({
     Boolean(milestone);
 
   // Construire le tunnel ordonné des étapes du module
+  // Pour SQL, le Laboratoire SQL interactif est intégré directement DANS l'étape Pratique
+  // juste sous les consignes d'exercices pour répondre sans quitter l'écran !
   const steps = useMemo<LearningStepItem[]>(() => {
     const list: LearningStepItem[] = [];
     lessons.forEach((lesson, idx) => {
@@ -384,20 +386,15 @@ export default function CourseLearningContent({
         duration: `${lesson.estimated_minutes} min`,
       });
     });
-    if (courseSlug === "sql-data-analyst") {
-      list.push({
-        id: "lab",
-        label: "Laboratoire SQL interactif",
-        shortLabel: "Labo SQL",
-        kind: "lab",
-      });
-    }
-    if (hasPracticeContent) {
+    if (hasPracticeContent || courseSlug === "sql-data-analyst") {
       list.push({
         id: "practice",
-        label: "Exercices, Ressources & Projet",
-        shortLabel: "Pratique",
-        kind: "practice",
+        label:
+          courseSlug === "sql-data-analyst"
+            ? "Exercices & Labo SQL interactif"
+            : "Exercices, Ressources & Projet",
+        shortLabel: courseSlug === "sql-data-analyst" ? "Pratique & SQL" : "Pratique",
+        kind: courseSlug === "sql-data-analyst" ? "lab" : "practice",
       });
     }
     list.push({
@@ -579,41 +576,9 @@ export default function CourseLearningContent({
         </article>
       )}
 
-      {/* ÉTAPE LABORATOIRE SQL */}
-      {currentStepId === "lab" && courseSlug === "sql-data-analyst" && (
-        <SqlInteractiveLab moduleOrder={moduleOrder} />
-      )}
-
-      {/* ÉTAPE PRATIQUE, RESSOURCES & PROJET */}
+      {/* ÉTAPE PRATIQUE : Exercices guidés + Labo SQL juste dessous + Fichiers pgAdmin */}
       {currentStepId === "practice" && (
         <div className="space-y-6">
-          {practicalResource && (
-            <section className="rounded-3xl border border-emerald-200 bg-gradient-to-r from-[#0B2545] to-[#113A63] p-5 sm:p-6 text-white shadow-sm">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3.5">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-300">
-                    <FlaskConical size={20} />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                      Ressource pratique du module
-                    </p>
-                    <h2 className="text-base sm:text-lg font-extrabold text-white">
-                      {practicalResource.title}
-                    </h2>
-                  </div>
-                </div>
-                <a
-                  href={practicalResource.href}
-                  download
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00a86b] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#008b58] shrink-0"
-                >
-                  <Download size={15} /> Télécharger le fichier
-                </a>
-              </div>
-            </section>
-          )}
-
           {exercises.length > 0 && (
             <section className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
               <div className="flex items-center gap-3">
@@ -622,9 +587,11 @@ export default function CourseLearningContent({
                 </span>
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-                    Mise en pratique
+                    Mise en pratique guidée
                   </p>
-                  <h2 className="text-xl font-extrabold text-[#0B2545]">Exercices guidés</h2>
+                  <h2 className="text-xl font-extrabold text-[#0B2545]">
+                    Exercices du module
+                  </h2>
                 </div>
               </div>
 
@@ -641,25 +608,10 @@ export default function CourseLearningContent({
                       <Markdown>{exercise.brief_md}</Markdown>
                     </div>
 
-                    {exercise.starter_files && exercise.starter_files.length > 0 && (
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {exercise.starter_files.map((file, idx) => (
-                          <a
-                            key={idx}
-                            href={file.path || "#"}
-                            download
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0B2545] hover:border-[#00a86b] hover:text-[#008b58] transition"
-                          >
-                            <FileCode size={13} className="text-[#00a86b]" /> {file.name || "fichier"}
-                          </a>
-                        ))}
-                      </div>
-                    )}
-
                     {exercise.expected_result_md && (
                       <div className="mt-4 rounded-xl border border-emerald-200/70 bg-white p-4">
                         <p className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
-                          Résultat attendu
+                          Ce que tu dois obtenir
                         </p>
                         <Markdown>{exercise.expected_result_md}</Markdown>
                       </div>
@@ -672,7 +624,7 @@ export default function CourseLearningContent({
                           onClick={() => setOpenHints(!openHints)}
                           className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition"
                         >
-                          <Lightbulb size={14} /> {openHints ? "Masquer les indices" : "Afficher les indices"}
+                          <Lightbulb size={14} /> {openHints ? "Masquer les indices" : "Besoin d'un indice ?"}
                         </button>
                         {openHints && (
                           <ul className="mt-3 space-y-1.5 rounded-xl border border-amber-200 bg-white p-4 text-xs sm:text-sm text-slate-700">
@@ -683,8 +635,58 @@ export default function CourseLearningContent({
                         )}
                       </div>
                     )}
+
+                    {exercise.starter_files && exercise.starter_files.length > 0 && (
+                      <div className="mt-4 border-t border-slate-200/70 pt-3">
+                        <p className="mb-2 text-[11px] font-bold text-slate-500">
+                          Fichiers optionnels (si tu pratiques aussi sur ton pgAdmin local) :
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {exercise.starter_files.map((file, idx) => (
+                            <a
+                              key={idx}
+                              href={file.path || "#"}
+                              download
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0B2545] hover:border-[#00a86b] hover:text-[#008b58] transition"
+                            >
+                              <FileCode size={13} className="text-[#00a86b]" /> {file.name || "fichier"}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
+              </div>
+            </section>
+          )}
+
+          {/* Laboratoire SQL interactif placé DIRECTEMENT SOUS les consignes d'exercices ! */}
+          {courseSlug === "sql-data-analyst" && <SqlInteractiveLab moduleOrder={moduleOrder} />}
+
+          {practicalResource && (
+            <section className="rounded-3xl border border-slate-200/80 bg-[#0B2545] p-5 sm:p-6 text-white shadow-sm">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3.5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-300">
+                    <Download size={20} />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                      Pour pratiquer aussi sur ton PC (optionnel)
+                    </p>
+                    <h2 className="text-base sm:text-lg font-extrabold text-white">
+                      {practicalResource.title}
+                    </h2>
+                  </div>
+                </div>
+                <a
+                  href={practicalResource.href}
+                  download
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00a86b] px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-[#008b58] shrink-0"
+                >
+                  <Download size={15} /> Télécharger le fichier
+                </a>
               </div>
             </section>
           )}
