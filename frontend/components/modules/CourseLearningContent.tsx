@@ -8,8 +8,8 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpenCheck,
-  Brain,
   CheckCircle2,
+  ClipboardCheck,
   Database,
   Download,
   FileCode,
@@ -870,7 +870,7 @@ export default function CourseLearningContent({
               className="inline-flex items-center gap-2 rounded-full bg-[#00a86b] px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
             >
               {nextStep.kind === "lab" && <Database size={15} />}
-              {nextStep.kind === "quiz" && <Brain size={15} />}
+              {nextStep.kind === "quiz" && <ClipboardCheck size={15} />}
               <span>Suivant : {nextStep.shortLabel}</span>
               <ArrowRight size={15} />
             </button>

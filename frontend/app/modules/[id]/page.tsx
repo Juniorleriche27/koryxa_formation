@@ -9,11 +9,10 @@ import {
   Award,
   BookOpen,
   BookOpenCheck,
-  Bot,
-  Brain,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Clock,
   Database,
   Download,
@@ -23,6 +22,7 @@ import {
   Link2,
   Lock,
   Menu,
+  MessageSquare,
   PlayCircle,
   RefreshCw,
   X,
@@ -372,7 +372,7 @@ export default function ModuleDetailPage() {
   const renderStepIcon = (kind: LearningStepItem["kind"]) => {
     if (kind === "lab") return <Database size={13} className="shrink-0" />;
     if (kind === "practice") return <FlaskConical size={13} className="shrink-0" />;
-    if (kind === "quiz") return <Brain size={13} className="shrink-0" />;
+    if (kind === "quiz") return <ClipboardCheck size={13} className="shrink-0" />;
     return <BookOpenCheck size={13} className="shrink-0" />;
   };
 
@@ -545,7 +545,7 @@ export default function ModuleDetailPage() {
       {/* Disposition App Formation 3 colonnes : Sidebar gauche (12 modules) + Tunnel dynamique + Panneau Tuteur IA à droite */}
       <div className="flex w-full flex-1">
         <aside className="hidden lg:block w-72 xl:w-80 shrink-0 border-r border-slate-200/80 bg-white">
-          <div className="sticky top-[57px] h-[calc(100vh-57px)]">
+          <div className="sticky top-[61px] h-[calc(100vh-61px)]">
             {renderSidebarBody()}
           </div>
         </aside>
@@ -622,10 +622,10 @@ export default function ModuleDetailPage() {
                         ? "bg-[#0B2545] text-white shadow-xs"
                         : "border border-emerald-200 bg-emerald-50 text-[#008b58] hover:bg-[#00a86b] hover:text-white"
                     }`}
-                    title="Ouvrir ou fermer le panneau Tuteur IA à droite"
+                    title="Ouvrir ou fermer le panneau Tuteur à droite"
                   >
-                    <Bot size={13} />
-                    <span>Tuteur IA</span>
+                    <MessageSquare size={13} />
+                    <span>Tuteur</span>
                   </button>
                 </div>
               </div>

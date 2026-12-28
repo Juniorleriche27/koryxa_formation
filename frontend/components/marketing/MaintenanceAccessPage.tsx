@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Construction, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Construction, LockKeyhole, ShieldCheck } from "lucide-react";
 
 export function MaintenanceAccessPage({ source = "access" }: { source?: "access" | "login" | "register" }) {
   const label = source === "login" ? "Connexion" : source === "register" ? "Inscription" : "Accès apprenant";
@@ -31,7 +31,7 @@ export function MaintenanceAccessPage({ source = "access" }: { source?: "access"
                 {[
                   { icon: LockKeyhole, title: "Accès fermé", text: "Pas de fallback public." },
                   { icon: ShieldCheck, title: "Migration", text: "Pont KORYXA Admin en préparation." },
-                  { icon: Sparkles, title: "Réouverture", text: "Parcours plus propre et centralisé." },
+                  { icon: CheckCircle2, title: "Réouverture", text: "Parcours plus propre et centralisé." },
                 ].map((item) => {
                   const Icon = item.icon;
                   return (

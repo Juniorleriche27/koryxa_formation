@@ -13,7 +13,6 @@ import {
   Lock,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import Footer from "@/components/layout/Footer";
@@ -144,7 +143,7 @@ export default function CertificatePage() {
                 >
                   <div className="rounded-2xl border-2 border-slate-200/80 bg-[#F4F7FA]/50 p-6 text-center sm:p-10 lg:p-12">
                     <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-white shadow-sm ${certificateIssued ? "bg-[#00a86b]" : isEligible ? "bg-[#00a86b]" : "bg-slate-400"}`}>
-                      {certificateIssued ? <Award size={32} /> : isEligible ? <Sparkles size={32} /> : <Lock size={32} />}
+                      {certificateIssued ? <Award size={32} /> : isEligible ? <Trophy size={32} /> : <Lock size={32} />}
                     </div>
 
                     <p className="mt-6 text-xs font-bold uppercase tracking-widest text-[#008b58]">KORYXA Pôle Formation</p>

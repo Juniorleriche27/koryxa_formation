@@ -8,7 +8,6 @@ import {
   GraduationCap,
   Mail,
   ShieldCheck,
-  Sparkles,
   WalletCards,
 } from "lucide-react";
 import { FooterSEO, Header } from "@/components/marketing/KoryxaFormationPortal";
@@ -159,7 +158,7 @@ export default function FAQPage() {
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#00a86b]/30 bg-[#00a86b]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#008b58]">
-              <Sparkles size={14} /> Toutes les questions
+              <CircleHelp size={14} /> Toutes les questions
             </span>
             <h2 className="mt-5 font-serif text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
               Trouvez rapidement votre information.

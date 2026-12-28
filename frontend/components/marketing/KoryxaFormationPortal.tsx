@@ -10,8 +10,6 @@ import {
   Award,
   BarChart3,
   BookOpenCheck,
-  Bot,
-  BrainCircuit,
   CheckCircle2,
   ChevronDown,
   Code2,
@@ -27,7 +25,6 @@ import {
   Linkedin,
   Facebook,
   ShieldCheck,
-  Sparkles,
   Target,
   TrendingUp,
   Users,
@@ -75,7 +72,7 @@ export const formations = [
     href: "/formations/llm-rag",
     cta: "Voir le programme",
     description: "Construisez des assistants IA capables d’exploiter des documents d’entreprise privés avec recherche vectorielle Qdrant et sources vérifiables.",
-    icon: BrainCircuit,
+    icon: Layers3,
     active: true,
     accentColor: "#8b5cf6",
     accentBg: "rgba(139, 92, 246, 0.12)",
@@ -123,7 +120,7 @@ export const formations = [
     href: "/formations/machine-learning-python",
     cta: "Voir le programme",
     description: "Construisez, comparez, optimisez et interprétez des modèles prédictifs avec Python, scikit-learn et un cas complet de prédiction du churn.",
-    icon: BrainCircuit,
+    icon: Layers3,
     active: true,
     accentColor: "#ec4899",
     accentBg: "rgba(236, 72, 153, 0.12)",
@@ -147,7 +144,7 @@ export const formations = [
     href: "/formations",
     cta: "En préparation",
     description: "Exploitez l’intelligence artificielle générative pour rédiger, synthétiser, automatiser et produire plus vite dans votre métier.",
-    icon: Bot,
+    icon: MessageCircleMore,
     active: false,
     accentColor: "#64748b",
     accentBg: "rgba(100, 116, 139, 0.12)",
@@ -238,7 +235,7 @@ const audiences = [
     title: "Développeurs & Tech Leads",
     badge: "Architecture & IA Avancée",
     description: "Maîtrisez les architectures LLM RAG, les bases vectorielles et les pipelines de données robustes pour vos applications.",
-    icon: BrainCircuit,
+    icon: Layers3,
   },
   {
     title: "Entreprises & Managers",
@@ -444,7 +441,7 @@ function Hero() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00a86b]/15 text-[#008b58]">
-                  <Sparkles size={18} />
+                  <GraduationCap size={18} />
                 </div>
                 <div>
                   <h3 className="font-serif text-sm sm:text-base font-bold text-slate-900">KORYXA Formation Kernel</h3>
@@ -469,7 +466,7 @@ function Hero() {
                 {
                   title: "LLM RAG Developer",
                   tag: "IA Générative & Vecteurs",
-                  icon: BrainCircuit,
+                  icon: Layers3,
                   color: "#8b5cf6",
                   href: "/formations/llm-rag",
                 },
@@ -483,7 +480,7 @@ function Hero() {
                 {
                   title: "Machine Learning",
                   tag: "Modèles Prédictifs",
-                  icon: BrainCircuit,
+                  icon: Layers3,
                   color: "#ec4899",
                   href: "/formations/machine-learning-python",
                 },
@@ -826,7 +823,7 @@ export function FinalCTA() {
 
       <div className="relative mx-auto max-w-4xl text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00a86b]/10 text-[#008b58] border border-[#00a86b]/20">
-          <Sparkles size={24} />
+          <Award size={24} />
         </div>
 
         <h2 className="mt-6 font-serif text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-950">

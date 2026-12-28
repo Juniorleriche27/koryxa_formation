@@ -18,7 +18,6 @@ import {
   PlayCircle,
   RefreshCw,
   RotateCcw,
-  Sparkles,
   Target,
   TerminalSquare,
   X,
@@ -648,7 +647,7 @@ del _koryxa_clean_csv
             whileTap={{ scale: 0.98 }}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-purple-300/20 bg-purple-400/10 px-4 text-xs font-black uppercase tracking-[0.12em] text-purple-100 transition hover:border-purple-200/40 hover:bg-purple-400/15 disabled:opacity-50"
           >
-            {loading ? <><Loader2 size={14} className="animate-spin" /> Analyse…</> : <><Sparkles size={14} /> Expliquer</>}
+            {loading ? <><Loader2 size={14} className="animate-spin" /> Analyse…</> : <><Lightbulb size={14} /> Expliquer</>}
           </motion.button>
         </div>
       </div>
@@ -798,7 +797,7 @@ export default function NotebookViewer({ cells, moduleTitle }: NotebookViewerPro
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-slate-950 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-white">
-              <Sparkles size={13} /> Mode apprentissage premium
+              <BookOpenCheck size={13} /> Mode apprentissage premium
             </p>
             <h2 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{moduleTitle || "Cours interactif KORYXA"}</h2>
             <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-slate-600">

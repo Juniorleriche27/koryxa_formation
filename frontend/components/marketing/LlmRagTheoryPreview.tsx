@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenCheck, BrainCircuit, Database, FileSearch, Network, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpenCheck, CheckCircle2, Database, FileSearch, Network, ShieldCheck } from "lucide-react";
 
 const glossary = [
   ["LLM", "Modèle qui génère du texte token après token."],
@@ -14,7 +14,7 @@ const flow = [
   [BookOpenCheck, "Chunks"],
   [Network, "Embeddings"],
   [Database, "Qdrant"],
-  [BrainCircuit, "Réponse sourcée"],
+  [CheckCircle2, "Réponse sourcée"],
 ] as const;
 
 export function LlmRagTheoryPreview() {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bot, Loader2, MessageSquare, RotateCcw, Send, User, X } from "lucide-react";
+import { Loader2, MessageSquare, RotateCcw, Send, User, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { aiAPI, getApiErrorMessage } from "@/lib/api";
@@ -83,7 +83,6 @@ export default function AIAssistant({
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Réinitialiser la discussion quand l'apprenant change de module
   useEffect(() => {
     setHistory([]);
     setInput("");
@@ -122,7 +121,7 @@ export default function AIAssistant({
         ...prev,
         {
           role: "assistant",
-          message: `Le Tuteur IA rencontre un souci temporaire (${detail}). Réessaie dans quelques secondes.`,
+          message: `Le Tuteur rencontre un souci temporaire (${detail}). Réessaie dans quelques secondes.`,
         },
       ]);
     } finally {
@@ -140,21 +139,24 @@ export default function AIAssistant({
   const suggestions = SUGGESTIONS_BY_COURSE[courseSlug] || DEFAULT_SUGGESTIONS;
 
   const panelBody = (
-    <div className="flex h-full w-full flex-col bg-white">
-      {/* En-tête du panneau Tuteur IA */}
+    <div className="flex h-full w-full flex-col overflow-hidden bg-white">
+      {/* En-tête fixe du panneau */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-[#F8FAFC] px-4 py-3.5 shrink-0">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B2545] text-emerald-300 shadow-2xs">
-            <Bot size={18} />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B2545] text-sm font-black tracking-tight text-white shadow-2xs">
+            K
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <p className="text-sm font-extrabold text-[#0B2545] leading-tight">Tuteur IA</p>
+              <p className="text-sm font-extrabold text-[#0B2545] leading-tight">Tuteur KORYXA</p>
               <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-[#008b58] truncate max-w-[140px]">
                 Spécialisé
               </span>
             </div>
-            <p className="truncate text-[11px] font-medium text-slate-500 mt-0.5" title={`${courseTitle} · ${moduleTitle}`}>
+            <p
+              className="truncate text-[11px] font-medium text-slate-500 mt-0.5"
+              title={`${courseTitle} · ${moduleTitle}`}
+            >
               {moduleTitle}
             </p>
           </div>
@@ -176,17 +178,17 @@ export default function AIAssistant({
             onClick={() => onOpenChange(false)}
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-[#0B2545] transition"
             title="Fermer le panneau"
-            aria-label="Fermer le Tuteur IA"
+            aria-label="Fermer le Tuteur"
           >
             <X size={18} />
           </button>
         </div>
       </div>
 
-      {/* Zone des messages scrollable */}
+      {/* Zone des messages : SEULE cette zone défile */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 min-h-0">
         {history.length === 0 && (
-          <div className="space-y-4 py-4">
+          <div className="space-y-4 py-2">
             <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
               <p className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
                 {courseTitle}
@@ -220,13 +222,13 @@ export default function AIAssistant({
         {history.map((msg, i) => (
           <div key={i} className={`flex gap-2.5 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
             <div
-              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs ${
+              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${
                 msg.role === "user"
                   ? "bg-[#00a86b] text-white"
-                  : "bg-[#0B2545] text-emerald-300"
+                  : "bg-[#0B2545] text-white"
               }`}
             >
-              {msg.role === "user" ? <User size={13} /> : <Bot size={13} />}
+              {msg.role === "user" ? <User size={13} /> : "K"}
             </div>
 
             <div
@@ -249,8 +251,8 @@ export default function AIAssistant({
 
         {loading && (
           <div className="flex gap-2.5">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B2545] text-emerald-300">
-              <Bot size={13} />
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B2545] text-[11px] font-black text-white">
+              K
             </div>
             <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-slate-500">
               <Loader2 size={14} className="animate-spin text-[#00a86b]" />
@@ -261,7 +263,7 @@ export default function AIAssistant({
         <div ref={bottomRef} />
       </div>
 
-      {/* Zone de saisie ancrée en bas */}
+      {/* Zone de saisie FIXE tout en bas du panneau */}
       <div className="border-t border-slate-200/80 bg-white p-3 shrink-0">
         <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-1.5 focus-within:border-[#00a86b] focus-within:bg-white transition">
           <textarea
@@ -284,7 +286,7 @@ export default function AIAssistant({
           </button>
         </div>
         <p className="mt-1.5 text-center text-[10px] font-medium text-slate-400">
-          Tuteur IA KORYXA · Entrée pour envoyer
+          Tuteur KORYXA · Entrée pour envoyer
         </p>
       </div>
     </div>
@@ -292,35 +294,39 @@ export default function AIAssistant({
 
   return (
     <>
-      {/* Bouton flottant discret quand le panneau est fermé (au-dessus de Cora sans chevauchement) */}
+      {/* Bouton flottant discret quand le panneau est fermé */}
       {!open && (
         <button
           type="button"
           onClick={() => onOpenChange(true)}
           className="fixed bottom-[136px] right-3 md:bottom-[84px] md:right-5 z-[55] inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-4 py-3 text-xs font-extrabold text-white shadow-xl ring-2 ring-white hover:bg-[#00a86b] transition"
-          title="Ouvrir le Tuteur IA du module"
+          title="Ouvrir le Tuteur du module"
         >
           <MessageSquare size={17} className="text-emerald-300" />
-          <span className="hidden sm:inline">Tuteur IA</span>
+          <span className="hidden sm:inline">Tuteur</span>
         </button>
       )}
 
-      {/* DESKTOP (lg+) : Panneau latéral droit PLEINE HAUTEUR qui repousse dynamiquement le site ! */}
+      {/* DESKTOP (lg+) : Spacer dynamique dans le flux flex pour repousser le site vers la gauche */}
+      <div
+        aria-hidden="true"
+        className={`hidden lg:block shrink-0 transition-[width] duration-300 ease-out ${
+          open ? "w-[380px] xl:w-[420px]" : "w-0"
+        }`}
+      />
+
+      {/* DESKTOP (lg+) : Panneau latéral FIXE à l'écran (ne défile JAMAIS avec le body, zone de saisie collée en bas) */}
       <aside
-        aria-label="Panneau Tuteur IA"
+        aria-label="Panneau Tuteur KORYXA"
         aria-hidden={!open}
-        className={`hidden lg:block shrink-0 bg-white transition-[width,border-color] duration-300 ease-out overflow-hidden ${
-          open
-            ? "w-[380px] xl:w-[420px] border-l border-slate-200/80 shadow-[-4px_0_24px_rgba(11,37,69,0.06)]"
-            : "w-0 border-l-0"
+        className={`hidden lg:flex fixed top-[61px] right-0 bottom-0 z-[60] w-[380px] xl:w-[420px] flex-col border-l border-slate-200/80 bg-white shadow-[-4px_0_24px_rgba(11,37,69,0.08)] transition-transform duration-300 ease-out ${
+          open ? "translate-x-0 pointer-events-auto" : "translate-x-full pointer-events-none"
         }`}
       >
-        <div className="sticky top-[57px] h-[calc(100vh-57px)] w-[380px] xl:w-[420px]">
-          {panelBody}
-        </div>
+        {panelBody}
       </aside>
 
-      {/* MOBILE / TABLETTE (< lg) : Tiroir plein écran fluide */}
+      {/* MOBILE / TABLETTE (< lg) : Tiroir plein écran fixe */}
       {open && (
         <div className="fixed inset-0 z-[70] flex lg:hidden bg-[#0B1528]/50 backdrop-blur-xs">
           <div className="ml-auto flex h-full w-full sm:max-w-md flex-col bg-white shadow-2xl">

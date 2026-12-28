@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, ArrowRight, Brain, CheckCircle2, Loader2, RefreshCw, Trophy, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, ClipboardCheck, Loader2, RefreshCw, Trophy, XCircle } from "lucide-react";
 import { getApiErrorMessage, validationAPI } from "@/lib/api";
 
 interface QuizQuestion {
@@ -105,7 +105,7 @@ export default function QuizBlock({
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
-            <Brain size={20} />
+            <ClipboardCheck size={20} />
           </span>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
@@ -173,7 +173,7 @@ export default function QuizBlock({
             onClick={loadQuiz}
             className="inline-flex items-center gap-2.5 rounded-full bg-[#00a86b] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#008b58] transition"
           >
-            <Brain size={17} />
+            <ClipboardCheck size={17} />
             Commencer le QCM
           </button>
         )

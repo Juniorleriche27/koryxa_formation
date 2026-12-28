@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  BrainCircuit,
   Calendar,
   Check,
   CheckCircle2,
@@ -18,11 +17,11 @@ import {
   Download,
   FileSpreadsheet,
   KeyRound,
+  Layers3,
   Lock,
   MessageCircle,
   Printer,
   Send,
-  Sparkles,
   Unlock,
 } from "lucide-react";
 import { getChallengeBySlug } from "@/lib/challengesData";
@@ -530,7 +529,7 @@ export default function ChallengeWorkspacePage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00a86b] text-white">
-                        <BrainCircuit size={18} />
+                        <Layers3 size={18} />
                       </span>
                       <div>
                         <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#008b58]">
@@ -662,7 +661,7 @@ export default function ChallengeWorkspacePage() {
                 {currentSubmission ? (
                   <article className="rounded-3xl border-2 border-[#00a86b]/40 bg-emerald-50/60 p-5 sm:p-6 shadow-xs">
                     <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
-                      <Sparkles size={15} />
+                      <CheckCircle2 size={15} />
                       Corrigé officiel KORYXA débloqué
                     </div>
                     <p className="mt-2 text-xs sm:text-sm font-bold text-slate-900 leading-relaxed">

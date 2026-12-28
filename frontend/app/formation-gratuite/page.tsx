@@ -19,7 +19,6 @@ import {
   Lock,
   Play,
   RotateCcw,
-  Sparkles,
   Table,
   Terminal,
   Zap,

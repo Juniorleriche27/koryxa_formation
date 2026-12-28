@@ -7,19 +7,18 @@ import {
   ArrowRight,
   Award,
   BarChart3,
-  BrainCircuit,
   Calendar,
   Check,
   CheckCircle2,
   Clock,
   FileSpreadsheet,
   Flame,
+  Layers3,
   LockKeyhole,
   MessageCircle,
   PlayCircle,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Target,
   Trophy,
   Users,
@@ -102,7 +101,7 @@ export default function ChallengesCatalogPage() {
               {activeChallenge.datesLabel}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 shadow-xs">
-              <BrainCircuit size={14} className="text-[#00a86b]" />
+              <Layers3 size={14} className="text-[#00a86b]" />
               Excel / Sheets + IA (0 code)
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 shadow-xs">
@@ -141,7 +140,7 @@ export default function ChallengesCatalogPage() {
         <section className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-[#008b58]">
-              <BrainCircuit size={22} />
+              <Layers3 size={22} />
             </div>
             <h2 className="mt-4 text-base font-extrabold text-slate-900">
               L&apos;IA comme véritable copilote métier
@@ -247,7 +246,7 @@ export default function ChallengesCatalogPage() {
                 </div>
 
                 <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3 text-xs text-slate-700">
-                  <Sparkles size={15} className="mt-0.5 shrink-0 text-[#00a86b]" />
+                  <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[#00a86b]" />
                   <span>
                     <strong className="text-[#008b58]">Usage IA :</strong> {mission.aiLeverage}
                   </span>

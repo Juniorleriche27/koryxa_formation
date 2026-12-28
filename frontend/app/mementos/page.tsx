@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BarChart3, BookOpen, BrainCircuit, Code2, LineChart } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, BookOpen, Code2, Layers3, LineChart } from "lucide-react";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
@@ -45,7 +45,7 @@ const MEMENTOS = [
     desc: "LLM, RAG avancé, System Design, AI Agents & MCP, Backend IA, Evals, Sécurité IA (OWASP) et Déploiement en production.",
     cta: "Ouvrir le mémento AI Engineering",
     gradient: "from-slate-900 to-emerald-700",
-    icon: BrainCircuit,
+    icon: Layers3,
   },
 ];
 
