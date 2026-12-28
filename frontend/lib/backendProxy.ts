@@ -1,4 +1,5 @@
 import { ACCESS_COOKIE_NAME, getAccessSessionPayload } from "@/lib/accessControl";
+import { resolveServerIdentity } from "@/lib/serverIdentity";
 
 function backendBaseUrl() {
   return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -17,7 +18,22 @@ export async function proxyBackend(request: Request, path: string, init: Request
     .find((part) => part.startsWith(`${ACCESS_COOKIE_NAME}=`))
     ?.slice(ACCESS_COOKIE_NAME.length + 1);
   const sessionPayload = await getAccessSessionPayload(accessCookie ? decodeURIComponent(accessCookie) : null);
+  const identity = await resolveServerIdentity();
   const internalSecret = (process.env.KORYXA_IDENTITY_BRIDGE_KEY || "").trim();
+
+  const internalHeaders: Record<string, string> = {};
+  if (internalSecret && (sessionPayload?.sub || identity?.identityUserId || identity?.email)) {
+    internalHeaders["x-koryxa-internal-secret"] = internalSecret;
+    if (sessionPayload?.sub) {
+      internalHeaders["x-koryxa-access-id"] = sessionPayload.sub;
+    }
+    if (identity?.identityUserId) {
+      internalHeaders["x-koryxa-identity-user-id"] = identity.identityUserId;
+    }
+    if (identity?.email) {
+      internalHeaders["x-koryxa-identity-email"] = identity.email;
+    }
+  }
 
   const response = await fetch(backendUrl(path), {
     method: init.method || request.method,
@@ -25,12 +41,7 @@ export async function proxyBackend(request: Request, path: string, init: Request
       Accept: "application/json",
       "Content-Type": request.headers.get("content-type") || "application/json",
       cookie: cookieHeader,
-      ...(sessionPayload?.sub && internalSecret
-        ? {
-            "x-koryxa-internal-secret": internalSecret,
-            "x-koryxa-access-id": sessionPayload.sub,
-          }
-        : {}),
+      ...internalHeaders,
       ...(init.headers || {}),
     },
     body,

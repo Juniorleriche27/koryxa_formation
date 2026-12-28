@@ -380,18 +380,102 @@ def get_internal_access_id(request: Request) -> str | None:
     return None
 
 
+def _resolve_internal_identity_grant(request: Request) -> dict[str, Any] | None:
+    secret = settings.KORYXA_IDENTITY_BRIDGE_KEY.strip()
+    provided = (request.headers.get("x-koryxa-internal-secret") or "").strip()
+    if not secret or not provided or not timing_safe_equal(secret, provided):
+        return None
+
+    identity_user_id = (request.headers.get("x-koryxa-identity-user-id") or "").strip()
+    identity_email = (request.headers.get("x-koryxa-identity-email") or "").strip().lower()
+    if not identity_user_id and not identity_email:
+        return None
+
+    client = service_client()
+    profile: dict[str, Any] | None = None
+    if identity_user_id:
+        res = (
+            client.table("profiles")
+            .select("id,email,full_name")
+            .eq("koryxa_identity_user_id", identity_user_id)
+            .limit(1)
+            .execute()
+        )
+        profile = (res.data or [None])[0]
+    if not profile and identity_email:
+        res = (
+            client.table("profiles")
+            .select("id,email,full_name")
+            .ilike("email", identity_email)
+            .limit(1)
+            .execute()
+        )
+        profile = (res.data or [None])[0]
+    if not profile:
+        return None
+
+    # Déterminer le cours cible : paramètre ?course=, ou module_id dans l'URL, ou premier enrollment actif
+    target_course_slug = (request.query_params.get("course") or "").strip()
+    if not target_course_slug:
+        module_id = (request.path_params.get("module_id") or "").strip()
+        if module_id:
+            mod_res = client.table("modules").select("course_id").eq("id", module_id).limit(1).execute()
+            mod_row = (mod_res.data or [None])[0]
+            if mod_row and mod_row.get("course_id"):
+                c_res = client.table("courses").select("slug").eq("id", mod_row["course_id"]).limit(1).execute()
+                c_row = (c_res.data or [None])[0]
+                if c_row and c_row.get("slug"):
+                    target_course_slug = str(c_row["slug"]).strip()
+
+    if not target_course_slug:
+        enr_res = (
+            client.table("formation_enrollments")
+            .select("course_id")
+            .eq("learner_user_id", profile["id"])
+            .eq("status", "active")
+            .order("activated_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+        enr_row = (enr_res.data or [None])[0]
+        if enr_row and enr_row.get("course_id"):
+            c_res = client.table("courses").select("slug").eq("id", enr_row["course_id"]).limit(1).execute()
+            c_row = (c_res.data or [None])[0]
+            if c_row and c_row.get("slug"):
+                target_course_slug = str(c_row["slug"]).strip()
+
+    if not target_course_slug:
+        return None
+
+    try:
+        return find_or_create_identity_grant(
+            profile_id=str(profile["id"]),
+            identity_user_id=identity_user_id or str(profile["id"]),
+            course_slug=target_course_slug,
+        )
+    except HTTPException:
+        return None
+
+
 def get_session_grant(request: Request) -> dict[str, Any]:
     session = verify_access_session(request.cookies.get(ACCESS_COOKIE_NAME))
     access_id = None if not session or session.get("sub") == "legacy-access" else str(session["sub"])
     access_id = access_id or get_internal_access_id(request)
 
+    if access_id:
+        grant = find_grant_by_id(access_id)
+        if grant_is_active(grant):
+            return grant
+
+    # Fallback transparent : session KORYXA Identity (Clerk) + enrollment actif dans Supabase
+    identity_grant = _resolve_internal_identity_grant(request)
+    if identity_grant and grant_is_active(identity_grant):
+        return identity_grant
+
     if not access_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session formation requise")
 
-    grant = find_grant_by_id(access_id)
-    if not grant_is_active(grant):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session formation invalide")
-    return grant
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session formation invalide")
 
 
 @router.get("/koryxa-admin/callback")

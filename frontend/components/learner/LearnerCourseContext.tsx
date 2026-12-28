@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, BookOpenCheck, FlaskConical, GraduationCap, LayoutDashboard, Layers3, Medal } from "lucide-react";
 import { courseCatalog, courseRoutes, type CourseSlug } from "@/lib/courseConfig";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
+import SantaHatBadge from "@/components/ui/SantaHatBadge";
 
 type Props = {
   courseSlug: string;
@@ -29,15 +31,27 @@ export default function LearnerCourseContext({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <Link
-              href="/dashboard"
-              className="flex items-center gap-3 transition hover:opacity-90"
-              title="Retour au hub des parcours"
+              href="/"
+              className="flex items-center gap-2.5 group transition hover:opacity-90"
+              title="Retour à l'accueil KORYXA Formation"
             >
-              <div className="flex flex-col">
-                <span className="font-serif text-lg font-black tracking-tight text-slate-950 leading-none">
-                  KORYXA
+              <span className="relative inline-flex">
+                <SantaHatBadge className="-top-2.5 -left-2 w-6 h-6" />
+                <span className="relative flex h-8 w-8 overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5 shadow-xs transition group-hover:scale-105">
+                  <Image
+                    src="/assets/brand/koryxa-formation-logo.webp"
+                    alt="KORYXA"
+                    width={32}
+                    height={32}
+                    className="h-full w-full object-contain"
+                  />
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#008b58] leading-tight">
+              </span>
+              <div className="flex flex-col leading-none">
+                <span className="text-lg font-black tracking-tight text-slate-900">
+                  KORY<span className="text-[#00a86b]">XA</span>
+                </span>
+                <span className="text-[10px] font-semibold text-slate-500">
                   Pôle Formation
                 </span>
               </div>
