@@ -375,10 +375,11 @@ export default function CourseLearningContent({
   const steps = useMemo<LearningStepItem[]>(() => {
     const list: LearningStepItem[] = [];
     lessons.forEach((lesson, idx) => {
+      const num = idx + 1;
       list.push({
         id: `lesson-${lesson.id}`,
-        label: `Leçon ${lesson.order_index} · ${lesson.title}`,
-        shortLabel: `Leçon ${idx + 1}`,
+        label: `Leçon ${num} · ${lesson.title}`,
+        shortLabel: `Leçon ${num}`,
         kind: "lesson",
         duration: `${lesson.estimated_minutes} min`,
       });
@@ -486,9 +487,10 @@ export default function CourseLearningContent({
     );
   }
 
-  const activeLesson = currentStepId.startsWith("lesson-")
-    ? lessons.find((l) => `lesson-${l.id}` === currentStepId) || null
-    : null;
+  const activeLessonIdx = currentStepId.startsWith("lesson-")
+    ? lessons.findIndex((l) => `lesson-${l.id}` === currentStepId)
+    : -1;
+  const activeLesson = activeLessonIdx >= 0 ? lessons[activeLessonIdx] : null;
 
   return (
     <div className="space-y-5">
@@ -535,7 +537,7 @@ export default function CourseLearningContent({
           <div className="border-b border-slate-100 pb-5">
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[#008b58]">
-                <BookOpenCheck size={13} /> Leçon {activeLesson.order_index}
+                <BookOpenCheck size={13} /> Leçon {activeLessonIdx + 1}
               </span>
               <span className="text-slate-400">·</span>
               <span className="text-slate-500">{activeLesson.estimated_minutes} min de lecture</span>
