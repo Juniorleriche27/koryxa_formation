@@ -642,34 +642,78 @@ export default function CourseLearningContent({
         </section>
       )}
 
-      {/* 5. JALON DU PROJET FINAL */}
+      {/* 5. ÉTAPE DU PROJET FIL ROUGE */}
       {milestone && (
-        <section className="rounded-3xl border border-amber-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)]">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <Target size={20} />
-            </span>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
-                Jalon du projet final
-              </p>
-              <h2 className="text-lg sm:text-xl font-extrabold text-[#0B2545]">
-                {milestone.title}
-              </h2>
+        <section className="rounded-3xl border border-amber-200/80 bg-white p-5 sm:p-7 shadow-[0_2px_14px_rgba(11,37,69,0.05)] space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                <Target size={20} />
+              </span>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+                  Projet fil rouge · Étape {milestone.order_index}
+                </p>
+                <h2 className="text-lg sm:text-xl font-extrabold text-[#0B2545]">
+                  {milestone.title}
+                </h2>
+              </div>
             </div>
+            <span className="rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1 text-[11px] font-bold text-slate-600">
+              Facultatif pour le module suivant
+            </span>
           </div>
-          <p className="mt-2.5 text-sm leading-6 text-slate-600">{milestone.description}</p>
 
-          <div className="mt-5 space-y-3">
+          <p className="text-sm leading-6 text-slate-600">{milestone.description}</p>
+          <p className="rounded-xl bg-[#F8FAFC] border border-slate-200/70 px-3.5 py-2.5 text-xs text-slate-600">
+            Cette étape t&apos;aide à construire progressivement ton projet final de portfolio. Seul le <strong className="text-[#0B2545]">QCM ci-dessous (≥ {passScore}/20)</strong> est obligatoire pour débloquer le module suivant.
+          </p>
+
+          {(milestone.deliverables?.length > 0 || milestone.acceptance_criteria?.length > 0) && (
+            <div className="grid gap-3 md:grid-cols-2">
+              {milestone.deliverables?.length > 0 && (
+                <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B2545]">
+                    Livrables attendus
+                  </p>
+                  <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                    {milestone.deliverables.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#00a86b]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {milestone.acceptance_criteria?.length > 0 && (
+                <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B2545]">
+                    Critères de réussite
+                  </p>
+                  <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                    {milestone.acceptance_criteria.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-amber-600" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-3 pt-1">
             <input
               type="url"
-              placeholder="URL du dépôt GitHub ou livrable (optionnel)"
+              placeholder="Lien vers ton livrable (GitHub, Drive, fichier SQL…) — optionnel"
               value={submissionUrl}
               onChange={(e) => handleUrlChange(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-sm text-[#0B2545] placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:bg-white transition"
             />
             <textarea
-              placeholder="Notes ou explications sur votre avancement (optionnel)"
+              placeholder="Tes notes ou remarques sur cette étape — optionnel"
               value={submissionNotes}
               onChange={(e) => handleNotesChange(e.target.value)}
               rows={3}
@@ -682,7 +726,7 @@ export default function CourseLearningContent({
               className="inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-[#00a86b] disabled:opacity-50"
             >
               {submittingProject ? <Loader2 className="animate-spin" size={15} /> : <Send size={15} />}
-              Enregistrer l&apos;avancement
+              Enregistrer mon avancement
             </button>
             {projectMessage && (
               <p className="text-xs font-bold text-[#008b58]">{projectMessage}</p>
