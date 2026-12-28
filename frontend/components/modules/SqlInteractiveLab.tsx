@@ -146,6 +146,66 @@ function getPresetsForModule(moduleOrder: number): Array<{ label: string; sql: s
       },
     ];
   }
+  if (moduleOrder === 6) {
+    return [
+      {
+        label: "1. Pipeline CTE CA vs Objectifs",
+        sql: "WITH ca_mensuel AS (\n  SELECT\n    DATE_TRUNC('month', v.date_vente) AS mois,\n    COUNT(*) AS nb_ventes,\n    SUM(v.quantite * p.prix_unitaire) AS ca_realise\n  FROM ventes v\n  INNER JOIN produits p ON p.code_produit = v.code_produit\n  GROUP BY DATE_TRUNC('month', v.date_vente)\n),\nobjectifs_mensuels AS (\n  SELECT mois, objectif_ca FROM objectifs\n)\nSELECT\n  c.mois,\n  c.nb_ventes,\n  c.ca_realise,\n  o.objectif_ca,\n  (c.ca_realise - o.objectif_ca) AS ecart_ca,\n  ROUND((c.ca_realise * 100.0) / NULLIF(o.objectif_ca, 0), 1) AS taux_atteinte_pct\nFROM ca_mensuel c\nINNER JOIN objectifs_mensuels o ON o.mois = c.mois\nORDER BY c.mois;",
+      },
+      {
+        label: "2. Suivi annuel 12 mois (LEFT JOIN)",
+        sql: "WITH ca_mensuel AS (\n  SELECT\n    DATE_TRUNC('month', v.date_vente) AS mois,\n    COUNT(*) AS nb_ventes,\n    SUM(v.quantite * p.prix_unitaire) AS ca_realise\n  FROM ventes v\n  INNER JOIN produits p ON p.code_produit = v.code_produit\n  GROUP BY DATE_TRUNC('month', v.date_vente)\n)\nSELECT\n  o.mois,\n  COALESCE(c.nb_ventes, 0) AS nb_ventes,\n  COALESCE(c.ca_realise, 0) AS ca_realise,\n  o.objectif_ca,\n  CASE\n    WHEN COALESCE(c.ca_realise, 0) = 0 THEN 'À venir / Aucune vente'\n    WHEN c.ca_realise >= o.objectif_ca THEN 'Objectif atteint'\n    ELSE 'Sous objectif'\n  END AS statut_mois\nFROM objectifs o\nLEFT JOIN ca_mensuel c ON c.mois = o.mois\nORDER BY o.mois;",
+      },
+      {
+        label: "3. Clients > CA moyen (2 CTE propres)",
+        sql: "WITH ca_par_client AS (\n  SELECT v.code_client, SUM(v.quantite * p.prix_unitaire) AS ca_client\n  FROM ventes v\n  INNER JOIN produits p ON p.code_produit = v.code_produit\n  GROUP BY v.code_client\n),\nmoyenne_globale AS (\n  SELECT ROUND(AVG(ca_client), 0) AS ca_moyen FROM ca_par_client\n)\nSELECT\n  cp.code_client,\n  c.client,\n  c.segment,\n  cp.ca_client,\n  m.ca_moyen,\n  (cp.ca_client - m.ca_moyen) AS ecart_vs_moyenne\nFROM ca_par_client cp\nINNER JOIN clients c ON c.code_client = cp.code_client\nCROSS JOIN moyenne_globale m\nWHERE cp.ca_client > m.ca_moyen\nORDER BY cp.ca_client DESC, cp.code_client;",
+      },
+      {
+        label: "4. Calendrier 6 mois (WITH RECURSIVE)",
+        sql: "WITH RECURSIVE calendrier(mois_num, mois_date) AS (\n  SELECT 1, date('2026-01-01')\n  UNION ALL\n  SELECT mois_num + 1, date(mois_date, '+1 month')\n  FROM calendrier\n  WHERE mois_num < 6\n)\nSELECT cal.mois_num, cal.mois_date, COALESCE(o.objectif_ca, 0) AS objectif_ca\nFROM calendrier cal\nLEFT JOIN objectifs o ON o.mois = cal.mois_date\nORDER BY cal.mois_num;",
+      },
+    ];
+  }
+  if (moduleOrder === 7) {
+    return [
+      {
+        label: "1. Classement produits (DENSE_RANK)",
+        sql: "WITH ca_produits AS (\n  SELECT p.categorie, p.code_produit, p.produit, COALESCE(SUM(v.quantite * p.prix_unitaire), 0) AS ca_total\n  FROM produits p\n  LEFT JOIN ventes v ON v.code_produit = p.code_produit\n  GROUP BY p.categorie, p.code_produit, p.produit\n)\nSELECT\n  categorie,\n  produit,\n  ca_total,\n  ROW_NUMBER() OVER (PARTITION BY categorie ORDER BY ca_total DESC, code_produit) AS num_ligne,\n  RANK()       OVER (PARTITION BY categorie ORDER BY ca_total DESC) AS rang,\n  DENSE_RANK() OVER (PARTITION BY categorie ORDER BY ca_total DESC) AS rang_dense\nFROM ca_produits\nORDER BY categorie, rang_dense, code_produit;",
+      },
+      {
+        label: "2. Top 2 clients par segment + part %",
+        sql: "WITH ca_clients AS (\n  SELECT c.segment, c.code_client, c.client, SUM(v.quantite * p.prix_unitaire) AS ca_client\n  FROM ventes v\n  INNER JOIN produits p ON p.code_produit = v.code_produit\n  INNER JOIN clients c  ON c.code_client  = v.code_client\n  GROUP BY c.segment, c.code_client, c.client\n),\nclassement AS (\n  SELECT\n    segment, code_client, client, ca_client,\n    RANK() OVER (PARTITION BY segment ORDER BY ca_client DESC) AS rang,\n    DENSE_RANK() OVER (PARTITION BY segment ORDER BY ca_client DESC) AS rang_dense,\n    ROUND((ca_client * 100.0) / SUM(ca_client) OVER (PARTITION BY segment), 1) AS part_segment_pct\n  FROM ca_clients\n)\nSELECT * FROM classement\nWHERE rang_dense <= 2\nORDER BY segment, rang_dense, code_client;",
+      },
+      {
+        label: "3. Cumul mensuel + évolution LAG (%)",
+        sql: "WITH ca_mensuel AS (\n  SELECT DATE_TRUNC('month', v.date_vente) AS mois, SUM(v.quantite * p.prix_unitaire) AS ca_mois\n  FROM ventes v\n  INNER JOIN produits p ON p.code_produit = v.code_produit\n  GROUP BY DATE_TRUNC('month', v.date_vente)\n)\nSELECT\n  mois,\n  ca_mois,\n  SUM(ca_mois) OVER (ORDER BY mois) AS ca_cumule,\n  LAG(ca_mois) OVER (ORDER BY mois) AS ca_mois_precedent,\n  (ca_mois - LAG(ca_mois) OVER (ORDER BY mois)) AS variation_ca,\n  ROUND(((ca_mois - LAG(ca_mois) OVER (ORDER BY mois)) * 100.0) / NULLIF(LAG(ca_mois) OVER (ORDER BY mois), 0), 1) AS variation_pct\nFROM ca_mensuel\nORDER BY mois;",
+      },
+      {
+        label: "4. Moyenne mobile 3 mois (ROWS BETWEEN)",
+        sql: "WITH ca_mensuel AS (\n  SELECT DATE_TRUNC('month', v.date_vente) AS mois, SUM(v.quantite * p.prix_unitaire) AS ca_mois\n  FROM ventes v\n  INNER JOIN produits p ON p.code_produit = v.code_produit\n  GROUP BY DATE_TRUNC('month', v.date_vente)\n)\nSELECT\n  mois,\n  ca_mois,\n  ROUND(AVG(ca_mois) OVER (ORDER BY mois ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 0) AS moyenne_mobile_3m\nFROM ca_mensuel\nORDER BY mois;",
+      },
+    ];
+  }
+  if (moduleOrder === 8) {
+    return [
+      {
+        label: "1. Créer la vue v_ventes_enrichies",
+        sql: "CREATE OR REPLACE VIEW v_ventes_enrichies AS\nSELECT\n  v.id_vente, v.date_vente, DATE_TRUNC('month', v.date_vente) AS mois_vente,\n  v.canal, v.quantite, p.code_produit, p.produit, p.categorie,\n  (v.quantite * p.prix_unitaire) AS chiffre_affaires,\n  (v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge,\n  c.code_client, c.client, c.segment, r.code_region, r.region, r.responsable\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c  ON c.code_client  = v.code_client\nINNER JOIN regions r  ON r.code_region  = c.code_region;\n\nSELECT id_vente, mois_vente, produit, client, region, chiffre_affaires, marge\nFROM v_ventes_enrichies\nORDER BY date_vente, id_vente\nLIMIT 10;",
+      },
+      {
+        label: "2. KPI express depuis la vue",
+        sql: "CREATE OR REPLACE VIEW v_ventes_enrichies AS\nSELECT\n  v.id_vente, v.date_vente, p.categorie, r.region,\n  (v.quantite * p.prix_unitaire) AS chiffre_affaires,\n  (v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c  ON c.code_client  = v.code_client\nINNER JOIN regions r  ON r.code_region  = c.code_region;\n\nSELECT region, categorie, COUNT(*) AS nb_ventes, SUM(chiffre_affaires) AS ca_total, SUM(marge) AS marge_totale\nFROM v_ventes_enrichies\nGROUP BY region, categorie\nORDER BY region, ca_total DESC;",
+      },
+      {
+        label: "3. Synthèse matérialisée (16 lignes)",
+        sql: "CREATE MATERIALIZED VIEW mv_synthese_mensuelle_region AS\nSELECT\n  DATE_TRUNC('month', v.date_vente) AS mois,\n  r.code_region, r.region, r.responsable,\n  COUNT(*) AS nb_ventes,\n  COUNT(DISTINCT v.code_client) AS clients_actifs,\n  SUM(v.quantite) AS qte_totale,\n  SUM(v.quantite * p.prix_unitaire) AS ca_total,\n  SUM(v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge_totale\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c  ON c.code_client  = v.code_client\nINNER JOIN regions r  ON r.code_region  = c.code_region\nGROUP BY DATE_TRUNC('month', v.date_vente), r.code_region, r.region, r.responsable;\n\nSELECT * FROM mv_synthese_mensuelle_region ORDER BY mois, region;",
+      },
+      {
+        label: "4. Contrôle total synthèse (109,2 M)",
+        sql: "CREATE MATERIALIZED VIEW mv_synthese_mensuelle_region AS\nSELECT\n  DATE_TRUNC('month', v.date_vente) AS mois,\n  r.code_region, r.region,\n  SUM(v.quantite * p.prix_unitaire) AS ca_total,\n  SUM(v.quantite * (p.prix_unitaire - p.cout_unitaire)) AS marge_totale\nFROM ventes v\nINNER JOIN produits p ON p.code_produit = v.code_produit\nINNER JOIN clients c  ON c.code_client  = v.code_client\nINNER JOIN regions r  ON r.code_region  = c.code_region\nGROUP BY DATE_TRUNC('month', v.date_vente), r.code_region, r.region;\n\nSELECT COUNT(*) AS nb_lignes, SUM(ca_total) AS ca_total_verifie, SUM(marge_totale) AS marge_totale_verifiee\nFROM mv_synthese_mensuelle_region;",
+      },
+    ];
+  }
   return [
     {
       label: "Explorer produits",
@@ -359,6 +419,36 @@ def _rewrite_extract(match):
         return match.group(0)
     return f"CAST(strftime('{fmt}', {expr}) AS INTEGER)"
 
+def _split_sql_statements(sql_text):
+    stmts = []
+    buf = []
+    in_single = False
+    in_double = False
+    i = 0
+    n = len(sql_text)
+    while i < n:
+        ch = sql_text[i]
+        if ch == "-" and not in_single and not in_double and i + 1 < n and sql_text[i + 1] == "-":
+            while i < n and sql_text[i] != "\\n":
+                i += 1
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+        if ch == ";" and not in_single and not in_double:
+            s = "".join(buf).strip()
+            if s:
+                stmts.append(s)
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    rem = "".join(buf).strip()
+    if rem:
+        stmts.append(rem)
+    return stmts
+
 def _run_koryxa_sql(raw_sql):
     cleaned = raw_sql.strip()
     if not cleaned:
@@ -370,17 +460,49 @@ def _run_koryxa_sql(raw_sql):
     cleaned = re.sub(r"\\bILIKE\\b", "LIKE", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\\bEXTRACT\\s*\\(\\s*(YEAR|MONTH|DAY|DOW|QUARTER)\\s+FROM\\s+([^)]+)\\)", _rewrite_extract, cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\\bNULLS\\s+(FIRST|LAST)\\b", "", cleaned, flags=re.IGNORECASE)
+    # Compatibilité CREATE OR REPLACE VIEW & CREATE MATERIALIZED VIEW pour le Labo SQL
+    cleaned = re.sub(
+        r"\\bCREATE\\s+OR\\s+REPLACE\\s+VIEW\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s+AS\\b",
+        r"DROP VIEW IF EXISTS \\1; CREATE VIEW \\1 AS",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"\\bWITH\\s+(NO\\s+)?DATA\\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r"\\bCREATE\\s+MATERIALIZED\\s+VIEW\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?([a-zA-Z_][a-zA-Z0-9_]*)\\s+AS\\b",
+        r"DROP TABLE IF EXISTS \\1; CREATE TABLE \\1 AS",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+
+    stmts = _split_sql_statements(cleaned)
+    if not stmts:
+        return json.dumps({"error": "Aucune instruction SQL exécutable détectée."})
+
     cur = _koryxa_conn.cursor()
+    last_cols = []
+    last_rows = []
+    last_rowcount = 0
+    has_explicit_tx = any(re.match(r"^(BEGIN|ROLLBACK|COMMIT)\\b", s.strip(), flags=re.IGNORECASE) for s in stmts)
     try:
-        cur.execute(cleaned)
-        if cur.description:
-            cols = [d[0] for d in cur.description]
-            rows = [list(r) for r in cur.fetchmany(200)]
-            return json.dumps({"columns": cols, "rows": rows, "truncated": len(rows) == 200})
-        else:
+        for stmt in stmts:
+            cur.execute(stmt)
+            if cur.description:
+                last_cols = [d[0] for d in cur.description]
+                last_rows = [list(r) for r in cur.fetchmany(200)]
+            else:
+                last_rowcount = cur.rowcount
+        if not has_explicit_tx:
             _koryxa_conn.commit()
-            return json.dumps({"columns": [], "rows": [], "message": f"Requête exécutée ({cur.rowcount} ligne(s) affectée(s))."})
+        if last_cols:
+            return json.dumps({"columns": last_cols, "rows": last_rows, "truncated": len(last_rows) == 200})
+        return json.dumps({"columns": [], "rows": [], "message": f"Requête exécutée ({max(0, last_rowcount)} ligne(s) affectée(s))."})
     except Exception as exc:
+        if not has_explicit_tx:
+            try:
+                _koryxa_conn.rollback()
+            except Exception:
+                pass
         return json.dumps({"error": str(exc)})
 `;
     await pyodide.runPythonAsync(setupPy);
