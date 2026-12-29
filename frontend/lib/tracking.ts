@@ -31,6 +31,15 @@ declare global {
   }
 }
 
+function generateEventId(prefix: string): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return `${prefix}_${crypto.randomUUID()}`;
+    }
+  } catch {}
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
 function readConsentCookie(): CookieConsentState | null {
   if (typeof document === "undefined") return null;
   const match = document.cookie
@@ -63,6 +72,9 @@ export function saveCookieConsent(value: CookieConsentState): void {
     const domainAttr = isKoryxaDomain ? "; Domain=.koryxa.fr" : "";
     const secureAttr = window.location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `${CONSENT_COOKIE_NAME}=${value}; Max-Age=${CONSENT_MAX_AGE_SECONDS}; Path=/; SameSite=Lax${domainAttr}${secureAttr}`;
+  } catch {}
+  try {
+    window.dispatchEvent(new CustomEvent("koryxa:consent-changed", { detail: value }));
   } catch {}
 }
 
@@ -181,7 +193,7 @@ export function trackPageView(pagePath: string): void {
     page_location: window.location.href,
     page_title: document.title,
   });
-  window.fbq?.("track", "PageView");
+  window.fbq?.("track", "PageView", {}, { eventID: generateEventId("pv") });
 }
 
 export function trackViewContent(params: {
@@ -195,26 +207,32 @@ export function trackViewContent(params: {
   loadAndEnableTrackers();
 
   const currency = params.currency || "XOF";
+  const hasValue = typeof params.value === "number";
   window.gtag?.("event", "view_item", {
     currency,
-    value: params.value,
+    value: hasValue ? params.value : undefined,
     items: [
       {
         item_id: params.contentId || params.contentName,
         item_name: params.contentName,
         item_category: params.contentCategory || "KORYXA Formation",
-        price: params.value,
+        price: hasValue ? params.value : undefined,
       },
     ],
   });
-  window.fbq?.("track", "ViewContent", {
-    content_name: params.contentName,
-    content_ids: params.contentId ? [params.contentId] : undefined,
-    content_category: params.contentCategory || "KORYXA Formation",
-    content_type: "product",
-    value: params.value,
-    currency,
-  });
+  window.fbq?.(
+    "track",
+    "ViewContent",
+    {
+      content_name: params.contentName,
+      content_ids: params.contentId ? [params.contentId] : undefined,
+      content_category: params.contentCategory || "KORYXA Formation",
+      content_type: "product",
+      value: hasValue ? params.value : undefined,
+      currency: hasValue ? currency : undefined,
+    },
+    { eventID: generateEventId("vc") }
+  );
 }
 
 export function trackInitiateCheckout(params: {
@@ -223,11 +241,13 @@ export function trackInitiateCheckout(params: {
   contentType?: string;
   value: number;
   currency?: string;
+  eventId?: string;
 }): void {
   if (typeof window === "undefined" || readCookieConsent() !== "granted") return;
   loadAndEnableTrackers();
 
   const currency = params.currency || "XOF";
+  const eventID = params.eventId || generateEventId("ic");
   window.gtag?.("event", "begin_checkout", {
     currency,
     value: params.value,
@@ -241,14 +261,62 @@ export function trackInitiateCheckout(params: {
       },
     ],
   });
-  window.fbq?.("track", "InitiateCheckout", {
-    content_name: params.contentName,
-    content_ids: [params.contentId],
-    content_type: "product",
-    value: params.value,
+  window.fbq?.(
+    "track",
+    "InitiateCheckout",
+    {
+      content_name: params.contentName,
+      content_ids: [params.contentId],
+      content_type: "product",
+      value: params.value,
+      currency,
+      num_items: 1,
+    },
+    { eventID }
+  );
+}
+
+export function trackAddPaymentInfo(params: {
+  contentName: string;
+  contentId: string;
+  contentType?: string;
+  value: number;
+  currency?: string;
+  paymentType?: string;
+  eventId?: string;
+}): void {
+  if (typeof window === "undefined" || readCookieConsent() !== "granted") return;
+  loadAndEnableTrackers();
+
+  const currency = params.currency || "XOF";
+  const eventID = params.eventId || generateEventId("api");
+  window.gtag?.("event", "add_payment_info", {
     currency,
-    num_items: 1,
+    value: params.value,
+    payment_type: params.paymentType || "KORYXA Pay",
+    items: [
+      {
+        item_id: params.contentId,
+        item_name: params.contentName,
+        item_category: params.contentType || "course",
+        price: params.value,
+        quantity: 1,
+      },
+    ],
   });
+  window.fbq?.(
+    "track",
+    "AddPaymentInfo",
+    {
+      content_name: params.contentName,
+      content_ids: [params.contentId],
+      content_category: params.contentType || "course",
+      content_type: "product",
+      value: params.value,
+      currency,
+    },
+    { eventID }
+  );
 }
 
 export function trackPurchase(params: {
@@ -283,12 +351,95 @@ export function trackPurchase(params: {
       },
     ],
   });
-  window.fbq?.("track", "Purchase", {
-    content_name: params.contentName,
-    content_ids: [params.contentId],
-    content_type: "product",
-    value: params.value,
+  window.fbq?.(
+    "track",
+    "Purchase",
+    {
+      content_name: params.contentName,
+      content_ids: [params.contentId],
+      content_type: "product",
+      value: params.value,
+      currency,
+      num_items: 1,
+    },
+    { eventID: params.transactionId }
+  );
+}
+
+export function trackLead(params: {
+  contentName: string;
+  contentCategory?: string;
+  value?: number;
+  currency?: string;
+  dedupeSessionKey?: string;
+}): void {
+  if (typeof window === "undefined" || readCookieConsent() !== "granted") return;
+  if (params.dedupeSessionKey) {
+    try {
+      const key = `koryxa_lead_${params.dedupeSessionKey}`;
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, "1");
+    } catch {}
+  }
+
+  loadAndEnableTrackers();
+
+  const currency = params.currency || "XOF";
+  window.gtag?.("event", "generate_lead", {
     currency,
-    num_items: 1,
+    value: params.value ?? 0,
+    lead_source: params.contentName,
   });
+  window.fbq?.(
+    "track",
+    "Lead",
+    {
+      content_name: params.contentName,
+      content_category: params.contentCategory || "KORYXA Lead",
+      value: params.value ?? 0,
+      currency,
+    },
+    { eventID: generateEventId("lead") }
+  );
+}
+
+export function trackContact(params: { channel?: string; label?: string } = {}): void {
+  if (typeof window === "undefined" || readCookieConsent() !== "granted") return;
+  loadAndEnableTrackers();
+
+  window.gtag?.("event", "contact", {
+    method: params.channel || "whatsapp",
+    label: params.label || "KORYXA Support",
+  });
+  window.fbq?.(
+    "track",
+    "Contact",
+    {
+      content_name: params.label || "WhatsApp KORYXA",
+      content_category: params.channel || "whatsapp",
+    },
+    { eventID: generateEventId("contact") }
+  );
+}
+
+export function trackCompleteRegistration(method = "koryxa_account"): void {
+  if (typeof window === "undefined" || readCookieConsent() !== "granted") return;
+  const dedupeKey = "koryxa_tracked_registration_v1";
+  try {
+    if (window.localStorage.getItem(dedupeKey)) return;
+    window.localStorage.setItem(dedupeKey, "1");
+  } catch {}
+
+  loadAndEnableTrackers();
+
+  window.gtag?.("event", "sign_up", { method });
+  window.fbq?.(
+    "track",
+    "CompleteRegistration",
+    {
+      content_name: "Espace Apprenant KORYXA",
+      status: true,
+    },
+    { eventID: generateEventId("reg") }
+  );
 }

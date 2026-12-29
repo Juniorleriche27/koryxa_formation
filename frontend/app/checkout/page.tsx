@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -19,7 +19,12 @@ import {
   UserRound,
 } from "lucide-react";
 import { accessAPI, booksAPI, commerceAPI, getApiErrorMessage, type BookCatalogItem } from "@/lib/api";
-import { trackInitiateCheckout, trackPurchase } from "@/lib/tracking";
+import {
+  readCookieConsent,
+  trackAddPaymentInfo,
+  trackInitiateCheckout,
+  trackPurchase,
+} from "@/lib/tracking";
 import { courseCatalog } from "@/lib/courseConfig";
 import { formatUsd } from "@/lib/pricing";
 import SantaHatBadge from "@/components/ui/SantaHatBadge";
@@ -381,6 +386,43 @@ function CheckoutContent() {
   );
 
   const [initiatingPay, setInitiatingPay] = useState(false);
+  const checkoutTrackedKeyRef = useRef<string>("");
+
+  // Déclenche InitiateCheckout dès l'arrivée sur /checkout (et dès acceptation des cookies)
+  useEffect(() => {
+    if (confirmedPaid || returnedPaymentId) return;
+    const itemType = bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course";
+    const key = `${order.id}:${order.amount}`;
+
+    const fireIfConsented = () => {
+      if (checkoutTrackedKeyRef.current === key) return;
+      if (readCookieConsent() !== "granted") return;
+      checkoutTrackedKeyRef.current = key;
+      trackInitiateCheckout({
+        contentName: order.course_title || activeSlug,
+        contentId: activeSlug,
+        contentType: itemType,
+        value: order.amount,
+        currency: order.currency,
+      });
+    };
+
+    fireIfConsented();
+    const onConsentChange = () => fireIfConsented();
+    window.addEventListener("koryxa:consent-changed", onConsentChange);
+    return () => window.removeEventListener("koryxa:consent-changed", onConsentChange);
+  }, [
+    confirmedPaid,
+    returnedPaymentId,
+    bookSlug,
+    challengeSlug,
+    packSlug,
+    activeSlug,
+    order.id,
+    order.amount,
+    order.currency,
+    order.course_title,
+  ]);
 
   async function handleKoryxaPayCheckout() {
     if (isSignedIn === false) {
@@ -413,13 +455,16 @@ function CheckoutContent() {
         (response.data as any)?.data?.checkout_url;
 
       if (checkoutUrl) {
-        trackInitiateCheckout({
+        trackAddPaymentInfo({
           contentName: order.course_title || activeSlug,
           contentId: activeSlug,
           contentType: bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course",
           value: order.amount,
           currency: order.currency,
+          paymentType: "KORYXA Pay (Mobile Money / CB)",
+          eventId: `pay_${attemptId}`,
         });
+        await new Promise((resolve) => setTimeout(resolve, 150));
         window.location.href = checkoutUrl;
       } else {
         setError("Lien de paiement KORYXA Pay non disponible actuellement.");

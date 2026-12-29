@@ -8,10 +8,38 @@ import {
   loadAndEnableTrackers,
   readCookieConsent,
   saveCookieConsent,
+  trackCompleteRegistration,
+  trackContact,
+  trackLead,
   trackPageView,
   trackViewContent,
   type CookieConsentState,
 } from "@/lib/tracking";
+
+const COURSE_TRACKING_META: Record<string, { title: string; price: number }> = {
+  "excel-data-analyst": { title: "Excel Data Analyst", price: 5000 },
+  "sql-data-analyst": { title: "SQL Data Analyst (PostgreSQL)", price: 5000 },
+  "python-data-analyst": { title: "Python Data Analyst", price: 8000 },
+  "power-bi-data-analyst": { title: "Power BI Data Analyst", price: 8000 },
+  "statistics-data-science-python": {
+    title: "Statistiques & Data Science avec Python",
+    price: 8000,
+  },
+  "machine-learning-python": { title: "Machine Learning avec Python", price: 12000 },
+  "data-engineering-python-sql": {
+    title: "Data Engineering avec Python et SQL",
+    price: 12000,
+  },
+  "llm-rag": { title: "LLM RAG Developer", price: 12000 },
+};
+
+const MEMENTO_TITLES: Record<string, string> = {
+  "/mementos": "Hub Mémentos & Feuilles de route KORYXA",
+  "/memento-python": "Mémento Python (160 fonctions)",
+  "/memento-data-analyst": "Feuille de route Data Analyst 2027",
+  "/memento-statistiques": "Mémento Statistiques",
+  "/memento-ai-engineering": "Feuille de route AI Engineering 2027",
+};
 
 function RouteTrackingObserver({ consent }: { consent: CookieConsentState | null }) {
   const pathname = usePathname();
@@ -31,27 +59,107 @@ function RouteTrackingObserver({ consent }: { consent: CookieConsentState | null
 
     trackPageView(fullPath);
 
-    // Événement ViewContent automatique sur les fiches formations et livres
+    // 1. Fiches formations (/formations/<slug>) avec titre + tarif réel XOF
     if (pathname.startsWith("/formations/") && pathname.length > "/formations/".length) {
       const slug = pathname.replace("/formations/", "").split("/")[0];
       if (slug) {
+        const meta = COURSE_TRACKING_META[slug];
         trackViewContent({
-          contentName: slug,
+          contentName: meta?.title || slug,
           contentId: slug,
           contentCategory: "Formation KORYXA",
+          value: meta?.price,
+          currency: "XOF",
         });
       }
-    } else if (pathname.startsWith("/livres/") && pathname.length > "/livres/".length) {
+      return;
+    }
+
+    // 2. Livres numériques (/livres/<slug>)
+    if (pathname.startsWith("/livres/") && pathname.length > "/livres/".length) {
       const slug = pathname.replace("/livres/", "").split("/")[0];
       if (slug) {
         trackViewContent({
-          contentName: slug,
+          contentName:
+            slug === "statistique-appliquee-entreprise"
+              ? "La statistique appliquée à l’entreprise"
+              : slug,
           contentId: slug,
           contentCategory: "Livre KORYXA",
+          value: 2000,
+          currency: "XOF",
         });
       }
+      return;
+    }
+
+    // 3. Challenge IA
+    if (pathname === "/challenges" || pathname.startsWith("/challenges/")) {
+      trackViewContent({
+        contentName: "Challenge IA, Données & Rentabilité",
+        contentId: "challenge-ia-donnees-rentabilite",
+        contentCategory: "Challenge KORYXA",
+        value: 5000,
+        currency: "XOF",
+      });
+      return;
+    }
+
+    // 4. Formation gratuite (Lead magnet Starter Pack)
+    if (pathname === "/formation-gratuite" || pathname.startsWith("/formation-gratuite/")) {
+      trackViewContent({
+        contentName: "Starter Pack Data & Python (Gratuit)",
+        contentId: "starter-pack-data-python",
+        contentCategory: "Formation Gratuite KORYXA",
+        value: 0,
+        currency: "XOF",
+      });
+      trackLead({
+        contentName: "Starter Pack Data & Python (Gratuit)",
+        contentCategory: "Formation Gratuite KORYXA",
+        value: 0,
+        currency: "XOF",
+        dedupeSessionKey: "starter-pack-data-python",
+      });
+      return;
+    }
+
+    // 5. Mémentos & feuilles de route gratuits
+    if (MEMENTO_TITLES[pathname]) {
+      trackViewContent({
+        contentName: MEMENTO_TITLES[pathname],
+        contentId: pathname.replace("/", ""),
+        contentCategory: "Mémento KORYXA",
+        value: 0,
+        currency: "XOF",
+      });
+      return;
+    }
+
+    // 6. Espace apprenant actif (CompleteRegistration une seule fois par navigateur)
+    if (pathname.startsWith("/dashboard") || pathname.startsWith("/modules")) {
+      trackCompleteRegistration("koryxa_learner_portal");
     }
   }, [consent, pathname, searchParams]);
+
+  // Suivi automatique de tous les clics WhatsApp du site (Contact)
+  useEffect(() => {
+    if (consent !== "granted") return;
+
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || "";
+      if (href.includes("wa.me") || href.includes("whatsapp.com")) {
+        const label = (anchor.textContent || "").trim().slice(0, 80) || "WhatsApp KORYXA";
+        trackContact({ channel: "whatsapp", label });
+      }
+    };
+
+    document.addEventListener("click", handleClick, { passive: true });
+    return () => document.removeEventListener("click", handleClick);
+  }, [consent]);
 
   return null;
 }

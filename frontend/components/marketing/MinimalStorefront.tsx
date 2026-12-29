@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { commerceAPI } from "@/lib/api";
+import { openCookiePreferences, trackViewContent } from "@/lib/tracking";
 import {
   ArrowRight,
   Award,
@@ -393,7 +394,16 @@ export default function MinimalStorefront() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("packs")}
+              onClick={() => {
+                setActiveTab("packs");
+                trackViewContent({
+                  contentName: "Packs Carrière KORYXA (-50%)",
+                  contentId: "packs-carriere-koryxa",
+                  contentCategory: "Pack KORYXA",
+                  value: 15000,
+                  currency: "XOF",
+                });
+              }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
                 activeTab === "packs" ? "bg-[#00a86b] text-white" : "text-slate-600 hover:text-[#008b58]"
               }`}
@@ -455,7 +465,16 @@ export default function MinimalStorefront() {
             <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
               <button
                 type="button"
-                onClick={() => setActiveTab("packs")}
+                onClick={() => {
+                  setActiveTab("packs");
+                  trackViewContent({
+                    contentName: "Packs Carrière KORYXA (-50%)",
+                    contentId: "packs-carriere-koryxa",
+                    contentCategory: "Pack KORYXA",
+                    value: 15000,
+                    currency: "XOF",
+                  });
+                }}
                 className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-[#008b58]">
@@ -563,53 +582,51 @@ export default function MinimalStorefront() {
                       </div>
                     </div>
 
-                    {/* Pied de carte compact : Accès actif OU Prix + actions */}
-                    <div className="px-4 pb-4 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                    {/* Pied de carte propre sans chevauchement : Accès actif OU Prix + actions */}
+                    <div className="px-4 pb-4 pt-3 border-t border-slate-100">
                       {isEnrolled ? (
-                        <>
-                          <div className="min-w-0">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-extrabold text-[#008b58]">
-                              <CheckCircle2 size={13} /> Accès actif
-                            </span>
-                          </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-extrabold text-[#008b58]">
+                            <CheckCircle2 size={13} /> Accès actif
+                          </span>
                           <Link
                             href={courseDashboardUrl}
                             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#0B2545] px-4 text-xs font-extrabold text-white shadow-xs hover:bg-[#00a86b] transition shrink-0"
                           >
                             Accéder au cours <ArrowRight size={13} />
                           </Link>
-                        </>
+                        </div>
                       ) : (
-                        <>
-                          <div className="min-w-0">
-                            <div className="flex items-baseline gap-1.5">
-                              <span className="text-base sm:text-lg font-black text-[#0B2545] whitespace-nowrap">
+                        <div className="space-y-2.5">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <div className="flex items-baseline gap-1.5 min-w-0">
+                              <span className="text-base sm:text-[17px] font-black text-[#0B2545] whitespace-nowrap">
                                 {c.price}
                               </span>
-                              <span className="text-[10px] text-slate-400 line-through whitespace-nowrap">
+                              <span className="text-[11px] text-slate-400 line-through whitespace-nowrap">
                                 {c.oldPrice.replace(" FCFA", " F")}
                               </span>
                             </div>
-                            <span className="text-[11px] font-bold text-[#008b58]">
+                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-[#008b58] whitespace-nowrap shrink-0">
                               ≈ {c.priceUsd}
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex items-center gap-2">
                             <Link
                               href={c.detailUrl}
-                              className="inline-flex h-9 items-center justify-center rounded-full border border-slate-200 px-3 text-[11px] font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition"
+                              className="inline-flex h-9 items-center justify-center rounded-full border border-slate-200 px-3.5 text-xs font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition shrink-0"
                             >
                               Détails
                             </Link>
                             <Link
                               href={c.checkoutUrl}
-                              className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#00a86b] px-3.5 text-[11px] font-bold text-white shadow-xs hover:bg-[#008b58] transition"
+                              className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full bg-[#00a86b] px-3.5 text-xs font-extrabold text-white shadow-xs hover:bg-[#008b58] transition whitespace-nowrap"
                             >
                               S&apos;inscrire <ArrowRight size={13} />
                             </Link>
                           </div>
-                        </>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -932,7 +949,14 @@ export default function MinimalStorefront() {
       <footer className="border-t border-slate-200/80 bg-white px-4 py-4 pb-24 md:pb-4 text-center text-xs text-slate-500">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-2">
           <p>© {new Date().getFullYear()} KORYXA — Pôle Formation. Tous droits réservés.</p>
-          <div className="flex items-center gap-4 text-slate-600 font-medium">
+          <div className="flex flex-wrap items-center justify-center gap-4 text-slate-600 font-medium">
+            <button
+              type="button"
+              onClick={openCookiePreferences}
+              className="text-slate-500 hover:text-[#0B2545] hover:underline transition"
+            >
+              Gérer les cookies
+            </button>
             <a
               href="https://wa.me/22892092572"
               target="_blank"
