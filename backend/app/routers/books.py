@@ -94,17 +94,21 @@ def check_internal_book_access(
 
 
 @router.get("/{slug}/download-pdf")
-def download_book_pdf(slug: str, user=Depends(get_current_user)):
+def download_book_pdf(
+    slug: str,
+    file: str | None = Query(default=None),
+    user=Depends(get_current_user),
+):
     if not has_book_access(slug, identity_user_id=str(user.id), email=getattr(user, "email", None)):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Accès réservé aux acheteurs du livre. Veuillez finaliser votre achat pour télécharger le PDF.",
+            detail="Accès réservé aux acheteurs du livre. Veuillez finaliser votre achat pour télécharger les fichiers.",
         )
-    pdf_path = get_protected_pdf_path(slug)
+    file_path, media_type = get_protected_pdf_path(slug, file_id=file)
     return FileResponse(
-        path=str(pdf_path),
-        media_type="application/pdf",
-        filename=pdf_path.name,
+        path=str(file_path),
+        media_type=media_type,
+        filename=file_path.name,
         headers={"Cache-Control": "private, no-store"},
     )
 
@@ -112,6 +116,7 @@ def download_book_pdf(slug: str, user=Depends(get_current_user)):
 @router.get("/internal/{slug}/download-pdf")
 def download_internal_book_pdf(
     slug: str,
+    file: str | None = Query(default=None),
     identity_user_id: str | None = Query(default=None),
     email: str | None = Query(default=None),
     x_koryxa_bridge_key: str | None = Header(default=None),
@@ -122,11 +127,11 @@ def download_internal_book_pdf(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Accès réservé aux acheteurs du livre.",
         )
-    pdf_path = get_protected_pdf_path(slug)
+    file_path, media_type = get_protected_pdf_path(slug, file_id=file)
     return FileResponse(
-        path=str(pdf_path),
-        media_type="application/pdf",
-        filename=pdf_path.name,
+        path=str(file_path),
+        media_type=media_type,
+        filename=file_path.name,
         headers={"Cache-Control": "private, no-store"},
     )
 

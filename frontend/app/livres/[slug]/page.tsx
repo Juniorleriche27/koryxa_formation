@@ -20,7 +20,12 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { booksAPI, type BookCatalogItem, type BookPreviewData } from "@/lib/api";
-import { getBookRelatedCourse, getFallbackBookBySlug } from "@/lib/booksCatalog";
+import {
+  formatBookStatsLabel,
+  getBookRelatedCourse,
+  getFallbackBookBySlug,
+  getFallbackBookPreview,
+} from "@/lib/booksCatalog";
 import { formatUsd } from "@/lib/pricing";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 import Footer from "@/components/layout/Footer";
@@ -45,7 +50,7 @@ export default function DynamicBookProductPage() {
   const [book, setBook] = useState<BookCatalogItem | null>(fallback || null);
   const [loading, setLoading] = useState(!fallback);
   const [notFound, setNotFound] = useState(false);
-  const [preview, setPreview] = useState<BookPreviewData | null>(null);
+  const [preview, setPreview] = useState<BookPreviewData | null>(() => getFallbackBookPreview(slug));
   const [hasAccess, setHasAccess] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
 
@@ -121,6 +126,10 @@ export default function DynamicBookProductPage() {
 
   const pricing = book.pricing;
   const hasInteractive = book.has_interactive !== false;
+  const downloads = book.downloads && book.downloads.length > 0 ? book.downloads : fallback?.downloads || [];
+  const isMultiFilePack = downloads.length > 1;
+  const bundleDownload = downloads.find((d) => d.is_bundle);
+  const individualDownloads = downloads.filter((d) => !d.is_bundle);
   const relatedCourse = getBookRelatedCourse(book.slug);
 
   return (
@@ -181,7 +190,7 @@ export default function DynamicBookProductPage() {
                     <BookOpen size={13} /> Ouvrage numérique · {book.badge || "PDF téléchargeable"}
                   </span>
                   <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-[#008B58]">
-                    {book.chapters_count} chapitres · {book.parts_count} parties · {book.pages_count} pages
+                    {formatBookStatsLabel(book)}
                   </span>
                 </div>
 
@@ -248,24 +257,59 @@ export default function DynamicBookProductPage() {
                   {hasAccess ? (
                     <div className="mt-5 flex flex-col gap-3">
                       <div className="inline-flex items-center gap-2 text-xs font-bold text-[#008B58]">
-                        <CheckCircle2 size={16} /> Livre débloqué dans votre espace KORYXA
+                        <CheckCircle2 size={16} /> Ouvrage débloqué dans votre espace KORYXA
                       </div>
-                      <div className="flex flex-wrap gap-3">
-                        {hasInteractive && (
-                          <Link
-                            href={`/livres/${encodeURIComponent(book.slug)}/lire`}
-                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#008B58]"
+                      {isMultiFilePack ? (
+                        <div className="space-y-3">
+                          {bundleDownload && (
+                            <a
+                              href={`/api/books/${encodeURIComponent(book.slug)}/pdf?file=${encodeURIComponent(bundleDownload.id)}`}
+                              className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#008B58]"
+                            >
+                              <Download size={16} /> {bundleDownload.label}
+                            </a>
+                          )}
+                          <div className="rounded-xl border border-emerald-200/80 bg-white p-3.5 space-y-2">
+                            <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                              Téléchargement individuel en 1 clic (idéal sur téléphone)
+                            </p>
+                            <div className="grid grid-cols-1 gap-2">
+                              {individualDownloads.map((item) => (
+                                <a
+                                  key={item.id}
+                                  href={`/api/books/${encodeURIComponent(book.slug)}/pdf?file=${encodeURIComponent(item.id)}`}
+                                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#F4F7FA] px-3.5 py-2.5 text-xs font-bold text-[#0B2545] transition hover:border-[#00A86B] hover:bg-emerald-50 hover:text-[#008B58]"
+                                >
+                                  <span className="flex items-center gap-2 min-w-0">
+                                    <FileText size={14} className="shrink-0 text-[#008B58]" />
+                                    <span className="truncate">{item.label}</span>
+                                  </span>
+                                  <span className="inline-flex items-center gap-1 shrink-0 rounded-full bg-white border border-slate-200 px-2.5 py-1 text-[11px] font-extrabold text-[#008B58]">
+                                    <Download size={12} /> PDF
+                                  </span>
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-3">
+                          {hasInteractive && (
+                            <Link
+                              href={`/livres/${encodeURIComponent(book.slug)}/lire`}
+                              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#008B58]"
+                            >
+                              <BookOpen size={16} /> Ouvrir l’édition interactive
+                            </Link>
+                          )}
+                          <a
+                            href={`/api/books/${encodeURIComponent(book.slug)}/pdf`}
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-[#0B2545] shadow-xs transition hover:border-[#00A86B] hover:text-[#008B58]"
                           >
-                            <BookOpen size={16} /> Ouvrir l’édition interactive
-                          </Link>
-                        )}
-                        <a
-                          href={`/api/books/${encodeURIComponent(book.slug)}/pdf`}
-                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-[#0B2545] shadow-xs transition hover:border-[#00A86B] hover:text-[#008B58]"
-                        >
-                          <Download size={16} /> Télécharger le PDF
-                        </a>
-                      </div>
+                            <Download size={16} /> Télécharger le PDF
+                          </a>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -352,7 +396,9 @@ export default function DynamicBookProductPage() {
                 {preview?.toc_parts && preview.toc_parts.length > 0 && (
                   <div className="lg:col-span-6 space-y-4">
                     <h3 className="text-lg font-bold text-[#0B2545]">
-                      Plan de l’ouvrage ({book.parts_count} parties · {book.chapters_count} chapitres)
+                      {isMultiFilePack
+                        ? `Contenu des ${book.parts_count} livres (${book.pages_count} pages au total)`
+                        : `Plan de l’ouvrage (${book.parts_count} parties · ${book.chapters_count} chapitres)`}
                     </h3>
                     <div className="space-y-3">
                       {preview.toc_parts.map((part) => (

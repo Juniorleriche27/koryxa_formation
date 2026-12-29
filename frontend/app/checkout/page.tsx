@@ -641,24 +641,35 @@ function CheckoutContent() {
                     <h2 className="mt-5 text-2xl font-black text-slate-950">Paiement validé avec succès !</h2>
                     <p className="mt-3 text-sm leading-relaxed text-slate-600">
                       {bookSlug
-                        ? "Votre livre « La statistique appliquée à l’entreprise » est désormais débloqué dans votre espace personnel (PDF téléchargeable + édition interactive)."
+                        ? `Votre ouvrage « ${order.course_title} » est désormais débloqué à vie dans votre espace personnel KORYXA.`
                         : enrolledCourses.length > 1
                         ? `Vos ${enrolledCourses.length} formations sont activées à vie sur votre compte KORYXA. Vous pouvez commencer dès maintenant.`
                         : "Votre accès à la formation est activé à vie. Vous pouvez dès maintenant commencer vos cours."}
                     </p>
                     {bookSlug ? (
                       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                        <Link
-                          href={`/livres/${encodeURIComponent(bookSlug)}/lire`}
-                          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
-                        >
-                          Ouvrir l’édition interactive
-                        </Link>
+                        {(bookInfo?.has_interactive ?? fallbackBookInfo?.has_interactive) !== false ? (
+                          <Link
+                            href={`/livres/${encodeURIComponent(bookSlug)}/lire`}
+                            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
+                          >
+                            Ouvrir l’édition interactive
+                          </Link>
+                        ) : (
+                          <Link
+                            href={`/livres/${encodeURIComponent(bookSlug)}`}
+                            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
+                          >
+                            Accéder aux 5 PDF individuels
+                          </Link>
+                        )}
                         <a
                           href={`/api/books/${encodeURIComponent(bookSlug)}/pdf`}
                           className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition hover:border-[#00a86b]"
                         >
-                          Télécharger le PDF
+                          {(bookInfo?.downloads?.length || fallbackBookInfo?.downloads?.length || 0) > 1
+                            ? "Télécharger le Pack (.ZIP)"
+                            : "Télécharger le PDF"}
                         </a>
                       </div>
                     ) : (
@@ -688,7 +699,7 @@ function CheckoutContent() {
                       <h3 className="mt-3 text-xl font-black text-slate-950">Paiement en ligne sécurisé KORYXA Pay</h3>
                       <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                         {bookSlug
-                          ? "Réglez par Mobile Money via notre partenaire sécurisé LeekPay. Votre livre (PDF + édition interactive) sera débloqué automatiquement dès validation."
+                          ? "Réglez par Mobile Money ou Carte Bancaire via notre partenaire sécurisé LeekPay. Votre ouvrage sera débloqué automatiquement dès validation."
                           : "Réglez directement par Mobile Money ou Carte Bancaire sur le portail officiel KORYXA Pay. Votre formation sera activée automatiquement dès validation."}
                       </p>
 

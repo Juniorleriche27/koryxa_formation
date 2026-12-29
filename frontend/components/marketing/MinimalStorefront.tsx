@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { booksAPI, commerceAPI, type BookCatalogItem } from "@/lib/api";
-import { BOOKS_FALLBACK_CATALOG } from "@/lib/booksCatalog";
+import { BOOKS_FALLBACK_CATALOG, formatBookStatsLabel } from "@/lib/booksCatalog";
 import { formatUsd } from "@/lib/pricing";
 import { openCookiePreferences, trackViewContent } from "@/lib/tracking";
 import {
@@ -926,7 +926,7 @@ export default function MinimalStorefront() {
                           <span>{book.badge || "PDF téléchargeable"}</span>
                           <span className="text-slate-300">·</span>
                           <span className="text-slate-500">
-                            {book.chapters_count} ch. · {book.pages_count} p.
+                            {formatBookStatsLabel(book)}
                           </span>
                         </div>
                         <Link href={`/livres/${encodeURIComponent(book.slug)}`}>
@@ -943,19 +943,26 @@ export default function MinimalStorefront() {
                     <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-slate-100 space-y-2.5">
                       {isOwned ? (
                         <div className="flex items-center gap-2">
-                          {book.has_interactive !== false && (
+                          {book.has_interactive !== false ? (
                             <Link
                               href={`/livres/${encodeURIComponent(book.slug)}/lire`}
                               className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-4 text-xs font-extrabold text-white hover:bg-[#008b58] transition"
                             >
                               <BookOpen size={13} /> Lire en ligne
                             </Link>
+                          ) : (
+                            <Link
+                              href={`/livres/${encodeURIComponent(book.slug)}`}
+                              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-4 text-xs font-extrabold text-white hover:bg-[#008b58] transition"
+                            >
+                              <Download size={13} /> Accéder aux PDF
+                            </Link>
                           )}
                           <a
                             href={`/api/books/${encodeURIComponent(book.slug)}/pdf`}
                             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 text-xs font-bold text-[#0B2545] hover:border-[#00a86b] transition"
                           >
-                            <Download size={13} /> PDF
+                            <Download size={13} /> {book.downloads && book.downloads.length > 1 ? "ZIP" : "PDF"}
                           </a>
                         </div>
                       ) : (

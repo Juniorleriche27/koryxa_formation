@@ -171,46 +171,89 @@ export default function DashboardPage() {
                   </h2>
                 </div>
                 <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-bold text-[#008b58]">
-                  PDF + Édition interactive
+                  Téléchargements illimités à vie
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {myBooks.map((book) => (
-                  <div
-                    key={book.slug}
-                    className="flex flex-col sm:flex-row gap-5 rounded-2xl border-2 border-[#00a86b]/35 bg-white p-5 shadow-xs"
-                  >
-                    <img
-                      src={book.cover_url}
-                      alt={book.title}
-                      className="w-28 h-auto shrink-0 self-start rounded-xl border border-slate-200 object-cover shadow-xs"
-                    />
-                    <div className="flex flex-1 flex-col justify-between gap-3">
-                      <div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008b58]">
-                          <CheckCircle2 size={11} /> Acheté · {book.author}
-                        </span>
-                        <h3 className="mt-2 text-lg font-bold text-slate-950">{book.title}</h3>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-600">{book.short_description}</p>
-                      </div>
-                      <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200/80">
-                        <Link
-                          href={`/livres/${encodeURIComponent(book.slug)}/lire`}
-                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
-                        >
-                          <BookOpen size={14} /> Ouvrir l’édition interactive
-                        </Link>
-                        <a
-                          href={`/api/books/${encodeURIComponent(book.slug)}/pdf`}
-                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 transition hover:border-[#00a86b] hover:text-[#008b58]"
-                        >
-                          <Download size={14} /> Télécharger le PDF
-                        </a>
+                {myBooks.map((book) => {
+                  const hasMultiDownloads = Boolean(book.downloads && book.downloads.length > 1);
+                  const bundleFile = book.downloads?.find((d) => d.is_bundle);
+                  const singleFiles = (book.downloads || []).filter((d) => !d.is_bundle);
+                  return (
+                    <div
+                      key={book.slug}
+                      className="flex flex-col sm:flex-row gap-5 rounded-2xl border-2 border-[#00a86b]/35 bg-white p-5 shadow-xs"
+                    >
+                      <img
+                        src={book.cover_url}
+                        alt={book.title}
+                        className="w-28 h-auto shrink-0 self-start rounded-xl border border-slate-200 object-cover shadow-xs"
+                      />
+                      <div className="flex flex-1 flex-col justify-between gap-3">
+                        <div>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008b58]">
+                            <CheckCircle2 size={11} /> Acheté · {book.author}
+                          </span>
+                          <h3 className="mt-2 text-lg font-bold text-slate-950">{book.title}</h3>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-600">{book.short_description}</p>
+                        </div>
+
+                        {hasMultiDownloads ? (
+                          <div className="space-y-2.5 pt-2 border-t border-slate-200/80">
+                            <div className="flex flex-wrap gap-2">
+                              {bundleFile && (
+                                <a
+                                  href={`/api/books/${encodeURIComponent(book.slug)}/pdf?file=${encodeURIComponent(bundleFile.id)}`}
+                                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
+                                >
+                                  <Download size={14} /> Tout télécharger (.ZIP)
+                                </a>
+                              )}
+                              <Link
+                                href={`/livres/${encodeURIComponent(book.slug)}`}
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 transition hover:border-[#00a86b] hover:text-[#008b58]"
+                              >
+                                <BookOpen size={14} /> Fiche complète
+                              </Link>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {singleFiles.map((item) => (
+                                <a
+                                  key={item.id}
+                                  href={`/api/books/${encodeURIComponent(book.slug)}/pdf?file=${encodeURIComponent(item.id)}`}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-[#0B2545] hover:border-[#00a86b] hover:bg-emerald-50 hover:text-[#008b58] transition"
+                                >
+                                  <Download size={11} />
+                                  {item.id === "guide"
+                                    ? "Commencez ici"
+                                    : item.id.replace("livre-", "Livre ")}
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200/80">
+                            {book.has_interactive !== false && (
+                              <Link
+                                href={`/livres/${encodeURIComponent(book.slug)}/lire`}
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
+                              >
+                                <BookOpen size={14} /> Ouvrir l’édition interactive
+                              </Link>
+                            )}
+                            <a
+                              href={`/api/books/${encodeURIComponent(book.slug)}/pdf`}
+                              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 transition hover:border-[#00a86b] hover:text-[#008b58]"
+                            >
+                              <Download size={14} /> Télécharger le PDF
+                            </a>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
           )}

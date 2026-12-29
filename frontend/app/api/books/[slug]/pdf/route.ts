@@ -4,14 +4,15 @@ import { getBackendApiBaseUrl, getBridgeKey, resolveServerIdentity } from "@/lib
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: { slug: string } },
 ) {
   const slug = context.params.slug;
+  const fileId = request.nextUrl.searchParams.get("file");
   const identity = await resolveServerIdentity();
   if (!identity) {
     return NextResponse.json(
-      { detail: "Connexion KORYXA requise pour télécharger ce livre." },
+      { detail: "Connexion KORYXA requise pour télécharger cet ouvrage." },
       { status: 401, headers: { "Cache-Control": "private, no-store" } },
     );
   }
@@ -27,6 +28,7 @@ export async function GET(
   const params = new URLSearchParams();
   params.set("identity_user_id", identity.identityUserId);
   if (identity.email) params.set("email", identity.email);
+  if (fileId) params.set("file", fileId);
 
   const backendRes = await fetch(
     `${getBackendApiBaseUrl()}/books/internal/${encodeURIComponent(slug)}/download-pdf?${params.toString()}`,
@@ -44,12 +46,17 @@ export async function GET(
     });
   }
 
-  const pdfBuffer = await backendRes.arrayBuffer();
-  return new NextResponse(pdfBuffer, {
+  const fileBuffer = await backendRes.arrayBuffer();
+  const contentType = backendRes.headers.get("content-type") || "application/pdf";
+  const contentDisposition =
+    backendRes.headers.get("content-disposition") ||
+    `attachment; filename="${slug}.pdf"`;
+
+  return new NextResponse(fileBuffer, {
     status: 200,
     headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": 'attachment; filename="La_statistique_appliquee_a_l_entreprise_KORYXA.pdf"',
+      "Content-Type": contentType,
+      "Content-Disposition": contentDisposition,
       "Cache-Control": "private, no-store",
     },
   });

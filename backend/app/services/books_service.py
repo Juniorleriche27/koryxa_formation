@@ -17,6 +17,7 @@ from fastapi import HTTPException
 from app.database import get_service_supabase
 
 DEFAULT_BOOK_SLUG = "statistique-appliquee-entreprise"
+NEXTSTEP_PACK_SLUG = "nextstep-business-pack-4-livres"
 ASSETS_BASE_DIR = Path(__file__).resolve().parents[2] / "assets" / "books"
 
 DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
@@ -43,6 +44,16 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
         "category": "Statistiques & Data",
         "badge": "PDF + Édition interactive",
         "announcement": "Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA.",
+        "downloads": [
+            {
+                "id": "pdf",
+                "label": "Livre complet (PDF · 80 pages)",
+                "filename": "La_statistique_appliquee_a_l_entreprise_KORYXA.pdf",
+                "media_type": "application/pdf",
+                "pages": 80,
+                "is_bundle": False,
+            }
+        ],
         "formats": [
             {
                 "id": "pdf",
@@ -55,7 +66,93 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
                 "description": "Lecture web confortable, 4 simulateurs interactifs, étapes progressives et corrigés masquables.",
             },
         ],
-    }
+    },
+    NEXTSTEP_PACK_SLUG: {
+        "slug": NEXTSTEP_PACK_SLUG,
+        "title": "4 livres pour passer de l’idée à l’entreprise — NextStep Business",
+        "author": "Adjo Sylvie AWASSIMI & Yayra LAMADOKOU",
+        "short_description": (
+            "Le pack complet NextStep Business (4 livres pratiques + guide de démarrage, 179 pages A4) : "
+            "trouver une idée rentable avec peu, valider parmi 30 business accessibles, décrocher ses premiers clients et structurer son entreprise."
+        ),
+        "cover_url": "/assets/books/nextstep-business-pack-4-livres-cover.jpg",
+        "launch_price_amount": 5000,
+        "regular_price_amount": 8000,
+        "currency": "XOF",
+        "launch_starts_at": os.getenv("NEXTSTEP_LAUNCH_STARTS_AT", "2026-12-29T00:00:00+00:00"),
+        "launch_ends_at": os.getenv("NEXTSTEP_LAUNCH_ENDS_AT", "2027-01-31T23:59:59+00:00"),
+        "is_active": True,
+        "pdf_filename": "NextStep-Business-Pack-4-Livres.zip",
+        "interactive_filename": None,
+        "pages_count": 179,
+        "chapters_count": 4,
+        "parts_count": 4,
+        "category": "Entrepreneuriat & Business",
+        "badge": "Pack 4 Livres PDF + ZIP",
+        "announcement": "Prix de lancement : 5 000 FCFA le pack complet de 4 livres (au lieu de 8 000 FCFA).",
+        "downloads": [
+            {
+                "id": "pack",
+                "label": "Tout le Pack complet (.ZIP · 5 PDF)",
+                "filename": "NextStep-Business-Pack-4-Livres.zip",
+                "media_type": "application/zip",
+                "pages": 179,
+                "is_bundle": True,
+            },
+            {
+                "id": "guide",
+                "label": "Guide : Commencez ici (1 page)",
+                "filename": "COMMENCEZ-ICI.pdf",
+                "media_type": "application/pdf",
+                "pages": 1,
+                "is_bundle": False,
+            },
+            {
+                "id": "livre-1",
+                "label": "Livre 1 — Trouver une idée rentable et démarrer avec peu (40 p.)",
+                "filename": "01-Trouver-une-idee-rentable.pdf",
+                "media_type": "application/pdf",
+                "pages": 40,
+                "is_bundle": False,
+            },
+            {
+                "id": "livre-2",
+                "label": "Livre 2 — 30 idées de business accessibles et validation (48 p.)",
+                "filename": "02-30-idees-de-business-et-validation.pdf",
+                "media_type": "application/pdf",
+                "pages": 48,
+                "is_bundle": False,
+            },
+            {
+                "id": "livre-3",
+                "label": "Livre 3 — Trouver ses premiers clients et premières ventes (42 p.)",
+                "filename": "03-Trouver-ses-premiers-clients.pdf",
+                "media_type": "application/pdf",
+                "pages": 42,
+                "is_bundle": False,
+            },
+            {
+                "id": "livre-4",
+                "label": "Livre 4 — Gérer son argent et transformer son activité (48 p.)",
+                "filename": "04-Gerer-son-argent-et-son-entreprise.pdf",
+                "media_type": "application/pdf",
+                "pages": 48,
+                "is_bundle": False,
+            },
+        ],
+        "formats": [
+            {
+                "id": "pdf",
+                "label": "5 fichiers PDF en téléchargement direct (1 clic)",
+                "description": "Téléchargez librement le guide « Commencez ici » et chacun des 4 livres séparément sur téléphone ou ordinateur, sans besoin de dézipper.",
+            },
+            {
+                "id": "zip",
+                "label": "Archive complète .ZIP incluse (179 pages A4)",
+                "description": "Les 4 volumes complets, 30 fiches business, 13 scripts de vente, 19 outils financiers et plans d’action en un seul clic.",
+            },
+        ],
+    },
 }
 
 LIMITED_PREVIEWS_BY_SLUG: dict[str, dict[str, Any]] = {
@@ -120,7 +217,64 @@ LIMITED_PREVIEWS_BY_SLUG: dict[str, dict[str, Any]] = {
             ],
             "notice": "Aperçu limité avant achat. L’achat débloque le livre complet (80 pages PDF téléchargeable + édition interactive avec simulateurs, graphiques et corrigés).",
         },
-    }
+    },
+    NEXTSTEP_PACK_SLUG: {
+        "slug": NEXTSTEP_PACK_SLUG,
+        "title": "4 livres pour passer de l’idée à l’entreprise — NextStep Business",
+        "author": "Adjo Sylvie AWASSIMI & Yayra LAMADOKOU",
+        "cover_url": "/assets/books/nextstep-business-pack-4-livres-cover.jpg",
+        "toc_parts": [
+            {
+                "part": "LIVRE 1 · TROUVER UNE IDÉE RENTABLE ET DÉMARRER AVEC PEU (40 PAGES)",
+                "chapters": [
+                    "Introduction — Le vrai point de départ",
+                    "Chapitre 1 — Le capital ne remplace pas la stratégie",
+                    "Chapitre 2 — Les huit critères d’une idée solide",
+                    "Chapitre 3 — Trouver l’idée adaptée à ta situation",
+                    "Ton choix final et ton plan d’action de 14 jours",
+                ],
+            },
+            {
+                "part": "LIVRE 2 · 30 IDÉES DE BUSINESS ACCESSIBLES ET COMMENT LES VALIDER (48 PAGES)",
+                "chapters": [
+                    "Carte des 30 idées & familles d’activités accessibles",
+                    "Partie 1 — Les 30 fiches business complètes (client, offre, budget de test, risque)",
+                    "2 tableaux comparatifs pour sélectionner tes 3 meilleures pistes",
+                    "Partie 2 — Valider sur le terrain sans se raconter d’histoire (11 outils)",
+                    "Dossier final de validation avant d’investir",
+                ],
+            },
+            {
+                "part": "LIVRE 3 · TROUVER SES PREMIERS CLIENTS ET RÉALISER SES PREMIÈRES VENTES (42 PAGES)",
+                "chapters": [
+                    "Le système commercial minimum",
+                    "Partie 1 — Construire une offre facile à comprendre",
+                    "Partie 2 — Prospecter, écouter et conduire la vente (13 modèles de messages)",
+                    "Transformer la première vente en confiance & tableau de bord commercial",
+                    "Partie 3 — Programme commercial concret de 14 jours",
+                ],
+            },
+            {
+                "part": "LIVRE 4 · GÉRER SON ARGENT ET TRANSFORMER SON ACTIVITÉ EN ENTREPRISE (48 PAGES)",
+                "chapters": [
+                    "Partie 1 — Coûts, marge, seuil de rentabilité, trésorerie et réinvestissement",
+                    "Partie 2 — Organiser stock, fournisseurs, clients, qualité et délégation",
+                    "Choisir les bons outils numériques selon un besoin réel",
+                    "Partie 3 — Grandir sans fragiliser l’entreprise (19 outils et tableaux)",
+                    "Plan de consolidation 30 à 90 jours",
+                ],
+            },
+        ],
+        "excerpt": {
+            "heading": "Extrait — Mot des auteurs (Collection NextStep Business)",
+            "paragraphs": [
+                "Beaucoup de personnes veulent entreprendre, mais restent bloquées entre deux idées : « il me faut beaucoup d’argent » et « il suffit de se lancer ». Un projet sérieux commence par une question plus utile : quel problème puis-je résoudre, pour qui, avec les ressources que je peux réellement mobiliser ?",
+                "Une bonne idée n’est pas celle qui impressionne le plus. C’est celle qu’un client comprend, désire et peut acheter — et que tu peux exécuter correctement. Avec des exemples concrets en FCFA, 30 fiches business, 13 modèles de messages commerciaux et 19 outils de gestion financière.",
+                "Vendre crée du mouvement. Gérer transforme ce mouvement en entreprise. Ce pack de 4 volumes te guide étape par étape : choisir ton idée, la valider sur le terrain, décrocher tes premières ventes puis piloter ta marge et ta trésorerie.",
+            ],
+            "notice": "Aperçu avant achat. L’achat débloque immédiatement les 5 fichiers PDF en téléchargement individuel (1 clic sur téléphone) + l’archive complète .ZIP (179 pages A4).",
+        },
+    },
 }
 
 LIMITED_PREVIEW_DATA: dict[str, Any] = LIMITED_PREVIEWS_BY_SLUG[DEFAULT_BOOK_SLUG]
@@ -238,7 +392,36 @@ def _merge_product_meta(row: dict[str, Any]) -> dict[str, Any]:
         merged["announcement"] = meta["announcement"]
     if "formats" not in merged and meta.get("formats"):
         merged["formats"] = meta["formats"]
+    if "downloads" not in merged and meta.get("downloads"):
+        merged["downloads"] = meta["downloads"]
     return merged
+
+
+def _ensure_supabase_product_exists(db: Any, slug: str) -> None:
+    meta = DEFAULT_PRODUCTS.get(slug)
+    if not meta:
+        return
+    try:
+        res = db.table("digital_products").select("slug").eq("slug", slug).limit(1).execute()
+        if res.data:
+            return
+        db.table("digital_products").insert(
+            {
+                "slug": meta["slug"],
+                "title": meta["title"],
+                "author": meta["author"],
+                "short_description": meta["short_description"],
+                "cover_url": meta["cover_url"],
+                "launch_price_amount": int(meta["launch_price_amount"]),
+                "regular_price_amount": int(meta["regular_price_amount"]),
+                "currency": meta.get("currency", "XOF"),
+                "launch_starts_at": meta["launch_starts_at"],
+                "launch_ends_at": meta["launch_ends_at"],
+                "is_active": bool(meta.get("is_active", True)),
+            }
+        ).execute()
+    except Exception:
+        pass
 
 
 def _get_product_row(slug: str) -> dict[str, Any]:
@@ -349,6 +532,7 @@ def get_book_catalog_item(slug: str, now: datetime | None = None) -> dict[str, A
         "chapters_count": chapters_count,
         "parts_count": int(product.get("parts_count", 3)),
         "formats": product.get("formats") or default_formats,
+        "downloads": product.get("downloads") or [],
         "pricing": pricing,
     }
 
@@ -406,6 +590,7 @@ def create_or_get_book_order(
     if _use_supabase_books():
         try:
             db = get_service_supabase()
+            _ensure_supabase_product_exists(db, product_slug)
             existing = (
                 db.table("digital_product_orders")
                 .select("*")
@@ -529,6 +714,7 @@ def confirm_book_payment(
     if _use_supabase_books():
         try:
             db = get_service_supabase()
+            _ensure_supabase_product_exists(db, product_slug)
             if purchase_attempt_id:
                 o_res = (
                     db.table("digital_product_orders")
@@ -716,6 +902,7 @@ def grant_book_access_admin(
     if _use_supabase_books():
         try:
             db = get_service_supabase()
+            _ensure_supabase_product_exists(db, product_slug)
             existing = (
                 db.table("digital_product_entitlements")
                 .select("*")
@@ -891,20 +1078,40 @@ def list_user_books(
                     "pages_count": item["pages_count"],
                     "chapters_count": item["chapters_count"],
                     "has_interactive": item.get("has_interactive", True),
+                    "downloads": item.get("downloads", []),
                 }
             )
     return books
 
 
-def get_protected_pdf_path(product_slug: str) -> Path:
+def get_protected_pdf_path(product_slug: str, file_id: str | None = None) -> tuple[Path, str]:
     product = _get_product_row(product_slug)
-    pdf_name = product.get("pdf_filename")
-    if not pdf_name:
-        raise HTTPException(status_code=404, detail="Fichier PDF introuvable")
-    path = ASSETS_BASE_DIR / product_slug / pdf_name
+    downloads = product.get("downloads") or []
+    selected_name: str | None = None
+    media_type = "application/pdf"
+
+    if file_id:
+        clean_id = file_id.strip().lower()
+        for item in downloads:
+            if str(item.get("id", "")).strip().lower() == clean_id:
+                selected_name = item.get("filename")
+                media_type = item.get("media_type") or (
+                    "application/zip" if str(selected_name).lower().endswith(".zip") else "application/pdf"
+                )
+                break
+        if not selected_name:
+            raise HTTPException(status_code=404, detail=f"Fichier introuvable : {file_id}")
+    else:
+        selected_name = product.get("pdf_filename")
+        if selected_name and str(selected_name).lower().endswith(".zip"):
+            media_type = "application/zip"
+
+    if not selected_name:
+        raise HTTPException(status_code=404, detail="Fichier introuvable")
+    path = ASSETS_BASE_DIR / product_slug / selected_name
     if not path.is_file():
-        raise HTTPException(status_code=404, detail="Fichier PDF indisponible sur le serveur")
-    return path
+        raise HTTPException(status_code=404, detail="Fichier indisponible sur le serveur")
+    return path, media_type
 
 
 def get_protected_interactive_html(product_slug: str) -> str:

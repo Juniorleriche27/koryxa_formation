@@ -20,7 +20,7 @@ from app.services.commerce_service import (
     list_orders,
     process_koryxa_pay_webhook,
 )
-from app.services.books_service import create_or_get_book_order
+from app.services.books_service import create_or_get_book_order, get_book_catalog_item
 from app.services.koryxa_pay_service import create_koryxa_pay_checkout, get_koryxa_pay_payment
 
 router = APIRouter()
@@ -147,7 +147,11 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
             identity_user_id=customer_id,
         )
         amount = int(order["quoted_amount"])
-        product_title = "Livre KORYXA — La statistique appliquée à l’entreprise"
+        try:
+            book_meta = get_book_catalog_item(payload.product_code)
+            product_title = f"Livre KORYXA — {book_meta['title']}"
+        except Exception:
+            product_title = f"Livre KORYXA — {product_title}"
     elif payload.item_type == "pack":
         amount = pack_prices.get(payload.product_code, 15000)
         product_title = CAREER_PACKS.get(payload.product_code, {}).get("title", product_title)

@@ -188,6 +188,15 @@ export type BookPricing = {
   announcement: string;
 };
 
+export type BookDownloadItem = {
+  id: string;
+  label: string;
+  filename: string;
+  media_type?: string;
+  pages?: number;
+  is_bundle?: boolean;
+};
+
 export type BookCatalogItem = {
   slug: string;
   title: string;
@@ -201,6 +210,7 @@ export type BookCatalogItem = {
   chapters_count: number;
   parts_count: number;
   formats: { id: string; label: string; description: string }[];
+  downloads?: BookDownloadItem[];
   pricing: BookPricing;
 };
 
@@ -226,6 +236,7 @@ export type UserBookLibraryItem = {
   pages_count: number;
   chapters_count: number;
   has_interactive?: boolean;
+  downloads?: BookDownloadItem[];
 };
 
 export const booksAPI = {
