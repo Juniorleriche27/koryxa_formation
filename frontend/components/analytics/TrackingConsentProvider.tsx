@@ -19,7 +19,11 @@ function RouteTrackingObserver({ consent }: { consent: CookieConsentState | null
   const lastTrackedRef = useRef<string>("");
 
   useEffect(() => {
-    if (consent !== "granted" || !pathname) return;
+    if (consent !== "granted") {
+      lastTrackedRef.current = "";
+      return;
+    }
+    if (!pathname) return;
     const query = searchParams?.toString();
     const fullPath = query ? `${pathname}?${query}` : pathname;
     if (lastTrackedRef.current === fullPath) return;
@@ -72,14 +76,9 @@ export default function TrackingConsentProvider() {
 
   const handleAccept = () => {
     saveCookieConsent("granted");
+    loadAndEnableTrackers();
     setConsent("granted");
     setForceOpen(false);
-    loadAndEnableTrackers();
-    const currentPath =
-      typeof window !== "undefined"
-        ? window.location.pathname + window.location.search
-        : "/";
-    trackPageView(currentPath);
   };
 
   const handleDecline = () => {

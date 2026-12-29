@@ -10,7 +10,7 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.koryxa.fr https://clerk.koryxa.fr https://challenges.cloudflare.com https://*.protect.clerk.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.koryxa.fr https://clerk.koryxa.fr https://challenges.cloudflare.com https://*.protect.clerk.com https://connect.facebook.net https://www.googletagmanager.com https://www.google-analytics.com",
       "style-src 'self' 'unsafe-inline' https://accounts.koryxa.fr https://clerk.koryxa.fr",
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob:",
@@ -18,12 +18,12 @@ const securityHeaders = [
       isDev
         ? "connect-src 'self' https: http://localhost:8000 http://127.0.0.1:8000 ws://localhost:3000"
         : "connect-src 'self' https:",
-      "frame-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com",
+      "frame-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com https://www.facebook.com",
       "worker-src 'self' blob:",
       "frame-ancestors 'none'",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self' https://accounts.koryxa.fr",
+      "form-action 'self' https://accounts.koryxa.fr https://www.facebook.com",
     ].join("; "),
   },
 ];

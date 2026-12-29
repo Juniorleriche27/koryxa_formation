@@ -19,8 +19,8 @@ declare global {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
     fbq?: ((...args: unknown[]) => void) & {
-      callMethod?: (...args: unknown[]) => void;
-      queue?: unknown[][];
+      callMethod?: { apply: (thisArg: unknown, argArray: IArguments) => void };
+      queue?: unknown[];
       loaded?: boolean;
       version?: string;
       push?: (...args: unknown[]) => void;
@@ -76,8 +76,10 @@ function ensureGtagBase(): void {
   if (typeof window === "undefined") return;
   window.dataLayer = window.dataLayer || [];
   if (!window.gtag) {
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
+    // GA4 exige l'objet natif `arguments` (pas un Array ES6) dans window.dataLayer
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer?.push(arguments);
     };
   }
 }
@@ -123,11 +125,13 @@ export function loadAndEnableTrackers(): void {
     if (!window.__koryxaFbLoaded) {
       window.__koryxaFbLoaded = true;
       if (!window.fbq) {
-        const fbqFunc = function (...args: unknown[]) {
+        const fbqFunc = function () {
           if (fbqFunc.callMethod) {
-            fbqFunc.callMethod(...args);
+            // eslint-disable-next-line prefer-rest-params
+            fbqFunc.callMethod.apply(fbqFunc, arguments);
           } else {
-            fbqFunc.queue?.push(args);
+            // eslint-disable-next-line prefer-rest-params
+            fbqFunc.queue?.push(arguments);
           }
         } as NonNullable<Window["fbq"]>;
         fbqFunc.push = fbqFunc;
@@ -138,7 +142,6 @@ export function loadAndEnableTrackers(): void {
         if (!window._fbq) window._fbq = fbqFunc;
       }
 
-      window.fbq?.("consent", "grant");
       window.fbq?.("init", META_PIXEL_ID);
 
       if (!document.querySelector('script[data-koryxa-fb="true"]')) {
