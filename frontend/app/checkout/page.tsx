@@ -19,6 +19,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { accessAPI, booksAPI, commerceAPI, getApiErrorMessage, type BookCatalogItem } from "@/lib/api";
+import { getFallbackBookBySlug } from "@/lib/booksCatalog";
 import {
   readCookieConsent,
   trackAddPaymentInfo,
@@ -316,12 +317,13 @@ function CheckoutContent() {
   );
   const [enrolledCourses, setEnrolledCourses] = useState<string[]>([]);
 
+  const fallbackBookInfo = bookSlug ? getFallbackBookBySlug(bookSlug) : undefined;
   const order: Order = {
     id: `${bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course"}-${activeSlug}`,
     course_slug: activeSlug,
-    course_title: bookInfo?.title || (bookSlug ? "La statistique appliquée à l’entreprise" : null) || challengeInfo?.title || packInfo?.title || courseInfo?.title || "Formation KORYXA",
+    course_title: bookInfo?.title || fallbackBookInfo?.title || (bookSlug ? "Ouvrage KORYXA" : null) || challengeInfo?.title || packInfo?.title || courseInfo?.title || "Formation KORYXA",
     amount: bookSlug
-      ? (bookInfo?.pricing.current_price ?? 2000)
+      ? (bookInfo?.pricing.current_price ?? fallbackBookInfo?.pricing.current_price ?? 2000)
       : challengeInfo?.price || packInfo?.price || coursePrices[activeSlug] || 29000,
     currency: "XOF",
     status: confirmedPaid ? "paid" : "pending",

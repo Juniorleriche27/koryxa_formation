@@ -18,6 +18,7 @@ from app.services.books_service import (
     get_protected_pdf_path,
     grant_book_access_admin,
     has_book_access,
+    list_books_catalog,
     list_user_books,
     update_book_pricing_admin,
 )
@@ -41,6 +42,12 @@ class AdminBookPricingUpdate(BaseModel):
 class AdminBookGrantRequest(BaseModel):
     learner_email: str = Field(min_length=3, max_length=255)
     identity_user_id: str | None = None
+
+
+@router.get("")
+@router.get("/")
+def list_books():
+    return {"books": list_books_catalog()}
 
 
 @router.get("/internal/my-library")

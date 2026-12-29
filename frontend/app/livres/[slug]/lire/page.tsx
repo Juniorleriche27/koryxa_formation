@@ -2,17 +2,31 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { ArrowLeft, BookOpen, Download, Loader2, Lock, LogIn } from "lucide-react";
 import { booksAPI } from "@/lib/api";
+import { getFallbackBookBySlug } from "@/lib/booksCatalog";
 
-const BOOK_SLUG = "statistique-appliquee-entreprise";
+export default function DynamicBookInteractiveReaderPage() {
+  const params = useParams<{ slug: string }>();
+  const slug = decodeURIComponent(params?.slug || "");
+  const fallback = getFallbackBookBySlug(slug);
 
-export default function BookInteractiveReaderPage() {
+  const [title, setTitle] = useState(fallback?.title || "Ouvrage KORYXA");
   const [status, setStatus] = useState<"loading" | "allowed" | "unauthenticated" | "locked">("loading");
 
   useEffect(() => {
+    if (!slug) return;
+
     booksAPI
-      .getAccess(BOOK_SLUG)
+      .getBook(slug)
+      .then(({ data }) => {
+        if (data?.title) setTitle(data.title);
+      })
+      .catch(() => undefined);
+
+    booksAPI
+      .getAccess(slug)
       .then(({ data }) => {
         if (data?.has_access) {
           setStatus("allowed");
@@ -23,7 +37,7 @@ export default function BookInteractiveReaderPage() {
         }
       })
       .catch(() => setStatus("locked"));
-  }, []);
+  }, [slug]);
 
   if (status === "loading") {
     return (
@@ -48,27 +62,27 @@ export default function BookInteractiveReaderPage() {
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             {status === "unauthenticated"
-              ? "Connectez-vous à votre compte KORYXA pour ouvrir l’édition interactive de « La statistique appliquée à l’entreprise »."
+              ? `Connectez-vous à votre compte KORYXA pour ouvrir l’édition interactive de « ${title} ».`
               : "Votre compte ne dispose pas encore d’un achat confirmé pour ce livre. Finalisez votre commande pour débloquer l’édition interactive et le PDF téléchargeable."}
           </p>
           <div className="mt-6 flex flex-col gap-2.5">
             {status === "unauthenticated" ? (
               <Link
-                href={`/login?next=${encodeURIComponent(`/livres/${BOOK_SLUG}/lire`)}`}
+                href={`/login?next=${encodeURIComponent(`/livres/${slug}/lire`)}`}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0B2545] px-5 text-sm font-bold text-white transition hover:bg-[#133560]"
               >
                 <LogIn size={16} /> Se connecter à KORYXA
               </Link>
             ) : (
               <Link
-                href={`/checkout?book=${encodeURIComponent(BOOK_SLUG)}`}
+                href={`/checkout?book=${encodeURIComponent(slug)}`}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-5 text-sm font-bold text-white transition hover:bg-[#008B58]"
               >
                 <BookOpen size={16} /> Acheter le livre
               </Link>
             )}
             <Link
-              href={`/livres/${BOOK_SLUG}`}
+              href={`/livres/${encodeURIComponent(slug)}`}
               className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 text-xs font-bold text-slate-700 hover:border-[#00A86B]"
             >
               <ArrowLeft size={14} /> Retour à la fiche du livre
@@ -81,7 +95,6 @@ export default function BookInteractiveReaderPage() {
 
   return (
     <div className="h-screen w-screen flex flex-col bg-[#0B2545] overflow-hidden">
-      {/* Barre supérieure compacte */}
       <header className="shrink-0 h-13 border-b border-white/10 bg-[#0B2545] px-3 sm:px-5 flex items-center justify-between gap-3 text-white">
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
@@ -91,12 +104,12 @@ export default function BookInteractiveReaderPage() {
             <ArrowLeft size={14} /> <span className="hidden sm:inline">Mon Espace</span>
           </Link>
           <span className="truncate text-xs sm:text-sm font-bold text-white/90">
-            La statistique appliquée à l’entreprise — Édition interactive
+            {title} — Édition interactive
           </span>
         </div>
 
         <a
-          href={`/api/books/${BOOK_SLUG}/pdf`}
+          href={`/api/books/${encodeURIComponent(slug)}/pdf`}
           className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#00A86B] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#008B58]"
         >
           <Download size={14} /> <span className="hidden sm:inline">Télécharger le PDF</span>
@@ -104,10 +117,9 @@ export default function BookInteractiveReaderPage() {
         </a>
       </header>
 
-      {/* Iframe isolé : aucun conflit CSS/JS/ID avec la plateforme Next.js */}
       <iframe
-        title="La statistique appliquée à l’entreprise — Édition interactive KORYXA"
-        src={`/api/books/${BOOK_SLUG}/interactive`}
+        title={`${title} — Édition interactive KORYXA`}
+        src={`/api/books/${encodeURIComponent(slug)}/interactive`}
         className="flex-1 w-full border-0 bg-white"
         sandbox="allow-scripts allow-same-origin"
       />

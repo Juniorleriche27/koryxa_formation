@@ -194,6 +194,9 @@ export type BookCatalogItem = {
   author: string;
   short_description: string;
   cover_url: string;
+  category?: string;
+  badge?: string;
+  has_interactive?: boolean;
   pages_count: number;
   chapters_count: number;
   parts_count: number;
@@ -222,9 +225,11 @@ export type UserBookLibraryItem = {
   cover_url: string;
   pages_count: number;
   chapters_count: number;
+  has_interactive?: boolean;
 };
 
 export const booksAPI = {
+  listBooks: () => api.get<{ books: BookCatalogItem[] }>("/books"),
   getBook: (slug: string) => api.get<BookCatalogItem>(`/books/${encodeURIComponent(slug)}`),
   getPreview: (slug: string) => api.get<BookPreviewData>(`/books/${encodeURIComponent(slug)}/preview`),
   getAccess: (slug: string) =>

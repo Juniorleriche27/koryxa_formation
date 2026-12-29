@@ -40,71 +40,90 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
         "pages_count": 80,
         "chapters_count": 20,
         "parts_count": 5,
+        "category": "Statistiques & Data",
+        "badge": "PDF + Édition interactive",
+        "announcement": "Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA.",
+        "formats": [
+            {
+                "id": "pdf",
+                "label": "PDF téléchargeable",
+                "description": "80 pages mises en page, 20 chapitres, graphiques vectoriels, exercices et corrigés.",
+            },
+            {
+                "id": "interactive",
+                "label": "Édition interactive dans la plateforme",
+                "description": "Lecture web confortable, 4 simulateurs interactifs, étapes progressives et corrigés masquables.",
+            },
+        ],
     }
 }
 
-LIMITED_PREVIEW_DATA: dict[str, Any] = {
-    "slug": DEFAULT_BOOK_SLUG,
-    "title": "La statistique appliquée à l’entreprise",
-    "author": "KORYXA",
-    "cover_url": "/assets/books/statistique-entreprise-cover.png",
-    "toc_parts": [
-        {
-            "part": "PARTIE I : COMPRENDRE LES DONNÉES",
-            "chapters": [
-                "Chapitre 1 : À quoi sert la statistique dans une entreprise ?",
-                "Chapitre 2 : Quelles informations peut-on étudier ?",
-                "Chapitre 3 : Comment recueillir des données fiables ?",
-                "Chapitre 4 : Comment ranger et présenter les données ?",
-            ],
-        },
-        {
-            "part": "PARTIE II : COMPRENDRE LES CHIFFRES",
-            "chapters": [
-                "Chapitre 5 : Les proportions et les pourcentages",
-                "Chapitre 6 : La moyenne, la médiane et la valeur la plus fréquente",
-                "Chapitre 7 : Pourquoi les chiffres sont-ils parfois très différents ?",
-                "Chapitre 8 : Comment comparer des groupes et suivre une évolution ?",
-            ],
-        },
-        {
-            "part": "PARTIE III : COMPRENDRE LE HASARD",
-            "chapters": [
-                "Chapitre 9 : Les probabilités : quelles chances qu’un événement arrive ?",
-                "Chapitre 10 : Les lois de probabilité : comprendre les situations qui se répètent",
-                "Chapitre 11 : Étudier une partie des clients pour mieux connaître l’ensemble",
-                "Chapitre 12 : Donner une estimation et montrer sa marge d’incertitude",
-            ],
-        },
-        {
-            "part": "PARTIE IV : RÉPONDRE À DES QUESTIONS",
-            "chapters": [
-                "Chapitre 13 : Une différence est-elle due au hasard ?",
-                "Chapitre 14 : Comment comparer plusieurs groupes ?",
-                "Chapitre 15 : Deux choses évoluent-elles ensemble ?",
-                "Chapitre 16 : Comment estimer une valeur à partir d’une autre ?",
-            ],
-        },
-        {
-            "part": "PARTIE V : APPLIQUER EN ENTREPRISE",
-            "chapters": [
-                "Chapitre 17 : Comprendre les ventes au fil du temps et faire des prévisions",
-                "Chapitre 18 : Étudier les clients et leurs réponses à une enquête",
-                "Chapitre 19 : Surveiller la qualité et repérer les résultats inhabituels",
-                "Chapitre 20 : Une étude complète d’entreprise, expliquée pas à pas",
-            ],
-        },
-    ],
-    "excerpt": {
-        "heading": "Extrait — Avant-propos & Chapitre 1",
-        "paragraphs": [
-            "Beaucoup d’étudiants et de professionnels connaissent des formules de statistique sans toujours savoir à quoi elles servent dans la réalité. Ce livre part des situations concrètes de l’entreprise : ventes, retards de livraison, satisfaction client, stocks et qualité.",
-            "Chapitre 1 — À quoi sert la statistique dans une entreprise ? Chaque jour, une entreprise produit des chiffres : nombre d’articles vendus, délais de livraison, taux de retour, montants de commandes. Pris un par un, ces chiffres se ressemblent ou se contredisent. La statistique permet de les organiser, de les résumer fidèlement et d’en tirer des décisions mesurées.",
-            "Exemple du Chapitre 1 (Boutique d’Amina) : sur une semaine, Amina vend 80 cahiers, 120 stylos et 10 sacs. La statistique descriptive aide à visualiser immédiatement la part de chaque famille d’articles et à préparer le réapprovisionnement sans se fier à une simple impression.",
+LIMITED_PREVIEWS_BY_SLUG: dict[str, dict[str, Any]] = {
+    DEFAULT_BOOK_SLUG: {
+        "slug": DEFAULT_BOOK_SLUG,
+        "title": "La statistique appliquée à l’entreprise",
+        "author": "KORYXA",
+        "cover_url": "/assets/books/statistique-entreprise-cover.png",
+        "toc_parts": [
+            {
+                "part": "PARTIE I : COMPRENDRE LES DONNÉES",
+                "chapters": [
+                    "Chapitre 1 : À quoi sert la statistique dans une entreprise ?",
+                    "Chapitre 2 : Quelles informations peut-on étudier ?",
+                    "Chapitre 3 : Comment recueillir des données fiables ?",
+                    "Chapitre 4 : Comment ranger et présenter les données ?",
+                ],
+            },
+            {
+                "part": "PARTIE II : COMPRENDRE LES CHIFFRES",
+                "chapters": [
+                    "Chapitre 5 : Les proportions et les pourcentages",
+                    "Chapitre 6 : La moyenne, la médiane et la valeur la plus fréquente",
+                    "Chapitre 7 : Pourquoi les chiffres sont-ils parfois très différents ?",
+                    "Chapitre 8 : Comment comparer des groupes et suivre une évolution ?",
+                ],
+            },
+            {
+                "part": "PARTIE III : COMPRENDRE LE HASARD",
+                "chapters": [
+                    "Chapitre 9 : Les probabilités : quelles chances qu’un événement arrive ?",
+                    "Chapitre 10 : Les lois de probabilité : comprendre les situations qui se répètent",
+                    "Chapitre 11 : Étudier une partie des clients pour mieux connaître l’ensemble",
+                    "Chapitre 12 : Donner une estimation et montrer sa marge d’incertitude",
+                ],
+            },
+            {
+                "part": "PARTIE IV : RÉPONDRE À DES QUESTIONS",
+                "chapters": [
+                    "Chapitre 13 : Une différence est-elle due au hasard ?",
+                    "Chapitre 14 : Comment comparer plusieurs groupes ?",
+                    "Chapitre 15 : Deux choses évoluent-elles ensemble ?",
+                    "Chapitre 16 : Comment estimer une valeur à partir d’une autre ?",
+                ],
+            },
+            {
+                "part": "PARTIE V : APPLIQUER EN ENTREPRISE",
+                "chapters": [
+                    "Chapitre 17 : Comprendre les ventes au fil du temps et faire des prévisions",
+                    "Chapitre 18 : Étudier les clients et leurs réponses à une enquête",
+                    "Chapitre 19 : Surveiller la qualité et repérer les résultats inhabituels",
+                    "Chapitre 20 : Une étude complète d’entreprise, expliquée pas à pas",
+                ],
+            },
         ],
-        "notice": "Aperçu limité avant achat. L’achat débloque le livre complet (80 pages PDF téléchargeable + édition interactive avec simulateurs, graphiques et corrigés).",
-    },
+        "excerpt": {
+            "heading": "Extrait — Avant-propos & Chapitre 1",
+            "paragraphs": [
+                "Beaucoup d’étudiants et de professionnels connaissent des formules de statistique sans toujours savoir à quoi elles servent dans la réalité. Ce livre part des situations concrètes de l’entreprise : ventes, retards de livraison, satisfaction client, stocks et qualité.",
+                "Chapitre 1 — À quoi sert la statistique dans une entreprise ? Chaque jour, une entreprise produit des chiffres : nombre d’articles vendus, délais de livraison, taux de retour, montants de commandes. Pris un par un, ces chiffres se ressemblent ou se contredisent. La statistique permet de les organiser, de les résumer fidèlement et d’en tirer des décisions mesurées.",
+                "Exemple du Chapitre 1 (Boutique d’Amina) : sur une semaine, Amina vend 80 cahiers, 120 stylos et 10 sacs. La statistique descriptive aide à visualiser immédiatement la part de chaque famille d’articles et à préparer le réapprovisionnement sans se fier à une simple impression.",
+            ],
+            "notice": "Aperçu limité avant achat. L’achat débloque le livre complet (80 pages PDF téléchargeable + édition interactive avec simulateurs, graphiques et corrigés).",
+        },
+    }
 }
+
+LIMITED_PREVIEW_DATA: dict[str, Any] = LIMITED_PREVIEWS_BY_SLUG[DEFAULT_BOOK_SLUG]
 
 
 def _local_db_path() -> Path:
@@ -204,20 +223,31 @@ def _use_supabase_books() -> bool:
     return True
 
 
+def _merge_product_meta(row: dict[str, Any]) -> dict[str, Any]:
+    slug = str(row.get("slug") or "")
+    meta = DEFAULT_PRODUCTS.get(slug, {})
+    merged = dict(row)
+    merged.setdefault("pdf_filename", meta.get("pdf_filename"))
+    merged.setdefault("interactive_filename", meta.get("interactive_filename"))
+    merged.setdefault("pages_count", meta.get("pages_count", 80))
+    merged.setdefault("chapters_count", meta.get("chapters_count", 12))
+    merged.setdefault("parts_count", meta.get("parts_count", 3))
+    merged.setdefault("category", meta.get("category", "Éditions KORYXA"))
+    merged.setdefault("badge", meta.get("badge", "PDF téléchargeable"))
+    if "announcement" not in merged and meta.get("announcement"):
+        merged["announcement"] = meta["announcement"]
+    if "formats" not in merged and meta.get("formats"):
+        merged["formats"] = meta["formats"]
+    return merged
+
+
 def _get_product_row(slug: str) -> dict[str, Any]:
     if _use_supabase_books():
         try:
             db = get_service_supabase()
             res = db.table("digital_products").select("*").eq("slug", slug).limit(1).execute()
             if res.data:
-                row = dict(res.data[0])
-                meta = DEFAULT_PRODUCTS.get(slug, {})
-                row.setdefault("pdf_filename", meta.get("pdf_filename"))
-                row.setdefault("interactive_filename", meta.get("interactive_filename"))
-                row.setdefault("pages_count", meta.get("pages_count", 80))
-                row.setdefault("chapters_count", meta.get("chapters_count", 20))
-                row.setdefault("parts_count", meta.get("parts_count", 5))
-                return row
+                return _merge_product_meta(dict(res.data[0]))
         except Exception:
             pass
 
@@ -227,17 +257,33 @@ def _get_product_row(slug: str) -> dict[str, Any]:
         if row:
             d = dict(row)
             d["is_active"] = bool(d.get("is_active", 1))
-            meta = DEFAULT_PRODUCTS.get(slug, {})
-            d["pdf_filename"] = meta.get("pdf_filename")
-            d["interactive_filename"] = meta.get("interactive_filename")
-            d["pages_count"] = meta.get("pages_count", 80)
-            d["chapters_count"] = meta.get("chapters_count", 20)
-            d["parts_count"] = meta.get("parts_count", 5)
-            return d
+            return _merge_product_meta(d)
     finally:
         conn.close()
 
+    if slug in DEFAULT_PRODUCTS:
+        return dict(DEFAULT_PRODUCTS[slug])
+
     raise HTTPException(status_code=404, detail=f"Livre introuvable : {slug}")
+
+
+def _list_all_product_slugs() -> list[str]:
+    slugs: list[str] = list(DEFAULT_PRODUCTS.keys())
+    if _use_supabase_books():
+        try:
+            db = get_service_supabase()
+            res = db.table("digital_products").select("slug,is_active").execute()
+            for row in res.data or []:
+                s = str(row.get("slug") or "").strip()
+                if s and row.get("is_active", True) and s not in slugs:
+                    slugs.append(s)
+        except Exception:
+            pass
+    return slugs
+
+
+def _format_fcfa(amount: int) -> str:
+    return f"{int(amount):,}".replace(",", " ")
 
 
 def compute_book_pricing(product: dict[str, Any], now: datetime | None = None) -> dict[str, Any]:
@@ -250,6 +296,11 @@ def compute_book_pricing(product: dict[str, Any], now: datetime | None = None) -
     is_launch = launch_start <= current_dt <= launch_end
     current_price = launch_price if is_launch else regular_price
     pricing_tier = "launch" if is_launch else "regular"
+    default_announcement = (
+        f"Prix de lancement : {_format_fcfa(launch_price)} FCFA. Tarif normal : {_format_fcfa(regular_price)} FCFA."
+        if is_launch and launch_price < regular_price
+        else f"Tarif officiel : {_format_fcfa(current_price)} FCFA."
+    )
 
     return {
         "current_price": current_price,
@@ -260,42 +311,78 @@ def compute_book_pricing(product: dict[str, Any], now: datetime | None = None) -
         "pricing_tier": pricing_tier,
         "launch_starts_at": launch_start.isoformat(),
         "launch_ends_at": launch_end.isoformat(),
-        "announcement": "Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA.",
+        "announcement": product.get("announcement") or default_announcement,
     }
 
 
 def get_book_catalog_item(slug: str, now: datetime | None = None) -> dict[str, Any]:
     product = _get_product_row(slug)
     pricing = compute_book_pricing(product, now=now)
+    pages_count = int(product.get("pages_count", 80))
+    chapters_count = int(product.get("chapters_count", 12))
+    has_interactive = bool(product.get("interactive_filename"))
+    default_formats = [
+        {
+            "id": "pdf",
+            "label": "PDF téléchargeable",
+            "description": f"{pages_count} pages mises en page, {chapters_count} chapitres, applications pratiques et corrigés.",
+        }
+    ]
+    if has_interactive:
+        default_formats.append(
+            {
+                "id": "interactive",
+                "label": "Édition interactive dans la plateforme",
+                "description": "Lecture web confortable directement dans votre espace KORYXA.",
+            }
+        )
     return {
         "slug": product["slug"],
         "title": product["title"],
         "author": product["author"],
         "short_description": product["short_description"],
         "cover_url": product["cover_url"],
-        "pages_count": product.get("pages_count", 80),
-        "chapters_count": product.get("chapters_count", 20),
-        "parts_count": product.get("parts_count", 5),
-        "formats": [
-            {
-                "id": "pdf",
-                "label": "PDF téléchargeable",
-                "description": "80 pages mises en page, 20 chapitres, graphiques vectoriels, exercices et corrigés.",
-            },
-            {
-                "id": "interactive",
-                "label": "Édition interactive dans la plateforme",
-                "description": "Lecture web confortable, 4 simulateurs interactifs, étapes progressives et corrigés masquables.",
-            },
-        ],
+        "category": product.get("category", "Éditions KORYXA"),
+        "badge": product.get("badge", "PDF + Édition interactive" if has_interactive else "PDF téléchargeable"),
+        "has_interactive": has_interactive,
+        "pages_count": pages_count,
+        "chapters_count": chapters_count,
+        "parts_count": int(product.get("parts_count", 3)),
+        "formats": product.get("formats") or default_formats,
         "pricing": pricing,
     }
 
 
+def list_books_catalog(now: datetime | None = None) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for slug in _list_all_product_slugs():
+        try:
+            product = _get_product_row(slug)
+            if not product.get("is_active", True):
+                continue
+            items.append(get_book_catalog_item(slug, now=now))
+        except Exception:
+            continue
+    return items
+
+
 def get_book_preview(slug: str) -> dict[str, Any]:
-    if slug != LIMITED_PREVIEW_DATA.get("slug"):
-        raise HTTPException(status_code=404, detail=f"Aperçu introuvable : {slug}")
-    return LIMITED_PREVIEW_DATA
+    preview = LIMITED_PREVIEWS_BY_SLUG.get(slug)
+    if preview:
+        return preview
+    product = _get_product_row(slug)
+    return {
+        "slug": product["slug"],
+        "title": product["title"],
+        "author": product["author"],
+        "cover_url": product["cover_url"],
+        "toc_parts": [],
+        "excerpt": {
+            "heading": "Présentation de l’ouvrage",
+            "paragraphs": [product["short_description"]],
+            "notice": "L’achat débloque immédiatement l’ouvrage complet dans votre espace KORYXA.",
+        },
+    }
 
 
 def create_or_get_book_order(
@@ -791,7 +878,7 @@ def list_user_books(
     email: str | None = None,
 ) -> list[dict[str, Any]]:
     books: list[dict[str, Any]] = []
-    for slug in DEFAULT_PRODUCTS.keys():
+    for slug in _list_all_product_slugs():
         if has_book_access(slug, identity_user_id=identity_user_id, email=email):
             item = get_book_catalog_item(slug)
             books.append(
@@ -803,6 +890,7 @@ def list_user_books(
                     "cover_url": item["cover_url"],
                     "pages_count": item["pages_count"],
                     "chapters_count": item["chapters_count"],
+                    "has_interactive": item.get("has_interactive", True),
                 }
             )
     return books

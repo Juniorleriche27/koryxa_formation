@@ -15,6 +15,7 @@ import {
   trackViewContent,
   type CookieConsentState,
 } from "@/lib/tracking";
+import { getFallbackBookBySlug } from "@/lib/booksCatalog";
 
 const COURSE_TRACKING_META: Record<string, { title: string; price: number }> = {
   "excel-data-analyst": { title: "Excel Data Analyst", price: 5000 },
@@ -75,18 +76,27 @@ function RouteTrackingObserver({ consent }: { consent: CookieConsentState | null
       return;
     }
 
-    // 2. Livres numériques (/livres/<slug>)
+    // 2. Librairie (/livres) & Livres numériques (/livres/<slug>)
+    if (pathname === "/livres") {
+      trackViewContent({
+        contentName: "Librairie KORYXA — Catalogue des livres",
+        contentId: "librairie-koryxa",
+        contentCategory: "Librairie KORYXA",
+        value: 2000,
+        currency: "XOF",
+      });
+      return;
+    }
+
     if (pathname.startsWith("/livres/") && pathname.length > "/livres/".length) {
       const slug = pathname.replace("/livres/", "").split("/")[0];
       if (slug) {
+        const fallbackBook = getFallbackBookBySlug(slug);
         trackViewContent({
-          contentName:
-            slug === "statistique-appliquee-entreprise"
-              ? "La statistique appliquée à l’entreprise"
-              : slug,
+          contentName: fallbackBook?.title || slug,
           contentId: slug,
           contentCategory: "Livre KORYXA",
-          value: 2000,
+          value: fallbackBook?.pricing.current_price ?? 2000,
           currency: "XOF",
         });
       }

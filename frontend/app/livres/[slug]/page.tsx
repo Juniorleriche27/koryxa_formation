@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,52 +14,16 @@ import {
   Download,
   Eye,
   FileText,
+  GraduationCap,
+  Loader2,
   MonitorPlay,
   ShieldCheck,
 } from "lucide-react";
 import { booksAPI, type BookCatalogItem, type BookPreviewData } from "@/lib/api";
+import { getBookRelatedCourse, getFallbackBookBySlug } from "@/lib/booksCatalog";
 import { formatUsd } from "@/lib/pricing";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
 import Footer from "@/components/layout/Footer";
-
-const BOOK_SLUG = "statistique-appliquee-entreprise";
-
-const FALLBACK_BOOK: BookCatalogItem = {
-  slug: BOOK_SLUG,
-  title: "La statistique appliquée à l’entreprise",
-  author: "KORYXA",
-  short_description:
-    "20 chapitres expliqués simplement, des applications concrètes et des exercices corrigés pour comprendre et utiliser la statistique dans l’entreprise.",
-  cover_url: "/assets/books/statistique-entreprise-cover.png",
-  pages_count: 80,
-  chapters_count: 20,
-  parts_count: 5,
-  formats: [
-    {
-      id: "pdf",
-      label: "PDF téléchargeable",
-      description:
-        "80 pages mises en page, 20 chapitres, graphiques vectoriels, exercices et corrigés.",
-    },
-    {
-      id: "interactive",
-      label: "Édition interactive dans la plateforme",
-      description:
-        "Lecture web confortable, 4 simulateurs interactifs, étapes progressives et corrigés masquables.",
-    },
-  ],
-  pricing: {
-    current_price: 2000,
-    launch_price: 2000,
-    regular_price: 7500,
-    currency: "XOF",
-    is_launch_active: true,
-    pricing_tier: "launch",
-    launch_starts_at: "2026-12-24T00:00:00+00:00",
-    launch_ends_at: "2027-01-07T23:59:59+00:00",
-    announcement: "Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA.",
-  },
-};
 
 function formatDateFr(iso: string) {
   try {
@@ -72,36 +37,91 @@ function formatDateFr(iso: string) {
   }
 }
 
-export default function BookProductPage() {
-  const [book, setBook] = useState<BookCatalogItem>(FALLBACK_BOOK);
+export default function DynamicBookProductPage() {
+  const params = useParams<{ slug: string }>();
+  const slug = decodeURIComponent(params?.slug || "");
+  const fallback = getFallbackBookBySlug(slug);
+
+  const [book, setBook] = useState<BookCatalogItem | null>(fallback || null);
+  const [loading, setLoading] = useState(!fallback);
+  const [notFound, setNotFound] = useState(false);
   const [preview, setPreview] = useState<BookPreviewData | null>(null);
   const [hasAccess, setHasAccess] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
 
   useEffect(() => {
+    if (!slug) return;
+    let active = true;
+
     booksAPI
-      .getBook(BOOK_SLUG)
+      .getBook(slug)
       .then(({ data }) => {
-        if (data?.slug) setBook(data);
+        if (!active) return;
+        if (data?.slug) {
+          setBook(data);
+          setNotFound(false);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        if (!fallback) setNotFound(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    booksAPI
+      .getPreview(slug)
+      .then(({ data }) => {
+        if (active && data?.slug) setPreview(data);
       })
       .catch(() => undefined);
 
     booksAPI
-      .getPreview(BOOK_SLUG)
+      .getAccess(slug)
       .then(({ data }) => {
-        if (data?.slug) setPreview(data);
+        if (active) setHasAccess(Boolean(data?.has_access));
       })
       .catch(() => undefined);
 
-    booksAPI
-      .getAccess(BOOK_SLUG)
-      .then(({ data }) => {
-        setHasAccess(Boolean(data?.has_access));
-      })
-      .catch(() => undefined);
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [slug, fallback]);
+
+  if (loading && !book) {
+    return (
+      <div className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-6">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-xs text-sm font-bold text-[#0B2545]">
+          <Loader2 size={18} className="animate-spin text-[#00A86B]" />
+          Chargement de l&apos;ouvrage...
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !book) {
+    return (
+      <div className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-7 text-center shadow-sm">
+          <h1 className="text-2xl font-bold text-[#0B2545]">Livre introuvable</h1>
+          <p className="mt-2 text-sm text-slate-600">
+            Cet ouvrage n&apos;est pas encore publié ou son lien a changé.
+          </p>
+          <Link
+            href="/livres"
+            className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-5 text-sm font-bold text-white hover:bg-[#008B58] transition"
+          >
+            <ArrowLeft size={15} /> Voir la Librairie KORYXA
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const pricing = book.pricing;
+  const hasInteractive = book.has_interactive !== false;
+  const relatedCourse = getBookRelatedCourse(book.slug);
 
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-[#0B2545] flex flex-col antialiased">
@@ -110,17 +130,17 @@ export default function BookProductPage() {
         <div className="kx-container flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
-              href="/"
+              href="/livres"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-[#00A86B] hover:text-[#008B58]"
             >
-              <ArrowLeft size={14} /> Catalogue
+              <ArrowLeft size={14} /> Librairie
             </Link>
             <div className="hidden sm:flex flex-col">
               <span className="text-base font-black tracking-tight text-[#0B2545] leading-none">
                 KORYXA
               </span>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#008B58] leading-tight">
-                Éditions & Ouvrages
+                Éditions &amp; Ouvrages
               </span>
             </div>
           </div>
@@ -138,7 +158,7 @@ export default function BookProductPage() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="flex-1 pb-24 md:pb-8">
         {/* Hero Produit Livre */}
         <section className="border-b border-slate-200/80 bg-white py-10 sm:py-14">
           <div className="kx-container">
@@ -158,7 +178,7 @@ export default function BookProductPage() {
               <div className="lg:col-span-7 flex flex-col gap-5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2545] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-                    <BookOpen size={13} /> Ouvrage numérique · PDF + Édition interactive
+                    <BookOpen size={13} /> Ouvrage numérique · {book.badge || "PDF téléchargeable"}
                   </span>
                   <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-[#008B58]">
                     {book.chapters_count} chapitres · {book.parts_count} parties · {book.pages_count} pages
@@ -178,31 +198,24 @@ export default function BookProductPage() {
                   {book.short_description}
                 </p>
 
-                {/* Deux formats inclus */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4">
-                    <div className="flex items-center gap-2.5 text-[#0B2545] font-bold text-sm">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#008B58] shadow-xs">
-                        <FileText size={16} />
-                      </span>
-                      PDF téléchargeable
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                      {book.formats[0]?.description}
-                    </p>
+                {/* Formats inclus */}
+                {book.formats && book.formats.length > 0 && (
+                  <div className={`grid grid-cols-1 ${book.formats.length > 1 ? "sm:grid-cols-2" : ""} gap-3.5`}>
+                    {book.formats.map((fmt) => (
+                      <div key={fmt.id} className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4">
+                        <div className="flex items-center gap-2.5 text-[#0B2545] font-bold text-sm">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#008B58] shadow-xs">
+                            {fmt.id === "interactive" ? <MonitorPlay size={16} /> : <FileText size={16} />}
+                          </span>
+                          {fmt.label}
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                          {fmt.description}
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                  <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4">
-                    <div className="flex items-center gap-2.5 text-[#0B2545] font-bold text-sm">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#008B58] shadow-xs">
-                        <MonitorPlay size={16} />
-                      </span>
-                      Édition interactive dans la plateforme
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                      {book.formats[1]?.description}
-                    </p>
-                  </div>
-                </div>
+                )}
 
                 {/* Bloc Prix & Action */}
                 <div className="rounded-2xl border-2 border-[#00A86B]/30 bg-emerald-50/40 p-5 sm:p-6">
@@ -214,7 +227,7 @@ export default function BookProductPage() {
                     <span className="text-3xl sm:text-4xl font-black text-[#0B2545]">
                       {pricing.current_price.toLocaleString("fr-FR")} FCFA
                     </span>
-                    {pricing.is_launch_active && (
+                    {pricing.is_launch_active && pricing.regular_price > pricing.current_price && (
                       <span className="text-lg font-bold text-slate-400 line-through">
                         {pricing.regular_price.toLocaleString("fr-FR")} FCFA
                       </span>
@@ -228,7 +241,7 @@ export default function BookProductPage() {
                     <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
                       <Calendar size={13} className="text-[#008B58]" />
                       Offre de lancement valable du {formatDateFr(pricing.launch_starts_at)} au{" "}
-                      {formatDateFr(pricing.launch_ends_at)} (les 2 formats inclus).
+                      {formatDateFr(pricing.launch_ends_at)}.
                     </p>
                   )}
 
@@ -238,14 +251,16 @@ export default function BookProductPage() {
                         <CheckCircle2 size={16} /> Livre débloqué dans votre espace KORYXA
                       </div>
                       <div className="flex flex-wrap gap-3">
-                        <Link
-                          href={`/livres/${BOOK_SLUG}/lire`}
-                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#008B58]"
-                        >
-                          <BookOpen size={16} /> Ouvrir l’édition interactive
-                        </Link>
+                        {hasInteractive && (
+                          <Link
+                            href={`/livres/${encodeURIComponent(book.slug)}/lire`}
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#008B58]"
+                          >
+                            <BookOpen size={16} /> Ouvrir l’édition interactive
+                          </Link>
+                        )}
                         <a
-                          href={`/api/books/${BOOK_SLUG}/pdf`}
+                          href={`/api/books/${encodeURIComponent(book.slug)}/pdf`}
                           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-[#0B2545] shadow-xs transition hover:border-[#00A86B] hover:text-[#008B58]"
                         >
                           <Download size={16} /> Télécharger le PDF
@@ -255,7 +270,7 @@ export default function BookProductPage() {
                   ) : (
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                       <Link
-                        href={`/checkout?book=${encodeURIComponent(BOOK_SLUG)}`}
+                        href={`/checkout?book=${encodeURIComponent(book.slug)}`}
                         className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#008B58]"
                       >
                         <span>
@@ -274,7 +289,7 @@ export default function BookProductPage() {
 
                   <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-semibold text-slate-500">
                     <span className="inline-flex items-center gap-1">
-                      <ShieldCheck size={13} className="text-[#008B58]" /> Paiement Mobile Money & CB sécurisé
+                      <ShieldCheck size={13} className="text-[#008B58]" /> Paiement Mobile Money &amp; CB sécurisé
                     </span>
                     <span>Accès immédiat dans « Mon Espace » après validation</span>
                   </div>
@@ -285,7 +300,7 @@ export default function BookProductPage() {
         </section>
 
         {/* Aperçu limité avant achat */}
-        <section id="apercu-gratuit" className="kx-container py-10 sm:py-14">
+        <section id="apercu-gratuit" className="kx-container py-10 sm:py-14 space-y-6">
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
               <div>
@@ -293,7 +308,7 @@ export default function BookProductPage() {
                   Aperçu limité avant achat
                 </p>
                 <h2 className="mt-1 text-2xl font-bold text-[#0B2545]">
-                  Sommaire complet et extrait du Chapitre 1
+                  Sommaire et extrait de l’ouvrage
                 </h2>
               </div>
               <button
@@ -316,57 +331,82 @@ export default function BookProductPage() {
             {previewOpen && (
               <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
                 {/* Extrait */}
-                <div className="lg:col-span-6 space-y-4">
+                <div className={preview?.toc_parts?.length ? "lg:col-span-6 space-y-4" : "lg:col-span-12 space-y-4"}>
                   <div className="rounded-2xl border border-slate-200/80 bg-[#FAF8F4] p-5 sm:p-6">
                     <h3 className="text-lg font-bold text-[#0B2545]">
-                      {preview?.excerpt.heading || "Extrait — Avant-propos & Chapitre 1"}
+                      {preview?.excerpt.heading || "Extrait — Avant-propos"}
                     </h3>
                     <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700">
-                      {(
-                        preview?.excerpt.paragraphs || [
-                          "Beaucoup d’étudiants et de professionnels connaissent des formules de statistique sans toujours savoir à quoi elles servent dans la réalité. Ce livre part des situations concrètes de l’entreprise : ventes, retards de livraison, satisfaction client, stocks et qualité.",
-                          "Chapitre 1 — À quoi sert la statistique dans une entreprise ? Chaque jour, une entreprise produit des chiffres : nombre d’articles vendus, délais de livraison, taux de retour, montants de commandes. La statistique permet de les organiser, de les résumer fidèlement et d’en tirer des décisions mesurées.",
-                        ]
-                      ).map((p, idx) => (
+                      {(preview?.excerpt.paragraphs || [book.short_description]).map((p, idx) => (
                         <p key={idx}>{p}</p>
                       ))}
                     </div>
                     <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs font-semibold text-[#008B58]">
                       {preview?.excerpt.notice ||
-                        "Aperçu limité avant achat. L’achat débloque le livre complet (PDF téléchargeable + édition interactive)."}
+                        "Aperçu limité avant achat. L’achat débloque immédiatement l’ouvrage complet dans votre espace KORYXA."}
                     </div>
                   </div>
                 </div>
 
-                {/* Sommaire 5 parties / 20 chapitres */}
-                <div className="lg:col-span-6 space-y-4">
-                  <h3 className="text-lg font-bold text-[#0B2545]">
-                    Plan de l’ouvrage (5 parties · 20 chapitres + Glossaire & 3 Annexes)
-                  </h3>
-                  <div className="space-y-3">
-                    {(preview?.toc_parts || []).map((part) => (
-                      <div
-                        key={part.part}
-                        className="rounded-xl border border-slate-200/80 bg-[#F4F7FA] p-4"
-                      >
-                        <p className="text-xs font-extrabold uppercase tracking-wider text-[#008B58]">
-                          {part.part}
-                        </p>
-                        <ul className="mt-2 space-y-1 text-xs text-slate-700">
-                          {part.chapters.map((ch) => (
-                            <li key={ch} className="flex items-start gap-2">
-                              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B2545]" />
-                              <span>{ch}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
+                {/* Sommaire */}
+                {preview?.toc_parts && preview.toc_parts.length > 0 && (
+                  <div className="lg:col-span-6 space-y-4">
+                    <h3 className="text-lg font-bold text-[#0B2545]">
+                      Plan de l’ouvrage ({book.parts_count} parties · {book.chapters_count} chapitres)
+                    </h3>
+                    <div className="space-y-3">
+                      {preview.toc_parts.map((part) => (
+                        <div
+                          key={part.part}
+                          className="rounded-xl border border-slate-200/80 bg-[#F4F7FA] p-4"
+                        >
+                          <p className="text-xs font-extrabold uppercase tracking-wider text-[#008B58]">
+                            {part.part}
+                          </p>
+                          <ul className="mt-2 space-y-1 text-xs text-slate-700">
+                            {part.chapters.map((ch) => (
+                              <li key={ch} className="flex items-start gap-2">
+                                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B2545]" />
+                                <span>{ch}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>
+
+          {/* Passerelle naturelle vers la formation associée (montée en gamme) */}
+          {relatedCourse && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#00a86b] text-white">
+                  <GraduationCap size={20} />
+                </span>
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#008b58]">
+                    Aller plus loin avec la pratique
+                  </p>
+                  <h3 className="mt-0.5 text-base font-extrabold text-[#0B2545]">
+                    Formation associée : {relatedCourse.title}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Mettez en pratique chaque concept avec des projets guidés, un labo interactif et une certification officielle ({relatedCourse.price}).
+                  </p>
+                </div>
+              </div>
+              <Link
+                href={relatedCourse.href}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#0B2545] px-5 text-xs font-bold text-white hover:bg-[#00a86b] transition whitespace-nowrap"
+              >
+                Voir la formation <ArrowRight size={14} />
+              </Link>
+            </div>
+          )}
         </section>
       </main>
 

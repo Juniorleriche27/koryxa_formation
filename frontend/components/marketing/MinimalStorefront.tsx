@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { commerceAPI } from "@/lib/api";
+import { booksAPI, commerceAPI, type BookCatalogItem } from "@/lib/api";
+import { BOOKS_FALLBACK_CATALOG } from "@/lib/booksCatalog";
+import { formatUsd } from "@/lib/pricing";
 import { openCookiePreferences, trackViewContent } from "@/lib/tracking";
 import {
   ArrowRight,
@@ -15,6 +17,8 @@ import {
   Code2,
   Cpu,
   Database,
+  Download,
+  FileText,
   Flame,
   GraduationCap,
   Layers3,
@@ -307,12 +311,24 @@ const COURSE_GRADIENTS: Record<string, string> = {
   "ai-automation": "from-slate-800 to-teal-700",
 };
 
+type StorefrontTab = "courses" | "packs" | "books" | "challenges";
+
 export default function MinimalStorefront() {
-  const [activeTab, setActiveTab] = useState<"courses" | "packs">("courses");
+  const [activeTab, setActiveTab] = useState<StorefrontTab>("courses");
   const [selectedCategory, setSelectedCategory] = useState<"Toutes" | CourseItem["category"]>("Toutes");
   const [activeCourseSlugs, setActiveCourseSlugs] = useState<string[]>([]);
+  const [books, setBooks] = useState<BookCatalogItem[]>(BOOKS_FALLBACK_CATALOG);
+  const [ownedBookSlugs, setOwnedBookSlugs] = useState<string[]>([]);
 
   useEffect(() => {
+    // Ouvrir directement l'onglet demandé via ?tab=packs|livres|challenges
+    if (typeof window !== "undefined") {
+      const tabParam = new URLSearchParams(window.location.search).get("tab")?.toLowerCase();
+      if (tabParam === "packs") setActiveTab("packs");
+      else if (tabParam === "livres" || tabParam === "books") setActiveTab("books");
+      else if (tabParam === "challenges" || tabParam === "projets") setActiveTab("challenges");
+    }
+
     commerceAPI
       .listMyActiveCourseSlugs()
       .then((res) => {
@@ -320,7 +336,61 @@ export default function MinimalStorefront() {
         if (Array.isArray(slugs)) setActiveCourseSlugs(slugs);
       })
       .catch(() => undefined);
+
+    booksAPI
+      .listBooks()
+      .then(({ data }) => {
+        if (Array.isArray(data?.books) && data.books.length > 0) {
+          setBooks(data.books);
+        }
+      })
+      .catch(() => undefined);
+
+    booksAPI
+      .getMyLibrary()
+      .then(({ data }) => {
+        if (Array.isArray(data?.books)) {
+          setOwnedBookSlugs(data.books.map((b) => b.slug));
+        }
+      })
+      .catch(() => undefined);
   }, []);
+
+  const switchTab = (next: StorefrontTab) => {
+    setActiveTab(next);
+    if (next === "packs") {
+      trackViewContent({
+        contentName: "Packs Carrière KORYXA (-50%)",
+        contentId: "packs-carriere-koryxa",
+        contentCategory: "Pack KORYXA",
+        value: 15000,
+        currency: "XOF",
+      });
+    } else if (next === "books") {
+      trackViewContent({
+        contentName: "Librairie KORYXA — Livres numériques",
+        contentId: "librairie-koryxa",
+        contentCategory: "Librairie KORYXA",
+        value: books[0]?.pricing.current_price ?? 2000,
+        currency: "XOF",
+      });
+    } else if (next === "challenges") {
+      trackViewContent({
+        contentName: "Challenges & Projets pratiques KORYXA",
+        contentId: "challenges-projets-koryxa",
+        contentCategory: "Challenge KORYXA",
+        value: 5000,
+        currency: "XOF",
+      });
+    }
+  };
+
+  const tabHeading: Record<StorefrontTab, string> = {
+    courses: "Formations Data & IA",
+    packs: "Packs Carrière -50%",
+    books: "Librairie KORYXA",
+    challenges: "Challenges & Projets IA",
+  };
 
   const filteredCourses =
     selectedCategory === "Toutes"
@@ -377,38 +447,47 @@ export default function MinimalStorefront() {
 
       {/* 2. Main Storefront Container */}
       <main className="flex-1 px-3.5 py-4 sm:px-6 sm:py-6 lg:py-8 max-w-7xl mx-auto w-full pb-24 md:pb-10 space-y-5">
-        {/* Compact Top Title + Mode Switch (Formations vs Packs) */}
-        <div className="flex items-center justify-between gap-3">
+        {/* Compact Top Title + 4 Offer Tabs (Formations / Packs / Livres / Challenges) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h1 className="text-xl sm:text-3xl font-black text-[#0B2545] tracking-tight leading-tight">
-            {activeTab === "courses" ? "Formations Data & IA" : "Packs Carrière -50%"}
+            {tabHeading[activeTab]}
           </h1>
-          <div className="inline-flex rounded-full bg-white p-1 shadow-[0_2px_10px_rgba(11,37,69,0.06)] border border-slate-200/70 shrink-0">
+          <div className="flex items-center gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-[0_2px_10px_rgba(11,37,69,0.06)] border border-slate-200/70 max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
-              onClick={() => setActiveTab("courses")}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+              onClick={() => switchTab("courses")}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
                 activeTab === "courses" ? "bg-[#0B2545] text-white" : "text-slate-600 hover:text-[#0B2545]"
               }`}
             >
-              Cours ({COURSES.length})
+              Formations ({COURSES.length})
             </button>
             <button
               type="button"
-              onClick={() => {
-                setActiveTab("packs");
-                trackViewContent({
-                  contentName: "Packs Carrière KORYXA (-50%)",
-                  contentId: "packs-carriere-koryxa",
-                  contentCategory: "Pack KORYXA",
-                  value: 15000,
-                  currency: "XOF",
-                });
-              }}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
+              onClick={() => switchTab("packs")}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
                 activeTab === "packs" ? "bg-[#00a86b] text-white" : "text-slate-600 hover:text-[#008b58]"
               }`}
             >
-              Packs -50%
+              Packs -50% ({PACKS.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => switchTab("books")}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
+                activeTab === "books" ? "bg-[#0B2545] text-white" : "text-slate-600 hover:text-[#0B2545]"
+              }`}
+            >
+              Livres ({books.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => switchTab("challenges")}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
+                activeTab === "challenges" ? "bg-amber-600 text-white" : "text-slate-600 hover:text-amber-700"
+              }`}
+            >
+              Challenges &amp; Projets
             </button>
           </div>
         </div>
@@ -461,48 +540,65 @@ export default function MinimalStorefront() {
             </div>
             </div>
 
-            {/* 3 Tuiles Raccourcis (style Solimi : Packs / Challenges / Histoires) */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            {/* 5 Tuiles Raccourcis (Packs / Livres / Mémentos / Challenges / Histoires) */}
+            <div className="flex gap-2.5 overflow-x-auto pb-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-5 sm:gap-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
-                onClick={() => {
-                  setActiveTab("packs");
-                  trackViewContent({
-                    contentName: "Packs Carrière KORYXA (-50%)",
-                    contentId: "packs-carriere-koryxa",
-                    contentCategory: "Pack KORYXA",
-                    value: 15000,
-                    currency: "XOF",
-                  });
-                }}
-                className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
+                onClick={() => switchTab("packs")}
+                className="min-w-[108px] sm:min-w-0 shrink-0 flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-[#008b58]">
                   <Package size={18} />
                 </span>
-                <span className="text-xs font-bold text-[#0B2545]">Packs -50%</span>
+                <span className="text-xs font-bold text-[#0B2545] whitespace-nowrap">Packs -50%</span>
                 <span className="text-[10px] text-slate-400">3 parcours</span>
               </button>
 
+              <button
+                type="button"
+                onClick={() => switchTab("books")}
+                className="min-w-[108px] sm:min-w-0 shrink-0 flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 text-indigo-700">
+                  <BookOpen size={18} />
+                </span>
+                <span className="text-xs font-bold text-[#0B2545] whitespace-nowrap">Livres</span>
+                <span className="text-[10px] text-slate-400">
+                  {books.length} {books.length > 1 ? "ouvrages" : "ouvrage"}
+                </span>
+              </button>
+
               <Link
-                href="/challenges"
-                className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
+                href="/mementos"
+                className="min-w-[108px] sm:min-w-0 shrink-0 flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-100 text-teal-700">
+                  <Code2 size={18} />
+                </span>
+                <span className="text-xs font-bold text-[#0B2545] whitespace-nowrap">Mémentos</span>
+                <span className="text-[10px] text-slate-400">4 guides gratuits</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => switchTab("challenges")}
+                className="min-w-[108px] sm:min-w-0 shrink-0 flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-600">
                   <Flame size={18} />
                 </span>
-                <span className="text-xs font-bold text-[#0B2545]">Challenges</span>
-                <span className="text-[10px] text-slate-400">7 projets IA</span>
-              </Link>
+                <span className="text-xs font-bold text-[#0B2545] whitespace-nowrap">Challenges</span>
+                <span className="text-[10px] text-slate-400">Projets IA</span>
+              </button>
 
               <Link
                 href="/histoires"
-                className="flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
+                className="min-w-[108px] sm:min-w-0 shrink-0 flex flex-col items-center gap-1.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(11,37,69,0.05)] hover:shadow-md transition"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-sky-700">
                   <Layers3 size={18} />
                 </span>
-                <span className="text-xs font-bold text-[#0B2545]">Histoires</span>
+                <span className="text-xs font-bold text-[#0B2545] whitespace-nowrap">Histoires</span>
                 <span className="text-[10px] text-slate-400">Lecture libre</span>
               </Link>
             </div>
@@ -768,7 +864,224 @@ export default function MinimalStorefront() {
           </div>
         )}
 
-        {/* 4.0. Hub Mémentos & Feuilles de route gratuits (100 % en ligne, sans PDF) */}
+        {/* 4. View C: Librairie KORYXA (Onglet Livres) */}
+        {activeTab === "books" && (
+          <div className="space-y-5">
+            <div className="rounded-3xl bg-gradient-to-r from-[#0B2545] to-[#1d4f63] p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                  <BookOpen size={12} /> Éditions KORYXA · Accès immédiat
+                </span>
+                <h2 className="mt-2 text-lg sm:text-2xl font-extrabold">
+                  Des livres pratiques pour maîtriser les données et l&apos;IA
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-slate-200 max-w-2xl">
+                  Téléchargement PDF immédiat et lecture interactive dans votre espace KORYXA, payables par Mobile Money ou carte bancaire.
+                </p>
+              </div>
+              <Link
+                href="/livres"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-5 text-xs font-extrabold text-[#0B2545] hover:bg-emerald-50 transition whitespace-nowrap"
+              >
+                Page Librairie <ArrowRight size={14} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {books.map((book) => {
+                const isOwned = ownedBookSlugs.includes(book.slug);
+                const pricing = book.pricing;
+                return (
+                  <article
+                    key={book.slug}
+                    className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(11,37,69,0.06)] transition hover:-translate-y-0.5 hover:shadow-lg"
+                  >
+                    <div>
+                      <Link
+                        href={`/livres/${encodeURIComponent(book.slug)}`}
+                        className="relative flex items-center justify-center bg-[#FAF8F4] border-b border-slate-100 p-5"
+                      >
+                        <span className="absolute top-3 left-3 rounded-full bg-[#0B2545] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                          {book.category || "Éditions KORYXA"}
+                        </span>
+                        {isOwned ? (
+                          <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                            <CheckCircle2 size={11} /> Débloqué
+                          </span>
+                        ) : pricing.is_launch_active ? (
+                          <span className="absolute top-3 right-3 rounded-full bg-[#00a86b] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                            Lancement
+                          </span>
+                        ) : null}
+                        <img
+                          src={book.cover_url}
+                          alt={`Couverture — ${book.title}`}
+                          className="h-52 w-auto rounded-xl border border-slate-200 shadow-sm object-contain transition group-hover:scale-[1.02]"
+                        />
+                      </Link>
+
+                      <div className="p-4 sm:p-5 pb-3">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-[#008b58]">
+                          <FileText size={12} />
+                          <span>{book.badge || "PDF téléchargeable"}</span>
+                          <span className="text-slate-300">·</span>
+                          <span className="text-slate-500">
+                            {book.chapters_count} ch. · {book.pages_count} p.
+                          </span>
+                        </div>
+                        <Link href={`/livres/${encodeURIComponent(book.slug)}`}>
+                          <h3 className="mt-1.5 text-base sm:text-lg font-extrabold text-[#0B2545] leading-snug group-hover:text-[#008b58] transition-colors">
+                            {book.title}
+                          </h3>
+                        </Link>
+                        <p className="mt-1 text-xs text-slate-600 leading-relaxed line-clamp-3">
+                          {book.short_description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-slate-100 space-y-2.5">
+                      {isOwned ? (
+                        <div className="flex items-center gap-2">
+                          {book.has_interactive !== false && (
+                            <Link
+                              href={`/livres/${encodeURIComponent(book.slug)}/lire`}
+                              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-4 text-xs font-extrabold text-white hover:bg-[#008b58] transition"
+                            >
+                              <BookOpen size={13} /> Lire en ligne
+                            </Link>
+                          )}
+                          <a
+                            href={`/api/books/${encodeURIComponent(book.slug)}/pdf`}
+                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 text-xs font-bold text-[#0B2545] hover:border-[#00a86b] transition"
+                          >
+                            <Download size={13} /> PDF
+                          </a>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex items-baseline justify-between gap-2">
+                            <div className="flex items-baseline gap-1.5">
+                              <span className="text-lg font-black text-[#0B2545] whitespace-nowrap">
+                                {pricing.current_price.toLocaleString("fr-FR")} FCFA
+                              </span>
+                              {pricing.is_launch_active && pricing.regular_price > pricing.current_price && (
+                                <span className="text-xs font-bold text-slate-400 line-through whitespace-nowrap">
+                                  {pricing.regular_price.toLocaleString("fr-FR")} F
+                                </span>
+                              )}
+                            </div>
+                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-[#008b58]">
+                              ≈ {formatUsd(pricing.current_price)}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Link
+                              href={`/livres/${encodeURIComponent(book.slug)}`}
+                              className="inline-flex h-9 items-center justify-center rounded-full border border-slate-200 px-3.5 text-xs font-bold text-slate-700 hover:border-[#0B2545] hover:text-[#0B2545] transition shrink-0"
+                            >
+                              Aperçu
+                            </Link>
+                            <Link
+                              href={`/checkout?book=${encodeURIComponent(book.slug)}`}
+                              className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-full bg-[#00a86b] px-3.5 text-xs font-extrabold text-white shadow-xs hover:bg-[#008b58] transition whitespace-nowrap"
+                            >
+                              Acheter <ArrowRight size={13} />
+                            </Link>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 4. View D: Challenges & Projets pratiques */}
+        {activeTab === "challenges" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(11,37,69,0.06)] flex flex-col justify-between">
+              <div className="bg-gradient-to-r from-amber-600 to-orange-500 px-5 py-3 flex items-center justify-between text-white">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold">
+                  <Flame size={14} /> Challenge IA · 7 projets (0 code)
+                </span>
+                <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold">Auto-rythmé</span>
+              </div>
+              <div className="p-5 flex flex-col justify-between flex-1 gap-4">
+                <div>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-[#0B2545] leading-snug">
+                    Challenge IA, Données &amp; Rentabilité
+                  </h2>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Exploitez ChatGPT, Gemini &amp; Claude avec Excel/Sheets sur 7 vrais fichiers business. Corrigés complets et attestation officielle inclus.
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-slate-100 space-y-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-xl font-black text-[#0B2545]">5 000 FCFA</span>
+                      <span className="text-xs font-bold text-slate-400 line-through">15 000 F</span>
+                    </div>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-[#008b58]">
+                      ≈ 10 $
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href="/challenges"
+                      className="inline-flex h-10 items-center justify-center rounded-full border border-slate-200 px-4 text-xs font-bold text-slate-700 hover:border-[#0B2545] transition"
+                    >
+                      Programme
+                    </Link>
+                    <Link
+                      href="/checkout?challenge=challenge-ia-donnees-rentabilite"
+                      className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-4 text-xs font-extrabold text-white hover:bg-[#008b58] transition"
+                    >
+                      Participer au Challenge <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(11,37,69,0.06)] flex flex-col justify-between">
+              <div className="bg-gradient-to-r from-[#0B2545] to-emerald-700 px-5 py-3 flex items-center justify-between text-white">
+                <span className="text-xs font-bold">Projet Pratique IA · Accès à vie</span>
+                <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold">Livre 68p + Code</span>
+              </div>
+              <div className="p-5 flex flex-col justify-between flex-1 gap-4">
+                <div>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-[#0B2545] leading-snug">
+                    Pack « Mon premier assistant IA » (Chatbot RAG)
+                  </h2>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Guide pratique en 12 chapitres, code source complet FastAPI &amp; Next.js et kit contractuel client prêt à vendre en freelance.
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-slate-100 space-y-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-xl font-black text-[#0B2545]">11 000 FCFA</span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-[#008b58]">
+                      ≈ 22 $
+                    </span>
+                  </div>
+                  <a
+                    href="https://mon-assistant.koryxa.fr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#0B2545] px-5 text-xs font-extrabold text-white hover:bg-[#00a86b] transition"
+                  >
+                    Découvrir le Pack Projet <ArrowRight size={14} />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 4.5. Ressources gratuites : Hub Mémentos & Feuilles de route 2027 (toujours accessible proprement en bas) */}
         <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-[0_2px_14px_rgba(11,37,69,0.05)] space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
@@ -778,7 +1091,7 @@ export default function MinimalStorefront() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#008b58]">
-                    Gratuit · 100 % en ligne
+                    Ressources gratuites · 100 % en ligne
                   </span>
                   <span className="text-[11px] font-semibold text-slate-400">
                     4 feuilles de route interactives
@@ -814,115 +1127,6 @@ export default function MinimalStorefront() {
                 {item.label} →
               </Link>
             ))}
-          </div>
-        </section>
-
-        {/* 4.1. Livre numérique KORYXA (produit distinct des formations) */}
-        <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(11,37,69,0.06)]">
-          <div className="bg-gradient-to-r from-[#0B2545] to-[#2D5F6D] px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-white">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
-              <BookOpen size={13} /> Livre KORYXA · PDF téléchargeable + Édition interactive
-            </span>
-            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">
-              Prix de lancement : 2 000 FCFA
-            </span>
-          </div>
-          <div className="p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <Link href="/livres/statistique-appliquee-entreprise" className="shrink-0 w-full sm:w-44">
-              <img
-                src="/assets/books/statistique-entreprise-cover.png"
-                alt="Couverture — La statistique appliquée à l’entreprise (KORYXA)"
-                className="w-full h-auto rounded-xl border border-slate-200 shadow-sm object-cover transition hover:scale-[1.02]"
-              />
-            </Link>
-            <div className="flex-1 min-w-0 space-y-2">
-              <h3 className="text-lg sm:text-xl font-extrabold text-[#0B2545] leading-snug">
-                La statistique appliquée à l’entreprise
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                20 chapitres expliqués simplement, des applications concrètes et des exercices corrigés pour comprendre et utiliser la statistique dans l’entreprise.
-              </p>
-              <p className="text-[11px] font-bold text-[#008B58]">
-                Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA.
-              </p>
-            </div>
-            <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
-              <div className="text-left sm:text-right">
-                <div className="text-xl font-black text-[#0B2545]">2 000 FCFA</div>
-                <div className="text-xs font-bold text-slate-400 line-through">7 500 FCFA</div>
-              </div>
-              <Link
-                href="/livres/statistique-appliquee-entreprise"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-5 text-xs font-bold text-white shadow-xs hover:bg-[#008b58] transition whitespace-nowrap"
-              >
-                Découvrir le livre <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* 4.2. Projets & Packs Spéciaux (Grille compacte 2 colonnes) */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <div className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_14px_rgba(11,37,69,0.06)] flex flex-col justify-between">
-            <div className="bg-gradient-to-r from-amber-600 to-orange-500 px-4 py-2.5 flex items-center justify-between text-white">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold">
-                <Flame size={13} /> Challenge IA · 7 projets (0 code)
-              </span>
-              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold">Auto-rythmé</span>
-            </div>
-            <div className="p-4 flex flex-col justify-between flex-1 gap-3">
-              <div>
-                <h3 className="text-base font-extrabold text-[#0B2545] leading-snug">
-                  Challenge IA, Données &amp; Rentabilité
-                </h3>
-                <p className="mt-1 text-xs text-slate-600 line-clamp-2">
-                  Exploitez ChatGPT, Gemini &amp; Claude avec Excel/Sheets sur 7 vrais fichiers business. Attestation incluse.
-                </p>
-              </div>
-              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-                <div>
-                  <span className="text-base font-black text-[#0B2545]">5 000 FCFA</span>{" "}
-                  <span className="text-[11px] font-bold text-[#008b58]">(10 $)</span>
-                </div>
-                <Link
-                  href="/challenges"
-                  className="inline-flex h-9 items-center gap-1 rounded-full bg-[#00a86b] px-4 text-xs font-bold text-white hover:bg-[#008b58] transition"
-                >
-                  Voir <ArrowRight size={13} />
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_14px_rgba(11,37,69,0.06)] flex flex-col justify-between">
-            <div className="bg-gradient-to-r from-[#0B2545] to-emerald-700 px-4 py-2.5 flex items-center justify-between text-white">
-              <span className="text-[11px] font-bold">Projet Pratique IA · Accès à vie</span>
-              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold">Livre 68p + Code</span>
-            </div>
-            <div className="p-4 flex flex-col justify-between flex-1 gap-3">
-              <div>
-                <h3 className="text-base font-extrabold text-[#0B2545] leading-snug">
-                  Pack « Mon premier assistant IA » (Chatbot RAG)
-                </h3>
-                <p className="mt-1 text-xs text-slate-600 line-clamp-2">
-                  Guide en 12 chapitres, code source FastAPI &amp; Next.js et kit contractuel client complet.
-                </p>
-              </div>
-              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-                <div>
-                  <span className="text-base font-black text-[#0B2545]">11 000 FCFA</span>{" "}
-                  <span className="text-[11px] font-bold text-[#008b58]">(22 $)</span>
-                </div>
-                <a
-                  href="https://mon-assistant.koryxa.fr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center gap-1 rounded-full bg-[#0B2545] px-4 text-xs font-bold text-white hover:bg-[#00a86b] transition"
-                >
-                  Découvrir <ArrowRight size={13} />
-                </a>
-              </div>
-            </div>
           </div>
         </section>
 
