@@ -4,6 +4,7 @@ import { MessageCircle } from "lucide-react";
 import ApiWakeStatus from "@/components/layout/ApiWakeStatus";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import PwaProvider from "@/components/pwa/PwaProvider";
+import TrackingConsentProvider from "@/components/analytics/TrackingConsentProvider";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MessageCircle size={20} aria-hidden="true" />
       </a>
       <ApiWakeStatus />
+      <TrackingConsentProvider />
     </PwaProvider>
   );
 

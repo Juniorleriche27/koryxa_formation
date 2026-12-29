@@ -19,6 +19,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { accessAPI, booksAPI, commerceAPI, getApiErrorMessage, type BookCatalogItem } from "@/lib/api";
+import { trackInitiateCheckout, trackPurchase } from "@/lib/tracking";
 import { courseCatalog } from "@/lib/courseConfig";
 import { formatUsd } from "@/lib/pricing";
 import SantaHatBadge from "@/components/ui/SantaHatBadge";
@@ -342,6 +343,14 @@ function CheckoutContent() {
           if (Array.isArray(data.enrolled_courses)) {
             setEnrolledCourses(data.enrolled_courses);
           }
+          trackPurchase({
+            transactionId: returnedOrderId || returnedPaymentId,
+            contentName: order.course_title || activeSlug,
+            contentId: activeSlug,
+            contentType: bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course",
+            value: order.amount,
+            currency: order.currency,
+          });
         }
       })
       .catch((err) => {
@@ -404,6 +413,13 @@ function CheckoutContent() {
         (response.data as any)?.data?.checkout_url;
 
       if (checkoutUrl) {
+        trackInitiateCheckout({
+          contentName: order.course_title || activeSlug,
+          contentId: activeSlug,
+          contentType: bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course",
+          value: order.amount,
+          currency: order.currency,
+        });
         window.location.href = checkoutUrl;
       } else {
         setError("Lien de paiement KORYXA Pay non disponible actuellement.");
