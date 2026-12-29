@@ -121,7 +121,7 @@ export default function CertificatePage() {
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#008b58] shadow-xs">
                 Certificat Officiel KORYXA
               </span>
-              <h1 className="mt-4 font-serif text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl">
+              <h1 className="mt-4 font-sans text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl">
                 Certification {courseMeta.title}
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -147,7 +147,7 @@ export default function CertificatePage() {
                     </div>
 
                     <p className="mt-6 text-xs font-bold uppercase tracking-widest text-[#008b58]">KORYXA Pôle Formation</p>
-                    <h2 className="mt-3 font-serif text-2xl font-bold tracking-tight text-slate-950 sm:text-4xl">{certificateTitle}</h2>
+                    <h2 className="mt-3 font-sans text-2xl font-bold tracking-tight text-slate-950 sm:text-4xl">{certificateTitle}</h2>
                     <p className="mx-auto mt-4 max-w-xl text-xs sm:text-sm leading-relaxed text-slate-600">
                       {certificateIssued
                         ? certificateDescription
@@ -207,7 +207,7 @@ export default function CertificatePage() {
                   <div className="flex items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Contrôle qualité</p>
-                      <h2 className="mt-1 font-serif text-lg font-bold text-slate-950">Critères d&apos;éligibilité</h2>
+                      <h2 className="mt-1 font-sans text-lg font-bold text-slate-950">Critères d&apos;éligibilité</h2>
                     </div>
                     <button
                       onClick={loadCertificateState}

@@ -312,7 +312,7 @@ export function Header() {
               />
             </span>
             <div className="flex flex-col leading-none">
-              <span className="font-serif text-lg sm:text-xl font-bold tracking-tight text-slate-950">
+              <span className="font-sans text-lg sm:text-xl font-bold tracking-tight text-slate-950">
                 KORY<span className="text-[#00a86b]">XA</span>
               </span>
               <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-slate-500 mt-0.5">
@@ -398,7 +398,7 @@ function Hero() {
             <span>Académie d’Excellence Data &amp; IA • Écosystème KORYXA</span>
           </div>
 
-          <h1 className="mt-6 font-serif text-4xl sm:text-6xl lg:text-[4.2rem] font-black leading-[1.08] tracking-tight text-slate-950">
+          <h1 className="mt-6 font-sans text-4xl sm:text-6xl lg:text-[4.2rem] font-black leading-[1.08] tracking-tight text-slate-950">
             Apprenez la Data &amp; l’IA.<br />
             <em className="text-[#00a86b] not-italic">Des compétences concrètes par la pratique.</em>
           </h1>
@@ -444,7 +444,7 @@ function Hero() {
                   <GraduationCap size={18} />
                 </div>
                 <div>
-                  <h3 className="font-serif text-sm sm:text-base font-bold text-slate-900">KORYXA Formation Kernel</h3>
+                  <h3 className="font-sans text-sm sm:text-base font-bold text-slate-900">KORYXA Formation Kernel</h3>
                   <p className="text-[11px] text-slate-500">8 Filières Certifiantes Actives • Environnement Interactif</p>
                 </div>
               </div>
@@ -554,7 +554,7 @@ function ProofStrip() {
                 <Icon size={20} />
               </div>
               <div>
-                <span className="font-serif text-2xl font-black text-slate-950">{item.stat}</span>
+                <span className="font-sans text-2xl font-black text-slate-950">{item.stat}</span>
                 <p className="text-xs font-bold text-slate-800">{item.label}</p>
                 <p className="mt-0.5 text-[11px] text-slate-500 leading-tight">{item.sub}</p>
               </div>
@@ -574,7 +574,7 @@ export function FormationsSection() {
           <SectionLabel>
             <Zap size={14} /> Catalogue d&apos;Excellence
           </SectionLabel>
-          <h2 className="mt-5 font-serif text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
+          <h2 className="mt-5 font-sans text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
             Choisissez le parcours qui propulse vos ambitions.
           </h2>
           <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600">
@@ -613,7 +613,7 @@ export function FormationsSection() {
                     </span>
                   </div>
 
-                  <h3 className="mt-5 font-serif text-lg font-bold text-slate-950 group-hover:text-[#008b58] transition-colors">
+                  <h3 className="mt-5 font-sans text-lg font-bold text-slate-950 group-hover:text-[#008b58] transition-colors">
                     {formation.title}
                   </h3>
 
@@ -664,7 +664,7 @@ export function MethodSection() {
             <SectionLabel>
               <Workflow size={14} /> Pédagogie KORYXA
             </SectionLabel>
-            <h2 className="mt-5 font-serif text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
+            <h2 className="mt-5 font-sans text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
               La Méthode KORYXA :<br />
               <em className="text-[#00a86b] not-italic">Apprendre par l’Action.</em>
             </h2>
@@ -705,7 +705,7 @@ export function MethodSection() {
                       <Icon size={20} />
                     </div>
                   </div>
-                  <h3 className="mt-4 font-serif text-base sm:text-lg font-bold text-slate-950">
+                  <h3 className="mt-4 font-sans text-base sm:text-lg font-bold text-slate-950">
                     {step.title}
                   </h3>
                   <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
@@ -729,7 +729,7 @@ export function AudienceSection() {
           <SectionLabel>
             <Users size={14} /> Public Cible
           </SectionLabel>
-          <h2 className="mt-5 font-serif text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
+          <h2 className="mt-5 font-sans text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
             Pour celles et ceux qui visent l’excellence.
           </h2>
           <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600">
@@ -755,7 +755,7 @@ export function AudienceSection() {
                 <span className="mt-4 inline-block rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-600">
                   {aud.badge}
                 </span>
-                <h3 className="mt-3 font-serif text-lg font-bold text-slate-950">
+                <h3 className="mt-3 font-sans text-lg font-bold text-slate-950">
                   {aud.title}
                 </h3>
                 <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
@@ -778,7 +778,7 @@ export function FAQSection() {
           <SectionLabel>
             <FileText size={14} /> Réponses aux questions
           </SectionLabel>
-          <h2 className="mt-5 font-serif text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
+          <h2 className="mt-5 font-sans text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
             Tout ce que vous devez savoir avant de commencer.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-slate-600">
@@ -800,7 +800,7 @@ export function FAQSection() {
               key={faq.question}
               className="group rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-5 open:bg-white open:shadow-lg transition-all"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-base font-bold text-slate-900">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-sans text-base font-bold text-slate-900">
                 {faq.question}
                 <ChevronDown className="h-5 w-5 shrink-0 text-slate-400 transition group-open:rotate-180 text-[#00a86b]" />
               </summary>
@@ -826,7 +826,7 @@ export function FinalCTA() {
           <Award size={24} />
         </div>
 
-        <h2 className="mt-6 font-serif text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-950">
+        <h2 className="mt-6 font-sans text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-950">
           Prêt à maîtriser la Data &amp; l’IA ?
         </h2>
 
@@ -866,7 +866,7 @@ export function FooterSEO() {
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.3fr_0.7fr_0.7fr_0.9fr]">
         <div>
           <div className="flex flex-col leading-none">
-            <span className="font-serif text-2xl font-black tracking-tight text-slate-950">
+            <span className="font-sans text-2xl font-black tracking-tight text-slate-950">
               KORY<span className="text-[#00a86b]">XA</span>
             </span>
             <span className="text-xs font-semibold tracking-wider text-slate-500 mt-1">

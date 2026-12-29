@@ -25,7 +25,7 @@ export function LlmRagTheoryPreview() {
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#008b58] shadow-sm">
             <BookOpenCheck size={14} /> Supports théoriques
           </span>
-          <h2 className="mt-6 text-3xl sm:text-4xl lg:text-5xl font-serif font-black tracking-tight text-slate-950">
+          <h2 className="mt-6 text-3xl sm:text-4xl lg:text-5xl font-sans font-black tracking-tight text-slate-950">
             Comprendre chaque concept avant de l’implémenter.
           </h2>
           <p className="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-slate-600">

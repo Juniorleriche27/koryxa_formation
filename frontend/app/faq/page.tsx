@@ -110,7 +110,7 @@ export default function FAQPage() {
             <span className="inline-flex items-center gap-2 rounded-full border border-[#00a86b]/30 bg-[#00a86b]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#008b58]">
               <CircleHelp size={14} /> Centre d&apos;Aide &amp; FAQ
             </span>
-            <h1 className="mt-6 font-serif text-4xl sm:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight text-slate-950">
+            <h1 className="mt-6 font-sans text-4xl sm:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight text-slate-950">
               Des réponses transparentes avant de commencer.
             </h1>
             <p className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-slate-600">
@@ -136,7 +136,7 @@ export default function FAQPage() {
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00a86b]/15 text-[#008b58]">
               <ShieldCheck size={22} />
             </div>
-            <h2 className="mt-6 font-serif text-2xl font-bold text-slate-950">Engagements KORYXA</h2>
+            <h2 className="mt-6 font-sans text-2xl font-bold text-slate-950">Engagements KORYXA</h2>
             <div className="mt-6 grid gap-2.5">
               {[
                 "100% de code exécutable dans votre navigateur web",
@@ -160,7 +160,7 @@ export default function FAQPage() {
             <span className="inline-flex items-center gap-2 rounded-full border border-[#00a86b]/30 bg-[#00a86b]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#008b58]">
               <CircleHelp size={14} /> Toutes les questions
             </span>
-            <h2 className="mt-5 font-serif text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
+            <h2 className="mt-5 font-sans text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
               Trouvez rapidement votre information.
             </h2>
           </div>
@@ -172,7 +172,7 @@ export default function FAQPage() {
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#00a86b]/15 text-[#008b58]">
                     <Icon size={20} />
                   </div>
-                  <h3 className="font-serif text-lg font-bold text-slate-950">{title}</h3>
+                  <h3 className="font-sans text-lg font-bold text-slate-950">{title}</h3>
                 </div>
 
                 <div className="mt-5 grid gap-3">
@@ -181,7 +181,7 @@ export default function FAQPage() {
                       key={question}
                       className="group rounded-2xl border border-slate-200/80 bg-white p-4 open:shadow-md transition-all"
                     >
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-left font-serif text-sm font-bold text-slate-900 marker:hidden">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-left font-sans text-sm font-bold text-slate-900 marker:hidden">
                         <span>{question}</span>
                         <ChevronDown className="h-4 w-4 shrink-0 text-[#00a86b] transition group-open:rotate-180" />
                       </summary>
@@ -203,7 +203,7 @@ export default function FAQPage() {
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#008b58]">
               <CheckCircle2 size={15} /> Prochaine étape
             </span>
-            <h2 className="mt-4 font-serif text-3xl sm:text-4xl font-black text-slate-950">
+            <h2 className="mt-4 font-sans text-3xl sm:text-4xl font-black text-slate-950">
               Vous avez toutes les clés. Choisissez votre formation.
             </h2>
             <p className="mt-3 max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-600">

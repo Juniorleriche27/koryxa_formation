@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter } from "next/font/google";
 import { MessageCircle } from "lucide-react";
 import ApiWakeStatus from "@/components/layout/ApiWakeStatus";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
@@ -8,7 +8,6 @@ import TrackingConsentProvider from "@/components/analytics/TrackingConsentProvi
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
 
 const siteUrl = process.env.NEXT_PUBLIC_FORMATION_PUBLIC_URL || process.env.NEXT_PUBLIC_APP_URL || "https://formation.koryxa.fr";
 
@@ -106,7 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   );
 
   return (
-    <html lang="fr" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="fr" className={inter.variable}>
       <body className="font-sans antialiased">
         {clerkKey ? (
           <ClerkProvider

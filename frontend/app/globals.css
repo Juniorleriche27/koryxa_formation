@@ -86,7 +86,7 @@ select {
 
   .kx-marketing h1,
   .kx-marketing h2 {
-    font-family: var(--font-playfair), Georgia, serif;
+    font-family: var(--font-inter), Inter, system-ui, sans-serif;
     letter-spacing: -0.025em;
   }
 
@@ -135,11 +135,11 @@ select {
   }
 
   .kx-heading-xl {
-    @apply font-serif text-3xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl;
+    @apply font-sans text-3xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl;
   }
 
   .kx-dark-heading-xl {
-    @apply font-serif text-3xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl;
+    @apply font-sans text-3xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl;
   }
 
   .kx-muted {

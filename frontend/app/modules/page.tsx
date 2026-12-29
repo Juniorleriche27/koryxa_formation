@@ -210,7 +210,7 @@ export default function ModulesPage() {
                         )}
                       </div>
 
-                      <h2 className={`font-serif text-lg font-bold transition ${accessible ? "text-slate-950 group-hover:text-[#008b58]" : "text-slate-600"}`}>
+                      <h2 className={`font-sans text-lg font-bold transition ${accessible ? "text-slate-950 group-hover:text-[#008b58]" : "text-slate-600"}`}>
                         {module.title}
                       </h2>
                       <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
