@@ -1,5 +1,7 @@
 import hmac
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+import re
+from urllib.parse import quote
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from app.config import settings
 from app.middleware.auth import get_current_user
 from app.database import get_service_supabase
@@ -10,7 +12,10 @@ from app.schemas.commerce import (
     InternalInitiateKoryxaPaySchema,
     KoryxaPayStatusCallbackSchema,
     KoryxaPayWebhookSchema,
+    ManualMetaPurchaseSchema,
+    MetaCapiBrowserEventSchema,
 )
+from app.services.checkout_leads_service import list_checkout_leads, record_checkout_lead
 from app.services.commerce_service import (
     CAREER_PACKS,
     confirm_payment_and_enroll,
@@ -22,8 +27,26 @@ from app.services.commerce_service import (
 )
 from app.services.books_service import create_or_get_book_order, get_book_catalog_item
 from app.services.koryxa_pay_service import create_koryxa_pay_checkout, get_koryxa_pay_payment
+from app.services.meta_capi_service import (
+    ALLOWED_BROWSER_RELAY_EVENTS,
+    build_user_data,
+    is_meta_capi_configured,
+    send_meta_capi_event,
+    send_meta_capi_event_async,
+)
 
 router = APIRouter()
+
+
+def _extract_client_ip(request: Request | None, fallback: str | None = None) -> str | None:
+    if fallback and fallback.strip():
+        return fallback.strip().split(",")[0].strip()
+    if not request:
+        return None
+    fwd = request.headers.get("x-forwarded-for") or request.headers.get("x-real-ip")
+    if fwd:
+        return fwd.split(",")[0].strip()
+    return request.client.host if request.client else None
 
 
 def _require_internal_bridge(x_koryxa_bridge_key: str | None) -> None:
@@ -77,17 +100,114 @@ def koryxa_pay_webhook(
 
 
 @router.post("/koryxa-pay/initiate")
-def initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, user=Depends(get_current_user)):
-    return _initiate_koryxa_pay(payload, str(user.id) or (user.email or "client"))
+def initiate_koryxa_pay(
+    payload: InitiateKoryxaPaySchema,
+    request: Request,
+    user=Depends(get_current_user),
+):
+    return _initiate_koryxa_pay(payload, str(user.id) or (user.email or "client"), request=request)
 
 
 @router.post("/internal/koryxa-pay/initiate")
 def initiate_koryxa_pay_internal(
     payload: InternalInitiateKoryxaPaySchema,
+    request: Request,
     x_koryxa_bridge_key: str | None = Header(default=None),
 ):
     _require_internal_bridge(x_koryxa_bridge_key)
-    return _initiate_koryxa_pay(payload, payload.customer_id)
+    return _initiate_koryxa_pay(payload, payload.customer_id, request=request)
+
+
+@router.post("/meta-capi/event")
+def relay_meta_capi_event(payload: MetaCapiBrowserEventSchema, request: Request):
+    """
+    Relai serveur léger pour dédupliquer (même event_id) les événements du tunnel
+    navigateur (PageView, ViewContent, Lead, InitiateCheckout, AddPaymentInfo,
+    Contact, CompleteRegistration). Purchase est strictement réservé au serveur.
+    """
+    if payload.event_name not in ALLOWED_BROWSER_RELAY_EVENTS:
+        raise HTTPException(status_code=400, detail="Événement non autorisé sur ce relai")
+    if not is_meta_capi_configured():
+        return {"queued": False, "configured": False}
+
+    client_ip = _extract_client_ip(request)
+    client_ua = request.headers.get("user-agent")
+    user_data = build_user_data(
+        email=payload.email,
+        phone=payload.phone,
+        full_name=payload.full_name,
+        external_id=payload.external_id,
+        client_ip=client_ip,
+        client_user_agent=client_ua,
+        fbp=payload.fbp,
+        fbc=payload.fbc,
+    )
+    send_meta_capi_event_async(
+        event_name=payload.event_name,
+        event_id=payload.event_id,
+        event_source_url=payload.event_source_url,
+        user_data=user_data,
+        custom_data=payload.custom_data,
+    )
+    return {"queued": True, "configured": True, "event_id": payload.event_id}
+
+
+@router.post("/internal/meta-capi/manual-purchase")
+def send_manual_meta_purchase(
+    payload: ManualMetaPurchaseSchema,
+    x_koryxa_bridge_key: str | None = Header(default=None),
+):
+    """Permet de remonter à Meta CAPI une vente validée manuellement (WhatsApp / Europe)."""
+    _require_internal_bridge(x_koryxa_bridge_key)
+    user_data = build_user_data(
+        email=payload.email,
+        phone=payload.phone,
+        full_name=payload.full_name,
+        external_id=payload.email,
+    )
+    custom_data = {
+        "currency": (payload.currency or "XOF").upper(),
+        "value": float(payload.amount or 0),
+        "content_name": payload.content_name or payload.item_slug,
+        "content_ids": [payload.item_slug],
+        "content_category": payload.item_type,
+        "content_type": "product",
+        "num_items": 1,
+        "order_id": payload.transaction_id,
+    }
+    return send_meta_capi_event(
+        event_name="Purchase",
+        event_id=payload.transaction_id,
+        event_source_url=f"https://formation.koryxa.fr/checkout?{payload.item_type}={payload.item_slug}",
+        user_data=user_data,
+        custom_data=custom_data,
+        test_event_code=payload.test_event_code,
+    )
+
+
+@router.get("/internal/checkout-leads")
+def get_internal_checkout_leads(
+    status_filter: str | None = Query(default=None, alias="status"),
+    limit: int = Query(default=100, ge=1, le=500),
+    x_koryxa_bridge_key: str | None = Header(default=None),
+):
+    """Liste les tentatives de paiement (?status=initiated pour paniers abandonnés) avec lien WhatsApp 1 clic."""
+    _require_internal_bridge(x_koryxa_bridge_key)
+    leads = list_checkout_leads(status_filter=status_filter, limit=limit)
+    enriched = []
+    for lead in leads:
+        digits = re.sub(r"\D+", "", str(lead.get("customer_phone") or ""))
+        name = (lead.get("customer_name") or "").strip()
+        title = (lead.get("product_title") or lead.get("item_slug") or "votre commande KORYXA").strip()
+        amount = int(lead.get("amount") or 0)
+        msg = (
+            f"Bonjour {name}, c'est l'équipe KORYXA ! "
+            f"Nous avons vu que votre commande pour « {title} » ({amount:,} FCFA) n'a pas encore été finalisée. "
+            f"Avez-vous eu un souci avec Mobile Money ? Je peux vous aider à l'activer tout de suite."
+        ).replace(",", " ")
+        whatsapp_url = f"https://wa.me/{digits}?text={quote(msg)}" if len(digits) >= 8 else None
+        enriched.append({**lead, "whatsapp_recovery_url": whatsapp_url})
+    return {"count": len(enriched), "leads": enriched}
 
 
 @router.post("/koryxa-pay/callback")
@@ -113,7 +233,11 @@ def koryxa_pay_callback(payload: KoryxaPayStatusCallbackSchema):
     return process_koryxa_pay_webhook(verified)
 
 
-def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
+def _initiate_koryxa_pay(
+    payload: InitiateKoryxaPaySchema,
+    customer_id: str,
+    request: Request | None = None,
+):
     db = get_service_supabase()
 
     pack_prices = {
@@ -167,6 +291,37 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
         else:
             amount = int(course_res.data[0]["price_amount"])
 
+    client_ip = _extract_client_ip(request, fallback=payload.client_ip)
+    client_ua = payload.client_user_agent or (request.headers.get("user-agent") if request else None)
+    learner_email_value = getattr(payload, "customer_email", None) or (
+        customer_id if "@" in customer_id else None
+    )
+
+    # Enregistre la tentative de paiement (attribution 90j + relance panier abandonné + EMQ CAPI)
+    record_checkout_lead(
+        purchase_attempt_id=payload.purchase_attempt_id,
+        learner_email=learner_email_value,
+        customer_name=payload.customer_name,
+        customer_phone=payload.customer_phone,
+        identity_user_id=customer_id,
+        item_type=payload.item_type,
+        item_slug=payload.product_code,
+        product_title=product_title,
+        amount=amount,
+        currency="XOF",
+        meta_fbp=payload.meta_fbp,
+        meta_fbc=payload.meta_fbc,
+        fbclid=payload.fbclid,
+        client_ip=client_ip,
+        client_user_agent=client_ua,
+        event_source_url=payload.event_source_url,
+        utm_source=payload.utm_source,
+        utm_medium=payload.utm_medium,
+        utm_campaign=payload.utm_campaign,
+        utm_content=payload.utm_content,
+        utm_term=payload.utm_term,
+    )
+
     idempotency_key = f"{payload.product_code}-{payload.purchase_attempt_id}"
     checkout_res = create_koryxa_pay_checkout(
         product_code=payload.product_code,
@@ -182,6 +337,9 @@ def _initiate_koryxa_pay(payload: InitiateKoryxaPaySchema, customer_id: str):
             "learner_email": getattr(payload, "customer_email", customer_id),
             "item_type": payload.item_type,
             "purchase_attempt_id": payload.purchase_attempt_id,
+            "partner_code": payload.partner_code,
+            "utm_source": payload.utm_source,
+            "utm_campaign": payload.utm_campaign,
         },
     )
     return checkout_res

@@ -103,7 +103,23 @@ export const commerceAPI = {
   listEnrollments: () => api.get("/commerce/enrollments"),
   listMyActiveCourseSlugs: () =>
     internalApi.get<{ active_course_slugs: string[] }>("/api/commerce/enrollments"),
-  initiateKoryxaPay: (payload: { product_code: string; item_type?: "course" | "pack" | "challenge" | "book"; partner_code?: string | null; customer_name: string; customer_phone: string; purchase_attempt_id: string }) =>
+  initiateKoryxaPay: (payload: {
+    product_code: string;
+    item_type?: "course" | "pack" | "challenge" | "book";
+    partner_code?: string | null;
+    customer_name: string;
+    customer_phone: string;
+    purchase_attempt_id: string;
+    meta_fbp?: string;
+    meta_fbc?: string;
+    fbclid?: string;
+    event_source_url?: string;
+    utm_source?: string;
+    utm_medium?: string;
+    utm_campaign?: string;
+    utm_content?: string;
+    utm_term?: string;
+  }) =>
     internalApi.post<{ checkout_url?: string; checkout_id?: string; success?: boolean }>("/api/commerce/koryxa-pay/initiate", payload),
   confirmKoryxaPayCallback: (payload: { event: string; payment_id: string; order_id: string; status: string }) =>
     api.post<{ success?: boolean; enrolled_courses?: string[]; item_type?: string; item_slug?: string }>("/commerce/koryxa-pay/callback", payload),

@@ -288,8 +288,8 @@ export function getBookRelatedCourse(slug: string): {
   }
   if (slug === "nextstep-business-pack-4-livres") {
     return {
-      title: "Challenge IA, Données & Rentabilité (7 projets business)",
-      href: "/challenges",
+      title: "Excel Data Analyst — Piloter vos ventes et marges",
+      href: "/formations/excel-data-analyst",
       price: "5 000 FCFA",
     };
   }

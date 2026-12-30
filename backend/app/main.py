@@ -6,6 +6,7 @@ from app.config import settings
 from app.middleware.security import SecurityHeadersMiddleware, SensitiveRouteRateLimitMiddleware
 from app.routers import auth, courses, exercises, integrations, lessons, modules, progress, projects, certificates, notebook, ai, validation, access, theory, commerce, notifications, stories, books
 from app.services.books_service import is_books_catalog_synced, sync_default_books_to_supabase
+from app.services.meta_capi_service import is_meta_capi_configured
 
 
 @asynccontextmanager
@@ -82,4 +83,5 @@ def health():
         "status": "ok",
         "service": "koryxa-formation-api",
         "books_synced": is_books_catalog_synced(),
+        "meta_capi_configured": is_meta_capi_configured(),
     }

@@ -43,6 +43,10 @@ class AdminBookPricingUpdate(BaseModel):
 class AdminBookGrantRequest(BaseModel):
     learner_email: str = Field(min_length=3, max_length=255)
     identity_user_id: str | None = None
+    send_meta_purchase: bool = False
+    amount_paid: int | None = Field(default=None, ge=0)
+    customer_phone: str | None = None
+    customer_name: str | None = None
 
 
 @router.get("")
@@ -196,8 +200,28 @@ def admin_grant_book(
     x_koryxa_bridge_key: str | None = Header(default=None),
 ):
     _require_internal_bridge(x_koryxa_bridge_key)
-    return grant_book_access_admin(
+    res = grant_book_access_admin(
         product_slug=slug,
         learner_email=payload.learner_email,
         identity_user_id=payload.identity_user_id,
     )
+    if payload.send_meta_purchase:
+        from app.services.meta_capi_service import send_purchase_capi
+        import time
+
+        item = get_book_catalog_item(slug)
+        amount = payload.amount_paid if payload.amount_paid is not None else item["pricing"]["current_price"]
+        res["meta_capi"] = send_purchase_capi(
+            transaction_id=f"manual_book_{slug}_{int(time.time())}",
+            item_slug=slug,
+            item_type="book",
+            content_name=item["title"],
+            amount=amount,
+            currency=item["pricing"].get("currency", "XOF"),
+            email=payload.learner_email,
+            phone=payload.customer_phone,
+            full_name=payload.customer_name,
+            external_id=payload.identity_user_id or payload.learner_email,
+            async_mode=False,
+        )
+    return res

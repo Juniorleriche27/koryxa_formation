@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import {
+  captureAttributionParams,
   disableTrackers,
   loadAndEnableTrackers,
   readCookieConsent,
@@ -180,6 +181,7 @@ export default function TrackingConsentProvider() {
   const [forceOpen, setForceOpen] = useState(false);
 
   useEffect(() => {
+    captureAttributionParams();
     const existing = readCookieConsent();
     setConsent(existing);
     if (existing === "granted") {

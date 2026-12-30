@@ -32,12 +32,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const clientIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    undefined;
+  const clientUserAgent = request.headers.get("user-agent") || undefined;
+  const cookieFbp = request.cookies.get("_fbp")?.value || payload?.meta_fbp;
+  const cookieFbc = request.cookies.get("_fbc")?.value || payload?.meta_fbc;
+
   const bodyJson = JSON.stringify({
     ...payload,
     customer_id: userId,
     customer_email: email,
     customer_name: customerName,
     customer_phone: customerPhone,
+    meta_fbp: cookieFbp,
+    meta_fbc: cookieFbc,
+    client_ip: clientIp,
+    client_user_agent: clientUserAgent,
   });
 
   async function callBackend() {

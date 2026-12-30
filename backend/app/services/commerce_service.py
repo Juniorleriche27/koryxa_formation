@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 from fastapi import HTTPException, status
 from app.database import get_service_supabase
+from app.services.checkout_leads_service import mark_checkout_lead_status
 from app.services.koryxa_identity_service import get_or_create_identity_profile
+from app.services.meta_capi_service import send_purchase_capi
 from app.services.partner_attribution_service import sync_partner_sale
 
 
@@ -275,15 +277,66 @@ CAREER_PACKS = {
 }
 
 
+def _dispatch_verified_purchase_capi(
+    *,
+    transaction_id: str,
+    item_type: str,
+    item_slug: str,
+    amount: float,
+    currency: str,
+    learner_email: str | None,
+    clerk_user_id: str | None,
+    purchase_attempt_id: str | None,
+    fallback_title: str | None = None,
+) -> dict:
+    lead = mark_checkout_lead_status(
+        status_value="paid",
+        transaction_id=transaction_id,
+        purchase_attempt_id=purchase_attempt_id,
+        learner_email=learner_email,
+        item_slug=item_slug,
+    )
+    content_name = (
+        (lead or {}).get("product_title")
+        or fallback_title
+        or item_slug.replace("-", " ").title()
+    )
+    return send_purchase_capi(
+        transaction_id=transaction_id,
+        item_slug=item_slug,
+        item_type=item_type,
+        content_name=content_name,
+        amount=amount,
+        currency=currency or "XOF",
+        email=learner_email or (lead or {}).get("learner_email"),
+        phone=(lead or {}).get("customer_phone"),
+        full_name=(lead or {}).get("customer_name"),
+        external_id=clerk_user_id or (lead or {}).get("identity_user_id") or learner_email,
+        client_ip=(lead or {}).get("client_ip"),
+        client_user_agent=(lead or {}).get("client_user_agent"),
+        fbp=(lead or {}).get("meta_fbp"),
+        fbc=(lead or {}).get("meta_fbc"),
+        event_source_url=(lead or {}).get("event_source_url"),
+        async_mode=True,
+    )
+
+
 def process_koryxa_pay_webhook(payload) -> dict:
     db = get_service_supabase()
     now = datetime.now(timezone.utc).isoformat()
 
     event = payload.event
     if payload.item_type == "book":
-        from app.services.books_service import confirm_book_payment, mark_book_order_failed
+        from app.services.books_service import confirm_book_payment, get_book_catalog_item, mark_book_order_failed
 
         if event == "payment.failed":
+            mark_checkout_lead_status(
+                status_value="failed",
+                transaction_id=payload.transaction_id,
+                purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
+                learner_email=payload.learner_email,
+                item_slug=payload.item_slug,
+            )
             return mark_book_order_failed(
                 product_slug=payload.item_slug,
                 transaction_id=payload.transaction_id,
@@ -297,7 +350,7 @@ def process_koryxa_pay_webhook(payload) -> dict:
                 "transaction_id": payload.transaction_id,
                 "entitlement_active": False,
             }
-        return confirm_book_payment(
+        book_res = confirm_book_payment(
             product_slug=payload.item_slug,
             learner_email=payload.learner_email,
             transaction_id=payload.transaction_id,
@@ -305,8 +358,32 @@ def process_koryxa_pay_webhook(payload) -> dict:
             identity_user_id=payload.clerk_user_id,
             purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
         )
+        book_title = payload.item_slug
+        try:
+            book_title = get_book_catalog_item(payload.item_slug).get("title", book_title)
+        except Exception:
+            pass
+        book_res["meta_capi"] = _dispatch_verified_purchase_capi(
+            transaction_id=payload.transaction_id,
+            item_type="book",
+            item_slug=payload.item_slug,
+            amount=float(payload.amount),
+            currency=payload.currency,
+            learner_email=payload.learner_email,
+            clerk_user_id=payload.clerk_user_id,
+            purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
+            fallback_title=book_title,
+        )
+        return book_res
 
     if event == "payment.failed":
+        mark_checkout_lead_status(
+            status_value="failed",
+            transaction_id=payload.transaction_id,
+            purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
+            learner_email=payload.learner_email,
+            item_slug=payload.item_slug,
+        )
         return {
             "success": True,
             "status": "acknowledged",
@@ -322,6 +399,17 @@ def process_koryxa_pay_webhook(payload) -> dict:
         course_slugs = pack_info["courses"]
     elif payload.item_type == "challenge":
         learner_email = payload.learner_email.strip().lower()
+        capi_info = _dispatch_verified_purchase_capi(
+            transaction_id=payload.transaction_id,
+            item_type="challenge",
+            item_slug=payload.item_slug,
+            amount=float(payload.amount),
+            currency=payload.currency,
+            learner_email=learner_email,
+            clerk_user_id=payload.clerk_user_id,
+            purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
+            fallback_title="Challenge IA, Données & Rentabilité",
+        )
         return {
             "success": True,
             "transaction_id": payload.transaction_id,
@@ -330,6 +418,7 @@ def process_koryxa_pay_webhook(payload) -> dict:
             "enrolled_courses": [payload.item_slug],
             "learner_email": learner_email,
             "orders_count": 1,
+            "meta_capi": capi_info,
         }
     else:
         course_slugs = [payload.item_slug]
@@ -449,6 +538,23 @@ def process_koryxa_pay_webhook(payload) -> dict:
 
         enrolled_courses.append(slug)
 
+    pack_title = (
+        CAREER_PACKS.get(payload.item_slug, {}).get("title")
+        if payload.item_type == "pack"
+        else None
+    )
+    capi_info = _dispatch_verified_purchase_capi(
+        transaction_id=payload.transaction_id,
+        item_type=payload.item_type,
+        item_slug=payload.item_slug,
+        amount=float(payload.amount),
+        currency=payload.currency,
+        learner_email=learner_email,
+        clerk_user_id=payload.clerk_user_id,
+        purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
+        fallback_title=pack_title or payload.item_slug.replace("-", " ").title(),
+    )
+
     return {
         "success": True,
         "transaction_id": payload.transaction_id,
@@ -457,4 +563,5 @@ def process_koryxa_pay_webhook(payload) -> dict:
         "enrolled_courses": enrolled_courses,
         "learner_email": learner_email,
         "orders_count": len(created_orders),
+        "meta_capi": capi_info,
     }
