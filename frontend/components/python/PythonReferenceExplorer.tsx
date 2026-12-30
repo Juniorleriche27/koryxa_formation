@@ -347,7 +347,7 @@ export default function PythonReferenceExplorer({
                   Envie de pratiquer Python dans ton navigateur ?
                 </p>
                 <p className="mt-0.5 text-xs text-slate-600">
-                  Lance le Starter Pack gratuit (10 modules interactifs) ou découvre notre livre sur la statistique appliquée à l’entreprise.
+                  Lance le Starter Pack gratuit (10 modules interactifs) ou découvre notre ouvrage « La statistique en entreprise ».
                 </p>
               </div>
             </div>

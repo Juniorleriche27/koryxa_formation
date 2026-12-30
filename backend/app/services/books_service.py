@@ -21,61 +21,16 @@ NEXTSTEP_PACK_SLUG = "nextstep-business-pack-4-livres"
 ASSETS_BASE_DIR = Path(__file__).resolve().parents[2] / "assets" / "books"
 
 DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
-    DEFAULT_BOOK_SLUG: {
-        "slug": DEFAULT_BOOK_SLUG,
-        "title": "La statistique appliquée à l’entreprise",
-        "author": "KORYXA",
-        "short_description": (
-            "20 chapitres expliqués simplement, des applications concrètes et des "
-            "exercices corrigés pour comprendre et utiliser la statistique dans l’entreprise."
-        ),
-        "cover_url": "/assets/books/statistique-entreprise-cover.png",
-        "launch_price_amount": 2000,
-        "regular_price_amount": 7500,
-        "currency": "XOF",
-        "launch_starts_at": os.getenv("BOOK_LAUNCH_STARTS_AT", "2026-12-24T00:00:00+00:00"),
-        "launch_ends_at": os.getenv("BOOK_LAUNCH_ENDS_AT", "2027-01-07T23:59:59+00:00"),
-        "is_active": True,
-        "pdf_filename": "La_statistique_appliquee_a_l_entreprise_KORYXA.pdf",
-        "interactive_filename": "edition_interactive.html",
-        "pages_count": 80,
-        "chapters_count": 20,
-        "parts_count": 5,
-        "category": "Statistiques & Data",
-        "badge": "PDF + Édition interactive",
-        "announcement": "Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA.",
-        "downloads": [
-            {
-                "id": "pdf",
-                "label": "Livre complet (PDF · 80 pages)",
-                "filename": "La_statistique_appliquee_a_l_entreprise_KORYXA.pdf",
-                "media_type": "application/pdf",
-                "pages": 80,
-                "is_bundle": False,
-            }
-        ],
-        "formats": [
-            {
-                "id": "pdf",
-                "label": "PDF téléchargeable",
-                "description": "80 pages mises en page, 20 chapitres, graphiques vectoriels, exercices et corrigés.",
-            },
-            {
-                "id": "interactive",
-                "label": "Édition interactive dans la plateforme",
-                "description": "Lecture web confortable, 4 simulateurs interactifs, étapes progressives et corrigés masquables.",
-            },
-        ],
-    },
     NEXTSTEP_PACK_SLUG: {
         "slug": NEXTSTEP_PACK_SLUG,
-        "title": "4 livres pour passer de l’idée à l’entreprise — NextStep Business",
+        "title": "De l’idée à l’entreprise en 4 étapes",
         "author": "Adjo Sylvie AWASSIMI & Yayra LAMADOKOU",
         "short_description": (
-            "Le pack complet NextStep Business (4 livres pratiques + guide de démarrage, 179 pages A4) : "
-            "trouver une idée rentable avec peu, valider parmi 30 business accessibles, décrocher ses premiers clients et structurer son entreprise."
+            "Lancer un business rentable à côté de son salaire sans risquer son épargne. "
+            "Coffret pratique 4 volumes + guide de démarrage (179 pages A4) : 30 idées accessibles, "
+            "méthode de validation terrain, 13 scripts de vente et 19 outils financiers en FCFA."
         ),
-        "cover_url": "/assets/books/nextstep-business-pack-4-livres-cover.jpg",
+        "cover_url": "/assets/books/nextstep-4-etapes-cover-v3.jpg",
         "launch_price_amount": 5000,
         "regular_price_amount": 8000,
         "currency": "XOF",
@@ -88,12 +43,12 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
         "chapters_count": 4,
         "parts_count": 4,
         "category": "Entrepreneuriat & Business",
-        "badge": "Pack 4 Livres PDF + ZIP",
-        "announcement": "Prix de lancement : 5 000 FCFA le pack complet de 4 livres (au lieu de 8 000 FCFA).",
+        "badge": "Coffret 4 volumes · 5 PDF + ZIP",
+        "announcement": "Prix de lancement : 5 000 FCFA le coffret complet de 4 livres (au lieu de 8 000 FCFA).",
         "downloads": [
             {
                 "id": "pack",
-                "label": "Tout le Pack complet (.ZIP · 5 PDF)",
+                "label": "Tout le Coffret complet (.ZIP · 5 PDF)",
                 "filename": "NextStep-Business-Pack-4-Livres.zip",
                 "media_type": "application/zip",
                 "pages": 179,
@@ -153,14 +108,61 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    DEFAULT_BOOK_SLUG: {
+        "slug": DEFAULT_BOOK_SLUG,
+        "title": "La statistique en entreprise",
+        "author": "KORYXA",
+        "short_description": (
+            "Maîtriser vos chiffres pour augmenter vos ventes et vos bénéfices. "
+            "20 chapitres concrets, cas réels et exercices corrigés pour transformer vos données "
+            "en décisions rentables et livrer des rapports fiables (80 pages PDF + 4 simulateurs interactifs)."
+        ),
+        "cover_url": "/assets/books/statistique-en-entreprise-cover-v3.jpg",
+        "launch_price_amount": 2000,
+        "regular_price_amount": 7500,
+        "currency": "XOF",
+        "launch_starts_at": os.getenv("BOOK_LAUNCH_STARTS_AT", "2026-12-24T00:00:00+00:00"),
+        "launch_ends_at": os.getenv("BOOK_LAUNCH_ENDS_AT", "2027-01-07T23:59:59+00:00"),
+        "is_active": True,
+        "pdf_filename": "La_statistique_appliquee_a_l_entreprise_KORYXA.pdf",
+        "interactive_filename": "edition_interactive.html",
+        "pages_count": 80,
+        "chapters_count": 20,
+        "parts_count": 5,
+        "category": "Statistiques & Data",
+        "badge": "Ouvrage pratique · PDF + Interactif",
+        "announcement": "Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA.",
+        "downloads": [
+            {
+                "id": "pdf",
+                "label": "Ouvrage complet (PDF · 80 pages)",
+                "filename": "La_statistique_appliquee_a_l_entreprise_KORYXA.pdf",
+                "media_type": "application/pdf",
+                "pages": 80,
+                "is_bundle": False,
+            }
+        ],
+        "formats": [
+            {
+                "id": "pdf",
+                "label": "PDF téléchargeable (80 pages)",
+                "description": "20 chapitres clairs, graphiques vectoriels, cas réels d’entreprise, exercices et corrigés détaillés.",
+            },
+            {
+                "id": "interactive",
+                "label": "Édition interactive dans la plateforme",
+                "description": "Lecture web confortable, 4 simulateurs interactifs, étapes progressives et corrigés masquables.",
+            },
+        ],
+    },
 }
 
 LIMITED_PREVIEWS_BY_SLUG: dict[str, dict[str, Any]] = {
     DEFAULT_BOOK_SLUG: {
         "slug": DEFAULT_BOOK_SLUG,
-        "title": "La statistique appliquée à l’entreprise",
+        "title": "La statistique en entreprise",
         "author": "KORYXA",
-        "cover_url": "/assets/books/statistique-entreprise-cover.png",
+        "cover_url": "/assets/books/statistique-en-entreprise-cover-v3.jpg",
         "toc_parts": [
             {
                 "part": "PARTIE I : COMPRENDRE LES DONNÉES",
@@ -220,9 +222,9 @@ LIMITED_PREVIEWS_BY_SLUG: dict[str, dict[str, Any]] = {
     },
     NEXTSTEP_PACK_SLUG: {
         "slug": NEXTSTEP_PACK_SLUG,
-        "title": "4 livres pour passer de l’idée à l’entreprise — NextStep Business",
+        "title": "De l’idée à l’entreprise en 4 étapes",
         "author": "Adjo Sylvie AWASSIMI & Yayra LAMADOKOU",
-        "cover_url": "/assets/books/nextstep-business-pack-4-livres-cover.jpg",
+        "cover_url": "/assets/books/nextstep-4-etapes-cover-v3.jpg",
         "toc_parts": [
             {
                 "part": "LIVRE 1 · TROUVER UNE IDÉE RENTABLE ET DÉMARRER AVEC PEU (40 PAGES)",
@@ -381,6 +383,11 @@ def _merge_product_meta(row: dict[str, Any]) -> dict[str, Any]:
     slug = str(row.get("slug") or "")
     meta = DEFAULT_PRODUCTS.get(slug, {})
     merged = dict(row)
+    # Toujours appliquer nos titres, descriptions et couvertures éditoriales v3 canoniques pour les ouvrages connus
+    if meta:
+        merged["title"] = meta["title"]
+        merged["short_description"] = meta["short_description"]
+        merged["cover_url"] = meta["cover_url"]
     merged.setdefault("pdf_filename", meta.get("pdf_filename"))
     merged.setdefault("interactive_filename", meta.get("interactive_filename"))
     merged.setdefault("pages_count", meta.get("pages_count", 80))

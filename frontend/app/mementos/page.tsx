@@ -144,7 +144,7 @@ export default function MementosHubPage() {
                   Tu veux aller plus loin avec le livre complet de Statistique ?
                 </p>
                 <p className="mt-0.5 text-xs text-slate-600">
-                  « La statistique appliquée à l’entreprise » — 20 chapitres, PDF 80 pages + édition interactive à 2 000 FCFA en lancement.
+                  « La statistique en entreprise » — Maîtriser vos chiffres pour augmenter vos ventes et vos bénéfices (20 chapitres, PDF 80 pages + édition interactive à 2 000 FCFA en lancement).
                 </p>
               </div>
             </div>

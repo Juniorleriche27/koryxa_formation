@@ -24,6 +24,7 @@ import { booksAPI, type BookCatalogItem, type BookPreviewData } from "@/lib/api"
 import {
   formatBookStatsLabel,
   getBookRelatedCourse,
+  getBookSalesAngle,
   getFallbackBookBySlug,
   getFallbackBookPreview,
 } from "@/lib/booksCatalog";
@@ -132,6 +133,7 @@ export default function DynamicBookProductPage() {
   const bundleDownload = downloads.find((d) => d.is_bundle);
   const individualDownloads = downloads.filter((d) => !d.is_bundle);
   const relatedCourse = getBookRelatedCourse(book.slug);
+  const salesAngle = getBookSalesAngle(book.slug);
 
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-[#0B2545] flex flex-col font-sans antialiased">
@@ -204,6 +206,11 @@ export default function DynamicBookProductPage() {
                   <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#0B2545] leading-tight">
                     {book.title}
                   </h1>
+                  {salesAngle?.subtitle && (
+                    <p className="mt-1.5 text-sm sm:text-base font-bold text-[#008b58] leading-snug">
+                      {salesAngle.subtitle}
+                    </p>
+                  )}
                   <p className="mt-1 text-xs sm:text-sm font-semibold text-slate-500">
                     Par <span className="text-[#0B2545] font-bold">{book.author}</span>
                   </p>
@@ -352,6 +359,46 @@ export default function DynamicBookProductPage() {
 
         {/* Aperçu & Sommaire */}
         <section id="apercu-gratuit" className="mx-auto max-w-6xl px-3.5 sm:px-6 py-6 sm:py-10 space-y-5">
+          {salesAngle && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+              {/* Pour qui est cet ouvrage ? */}
+              <div className="lg:col-span-6 rounded-2xl bg-white p-4 sm:p-6 shadow-[0_2px_14px_rgba(11,37,69,0.06)]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#008b58]">
+                  Pour qui est cet ouvrage ?
+                </p>
+                <h2 className="mt-0.5 text-base sm:text-lg font-extrabold text-[#0B2545]">
+                  Conçu pour passer directement à l&apos;action
+                </h2>
+                <ul className="mt-3.5 space-y-2.5 text-xs sm:text-[13px] leading-relaxed text-slate-700">
+                  {salesAngle.forWho.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#00a86b]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Réponses aux questions clés */}
+              <div className="lg:col-span-6 rounded-2xl bg-white p-4 sm:p-6 shadow-[0_2px_14px_rgba(11,37,69,0.06)]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#008b58]">
+                  Questions fréquentes
+                </p>
+                <h2 className="mt-0.5 text-base sm:text-lg font-extrabold text-[#0B2545]">
+                  Tout savoir avant de commander
+                </h2>
+                <div className="mt-3.5 space-y-3">
+                  {salesAngle.objections.map((obj, idx) => (
+                    <div key={idx} className="rounded-xl bg-[#F4F7FA] p-3">
+                      <p className="text-xs font-extrabold text-[#0B2545]">{obj.q}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{obj.a}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="rounded-2xl bg-white p-4 sm:p-6 shadow-[0_2px_14px_rgba(11,37,69,0.06)]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>

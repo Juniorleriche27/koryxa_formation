@@ -20,7 +20,7 @@ export default function MementoStatistiquesPage() {
       searchPlaceholder="Chercher une notion (ex. p-valeur, ANOVA, Bayes, IQR)..."
       sections={STATISTICS_SECTIONS}
       ctaTitle="Tu veux comprendre chaque calcul pas à pas avec des exercices corrigés ?"
-      ctaSubtitle="Découvre notre livre « La statistique appliquée à l’entreprise » : 20 chapitres, PDF 80 pages + édition interactive avec simulateurs à 2 000 FCFA en lancement."
+      ctaSubtitle="Découvre notre ouvrage « La statistique en entreprise » — Maîtriser vos chiffres pour augmenter vos ventes et vos bénéfices (20 chapitres, PDF 80 pages + 4 simulateurs interactifs à 2 000 FCFA en lancement)."
       ctaPrimary={{ label: "Découvrir le livre (2 000 F)", href: "/livres/statistique-appliquee-entreprise" }}
       ctaSecondary={{ label: "Formation Stats & Python", href: "/statistics-data-science-python" }}
     />
