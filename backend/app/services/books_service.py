@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +16,9 @@ from typing import Any
 from fastapi import HTTPException
 
 from app.database import get_service_supabase
+
+_SYNC_LOCK = threading.Lock()
+_SUPABASE_BOOKS_SYNCED = False
 
 DEFAULT_BOOK_SLUG = "statistique-appliquee-entreprise"
 NEXTSTEP_PACK_SLUG = "nextstep-business-pack-4-livres"
@@ -409,8 +413,24 @@ def _ensure_supabase_product_exists(db: Any, slug: str) -> None:
     if not meta:
         return
     try:
-        res = db.table("digital_products").select("slug").eq("slug", slug).limit(1).execute()
+        res = (
+            db.table("digital_products")
+            .select("slug,title,author,short_description,cover_url,is_active")
+            .eq("slug", slug)
+            .limit(1)
+            .execute()
+        )
+        now_iso = datetime.now(timezone.utc).isoformat()
         if res.data:
+            existing = res.data[0]
+            updates: dict[str, Any] = {}
+            for field in ("title", "author", "short_description", "cover_url", "is_active"):
+                desired = bool(meta.get(field, True)) if field == "is_active" else meta[field]
+                if existing.get(field) != desired:
+                    updates[field] = desired
+            if updates:
+                updates["updated_at"] = now_iso
+                db.table("digital_products").update(updates).eq("slug", slug).execute()
             return
         db.table("digital_products").insert(
             {
@@ -425,14 +445,50 @@ def _ensure_supabase_product_exists(db: Any, slug: str) -> None:
                 "launch_starts_at": meta["launch_starts_at"],
                 "launch_ends_at": meta["launch_ends_at"],
                 "is_active": bool(meta.get("is_active", True)),
+                "created_at": now_iso,
+                "updated_at": now_iso,
             }
         ).execute()
     except Exception:
         pass
 
 
+def is_books_catalog_synced() -> bool:
+    return _SUPABASE_BOOKS_SYNCED
+
+
+def sync_default_books_to_supabase(force: bool = False) -> dict[str, Any]:
+    """
+    Synchronise automatiquement tous les livres/coffrets de DEFAULT_PRODUCTS
+    vers la table Supabase public.digital_products (insertion des nouveaux livres
+    et mise à jour des titres, descriptions et couvertures des livres existants,
+    tout en préservant d'éventuels réglages manuels de tarifs admin).
+    """
+    global _SUPABASE_BOOKS_SYNCED
+    if not _use_supabase_books():
+        return {"synced": False, "reason": "sqlite_mode", "count": 0}
+    if _SUPABASE_BOOKS_SYNCED and not force:
+        return {"synced": True, "already_synced": True, "count": len(DEFAULT_PRODUCTS)}
+
+    with _SYNC_LOCK:
+        if _SUPABASE_BOOKS_SYNCED and not force:
+            return {"synced": True, "already_synced": True, "count": len(DEFAULT_PRODUCTS)}
+        try:
+            db = get_service_supabase()
+            synced_slugs: list[str] = []
+            for slug in DEFAULT_PRODUCTS.keys():
+                _ensure_supabase_product_exists(db, slug)
+                synced_slugs.append(slug)
+            _SUPABASE_BOOKS_SYNCED = True
+            return {"synced": True, "slugs": synced_slugs, "count": len(synced_slugs)}
+        except Exception as exc:
+            return {"synced": False, "error": str(exc), "count": 0}
+
+
 def _get_product_row(slug: str) -> dict[str, Any]:
     if _use_supabase_books():
+        if not _SUPABASE_BOOKS_SYNCED:
+            sync_default_books_to_supabase()
         try:
             db = get_service_supabase()
             res = db.table("digital_products").select("*").eq("slug", slug).limit(1).execute()
@@ -545,6 +601,8 @@ def get_book_catalog_item(slug: str, now: datetime | None = None) -> dict[str, A
 
 
 def list_books_catalog(now: datetime | None = None) -> list[dict[str, Any]]:
+    if _use_supabase_books() and not _SUPABASE_BOOKS_SYNCED:
+        sync_default_books_to_supabase()
     items: list[dict[str, Any]] = []
     for slug in _list_all_product_slugs():
         try:

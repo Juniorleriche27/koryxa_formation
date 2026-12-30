@@ -20,6 +20,7 @@ from app.services.books_service import (
     has_book_access,
     list_books_catalog,
     list_user_books,
+    sync_default_books_to_supabase,
     update_book_pricing_admin,
 )
 
@@ -178,6 +179,14 @@ def admin_update_pricing(
         launch_price_amount=payload.launch_price_amount,
         regular_price_amount=payload.regular_price_amount,
     )
+
+
+@router.post("/internal/admin/sync")
+def admin_sync_books(
+    x_koryxa_bridge_key: str | None = Header(default=None),
+):
+    _require_internal_bridge(x_koryxa_bridge_key)
+    return sync_default_books_to_supabase(force=True)
 
 
 @router.post("/internal/admin/{slug}/grant")

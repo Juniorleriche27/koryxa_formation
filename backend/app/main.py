@@ -1,11 +1,21 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.config import settings
 from app.middleware.security import SecurityHeadersMiddleware, SensitiveRouteRateLimitMiddleware
 from app.routers import auth, courses, exercises, integrations, lessons, modules, progress, projects, certificates, notebook, ai, validation, access, theory, commerce, notifications, stories, books
+from app.services.books_service import is_books_catalog_synced, sync_default_books_to_supabase
 
-app = FastAPI(title="KORYXA Formation API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Synchronise automatiquement le catalogue livres/coffrets vers Supabase à chaque démarrage
+    sync_default_books_to_supabase(force=True)
+    yield
+
+
+app = FastAPI(title="KORYXA Formation API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(SensitiveRouteRateLimitMiddleware)
@@ -68,4 +78,8 @@ def health_check():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "koryxa-formation-api"}
+    return {
+        "status": "ok",
+        "service": "koryxa-formation-api",
+        "books_synced": is_books_catalog_synced(),
+    }
