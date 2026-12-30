@@ -321,7 +321,7 @@ def _dispatch_verified_purchase_capi(
     )
 
 
-def process_koryxa_pay_webhook(payload) -> dict:
+def process_koryxa_pay_webhook(payload, send_capi: bool = True) -> dict:
     db = get_service_supabase()
     now = datetime.now(timezone.utc).isoformat()
 
@@ -363,17 +363,18 @@ def process_koryxa_pay_webhook(payload) -> dict:
             book_title = get_book_catalog_item(payload.item_slug).get("title", book_title)
         except Exception:
             pass
-        book_res["meta_capi"] = _dispatch_verified_purchase_capi(
-            transaction_id=payload.transaction_id,
-            item_type="book",
-            item_slug=payload.item_slug,
-            amount=float(payload.amount),
-            currency=payload.currency,
-            learner_email=payload.learner_email,
-            clerk_user_id=payload.clerk_user_id,
-            purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
-            fallback_title=book_title,
-        )
+        if send_capi:
+            book_res["meta_capi"] = _dispatch_verified_purchase_capi(
+                transaction_id=payload.transaction_id,
+                item_type="book",
+                item_slug=payload.item_slug,
+                amount=float(payload.amount),
+                currency=payload.currency,
+                learner_email=payload.learner_email,
+                clerk_user_id=payload.clerk_user_id,
+                purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
+                fallback_title=book_title,
+            )
         return book_res
 
     if event == "payment.failed":
@@ -543,16 +544,20 @@ def process_koryxa_pay_webhook(payload) -> dict:
         if payload.item_type == "pack"
         else None
     )
-    capi_info = _dispatch_verified_purchase_capi(
-        transaction_id=payload.transaction_id,
-        item_type=payload.item_type,
-        item_slug=payload.item_slug,
-        amount=float(payload.amount),
-        currency=payload.currency,
-        learner_email=learner_email,
-        clerk_user_id=payload.clerk_user_id,
-        purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
-        fallback_title=pack_title or payload.item_slug.replace("-", " ").title(),
+    capi_info = (
+        _dispatch_verified_purchase_capi(
+            transaction_id=payload.transaction_id,
+            item_type=payload.item_type,
+            item_slug=payload.item_slug,
+            amount=float(payload.amount),
+            currency=payload.currency,
+            learner_email=learner_email,
+            clerk_user_id=payload.clerk_user_id,
+            purchase_attempt_id=getattr(payload, "purchase_attempt_id", None),
+            fallback_title=pack_title or payload.item_slug.replace("-", " ").title(),
+        )
+        if send_capi
+        else {"sent": False, "skipped": True}
     )
 
     return {

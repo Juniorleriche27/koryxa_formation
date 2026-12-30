@@ -12,6 +12,7 @@ import {
   Eye,
   FileUp,
   Flame,
+  GraduationCap,
   LockKeyhole,
   PenLine,
   Star,
@@ -572,6 +573,23 @@ export default function AdminHistoiresPage() {
     <main className="min-h-screen bg-[#F4F7FA] text-[#0B2545] p-4 sm:p-8">
       <div className="mx-auto max-w-6xl space-y-5">
         <header className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center rounded-full bg-white p-1 shadow-[0_2px_10px_rgba(11,37,69,0.06)] border border-slate-200/70 gap-1">
+              <Link
+                href="/admin/formation"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold text-slate-600 hover:bg-[#F4F7FA] hover:text-[#0B2545] transition"
+              >
+                <GraduationCap size={14} /> Admin Formation
+              </Link>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2545] px-4 py-1.5 text-xs font-extrabold text-white">
+                <BookOpen size={14} /> Admin Histoires
+              </span>
+            </div>
+            <div className="shrink-0">
+              <KoryxaUserNav variant="desktop" />
+            </div>
+          </div>
+
           <div className="flex items-start justify-between gap-4">
             <div>
               <a
@@ -585,9 +603,6 @@ export default function AdminHistoiresPage() {
               <h1 className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-[#0B2545]">
                 Studio &amp; Pilotage Histoires
               </h1>
-            </div>
-            <div className="shrink-0">
-              <KoryxaUserNav variant="desktop" />
             </div>
           </div>
 

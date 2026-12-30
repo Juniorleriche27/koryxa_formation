@@ -67,6 +67,18 @@ class ManualMetaPurchaseSchema(BaseModel):
     test_event_code: str | None = Field(default=None, max_length=60)
 
 
+class AdminManualGrantSchema(BaseModel):
+    learner_email: str = Field(min_length=3, max_length=255)
+    item_type: Literal["course", "pack", "book"] = "course"
+    item_slug: str = Field(min_length=2, max_length=120)
+    amount_paid: float = Field(default=0, ge=0)
+    currency: str = "XOF"
+    customer_name: str | None = Field(default=None, max_length=120)
+    customer_phone: str | None = Field(default=None, max_length=40)
+    send_meta_purchase: bool = True
+    note: str | None = Field(default=None, max_length=255)
+
+
 class InternalInitiateKoryxaPaySchema(InitiateKoryxaPaySchema):
     customer_id: str = Field(min_length=2, max_length=255)
     customer_email: str = Field(min_length=3, max_length=255)
