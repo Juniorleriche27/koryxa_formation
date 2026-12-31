@@ -207,6 +207,26 @@ def _sync_single_course(db, course_slug: str, packs: list[dict[str, Any]]) -> di
             lambda b=batch: db.table("quiz_questions").upsert(b, on_conflict="module_id,order_index").execute()
         )
 
+    # Désactive d'éventuelles anciennes questions hors plage (order_index > max synchronisé, hors test final)
+    max_order_by_module: dict[str, int] = {}
+    for q in quiz_rows:
+        mid = q["module_id"]
+        oi = int(q["order_index"])
+        if oi > max_order_by_module.get(mid, 0):
+            max_order_by_module[mid] = oi
+    for mid, max_oi in max_order_by_module.items():
+        try:
+            _execute_with_retry(
+                lambda m=mid, mx=max_oi: db.table("quiz_questions")
+                .update({"is_active": False})
+                .eq("module_id", m)
+                .eq("is_final_test", False)
+                .gt("order_index", mx)
+                .execute()
+            )
+        except Exception:
+            pass
+
     return {
         "synced": True,
         "modules": len(seen_modules),

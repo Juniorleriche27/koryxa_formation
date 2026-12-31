@@ -652,7 +652,7 @@ export default function ModuleDetailPage() {
                       </Link>
                     )}
                   </div>
-                ) : courseSlug !== DEFAULT_COURSE_SLUG ? (
+                ) : (
                   <CourseLearningContent
                     courseSlug={courseSlug}
                     moduleId={id}
@@ -676,93 +676,6 @@ export default function ModuleDetailPage() {
                     }
                     rightPanelOpen={aiOpen}
                   />
-                ) : loadingNb ? (
-                  <div className="rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center text-slate-600 shadow-xs">
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                      className="mx-auto h-8 w-8 rounded-full border-2 border-[#00a86b] border-t-transparent"
-                    />
-                    <p className="mt-4 font-bold text-slate-800">Chargement du notebook…</p>
-                  </div>
-                ) : cells.length > 0 ? (
-                  <div className="space-y-6">
-                    <NotebookViewer cells={cells} moduleTitle={module.title} />
-                    <QuizBlock
-                      moduleId={id}
-                      passScore={moduleStatus?.quiz_pass_score || module.quiz_pass_score || 12}
-                      isValidated={completed}
-                      bestScore={moduleStatus?.quiz_best_score ?? null}
-                      nextModuleHref={
-                        nextModuleStatus?.module_id
-                          ? courseRoutes.module(nextModuleStatus.module_id, courseSlug)
-                          : null
-                      }
-                      nextModuleTitle={
-                        nextModuleStatus
-                          ? `Module ${nextModuleStatus.order_index} : ${nextModuleStatus.title || "Suite"}`
-                          : null
-                      }
-                      onValidated={handleModuleValidated}
-                    />
-                    {canGoToNextModule && nextModuleStatus && (
-                      <section className="rounded-3xl border border-emerald-300 bg-emerald-50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                          <p className="text-xs font-extrabold uppercase tracking-wider text-[#008b58]">
-                            Étape suivante débloquée
-                          </p>
-                          <h2 className="mt-1 text-lg font-extrabold text-[#0B2545]">
-                            Module {nextModuleStatus.order_index} : {nextModuleStatus.title || "Suite"}
-                          </h2>
-                        </div>
-                        <Link
-                          href={courseRoutes.module(nextModuleStatus.module_id, courseSlug)}
-                          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#00a86b] px-5 text-sm font-bold text-white hover:bg-[#008b58] transition"
-                        >
-                          Module suivant <ChevronRight size={16} />
-                        </Link>
-                      </section>
-                    )}
-                  </div>
-                ) : isPythonNotebookModule(courseSlug, module) ? (
-                  <div role="alert" className="rounded-3xl border border-amber-200 bg-amber-50 px-6 py-12 text-center text-amber-950">
-                    <AlertTriangle size={36} className="mx-auto text-amber-600" />
-                    <p className="mt-3 text-lg font-extrabold">Le laboratoire Python n’a pas pu être chargé</p>
-                    <button
-                      type="button"
-                      onClick={() => window.location.reload()}
-                      className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0B2545] px-5 py-2.5 text-xs font-bold text-white"
-                    >
-                      <RefreshCw size={14} /> Recharger
-                    </button>
-                  </div>
-                ) : (
-                  (() => {
-                    const docResource = module.resources?.find(
-                      (resource) =>
-                        resource.type === "notebook" || resource.type === "article" || resource.type === "dataset"
-                    );
-                    if (docResource) {
-                      return (
-                        <div className="space-y-6">
-                          <DocumentViewer resource={docResource} />
-                          <QuizBlock
-                            moduleId={id}
-                            passScore={moduleStatus?.quiz_pass_score || module.quiz_pass_score || 12}
-                            isValidated={completed}
-                            bestScore={moduleStatus?.quiz_best_score ?? null}
-                            onValidated={handleModuleValidated}
-                          />
-                        </div>
-                      );
-                    }
-                    return (
-                      <div className="rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center text-slate-600">
-                        <BookOpen size={40} className="mx-auto mb-3 text-[#00a86b]" />
-                        <p className="text-base font-bold text-[#0B2545]">Contenu bientôt disponible.</p>
-                      </div>
-                    );
-                  })()
                 )}
               </>
             )}

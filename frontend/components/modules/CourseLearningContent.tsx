@@ -26,6 +26,8 @@ import SqlInteractiveLab from "@/components/modules/SqlInteractiveLab";
 import ExcelInteractiveLab from "@/components/modules/ExcelInteractiveLab";
 import PowerBiInteractiveLab from "@/components/modules/PowerBiInteractiveLab";
 import StatisticsPythonLab from "@/components/modules/StatisticsPythonLab";
+import PythonDataAnalystLab from "@/components/modules/PythonDataAnalystLab";
+import MachineLearningPythonLab from "@/components/modules/MachineLearningPythonLab";
 
 export interface LearningStepItem {
   id: string;
@@ -397,7 +399,9 @@ export default function CourseLearningContent({
       courseSlug === "sql-data-analyst" ||
       courseSlug === "excel-data-analyst" ||
       courseSlug === "power-bi-data-analyst" ||
-      courseSlug === "statistics-data-science-python";
+      courseSlug === "statistics-data-science-python" ||
+      courseSlug === "python-data-analyst" ||
+      courseSlug === "machine-learning-python";
 
     if (hasPracticeContent || hasInteractiveLab) {
       list.push({
@@ -411,6 +415,10 @@ export default function CourseLearningContent({
             ? "Exercices & Labo Power BI / DAX"
             : courseSlug === "statistics-data-science-python"
             ? "Exercices & Labo Python Statistiques"
+            : courseSlug === "python-data-analyst"
+            ? "Exercices & Labo Python interactif"
+            : courseSlug === "machine-learning-python"
+            ? "Exercices & Labo Machine Learning"
             : "Exercices, Ressources & Projet",
         shortLabel:
           courseSlug === "sql-data-analyst"
@@ -421,6 +429,10 @@ export default function CourseLearningContent({
             ? "Pratique & DAX"
             : courseSlug === "statistics-data-science-python"
             ? "Pratique & Python"
+            : courseSlug === "python-data-analyst"
+            ? "Pratique & Python"
+            : courseSlug === "machine-learning-python"
+            ? "Pratique & ML"
             : "Pratique",
         kind: hasInteractiveLab ? "lab" : "practice",
       });
@@ -700,6 +712,8 @@ export default function CourseLearningContent({
           {courseSlug === "excel-data-analyst" && <ExcelInteractiveLab moduleOrder={moduleOrder} />}
           {courseSlug === "power-bi-data-analyst" && <PowerBiInteractiveLab moduleOrder={moduleOrder} />}
           {courseSlug === "statistics-data-science-python" && <StatisticsPythonLab moduleOrder={moduleOrder} />}
+          {courseSlug === "python-data-analyst" && <PythonDataAnalystLab moduleOrder={moduleOrder} />}
+          {courseSlug === "machine-learning-python" && <MachineLearningPythonLab moduleOrder={moduleOrder} />}
 
           {practicalResource && (
             <section className="rounded-3xl border border-slate-200/80 bg-[#0B2545] p-5 sm:p-6 text-white shadow-sm">
