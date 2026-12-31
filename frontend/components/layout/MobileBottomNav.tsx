@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Film, GraduationCap, LayoutGrid } from "lucide-react";
 
-const HIDDEN_PREFIXES = ["/checkout", "/login", "/register", "/admin", "/livres/"];
+const HIDDEN_PREFIXES = ["/checkout", "/login", "/register", "/admin", "/livres/", "/formations/"];
 
 export default function MobileBottomNav() {
   const pathname = usePathname() || "/";

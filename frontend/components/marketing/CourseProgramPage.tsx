@@ -19,6 +19,8 @@ import { formatUsd } from "@/lib/pricing";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import NotificationCoachButton from "@/components/pwa/NotificationCoachButton";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
+import Footer from "@/components/layout/Footer";
+import CourseMobileStickyBar from "@/components/marketing/CourseMobileStickyBar";
 
 export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
   const program = COURSE_PROGRAMS[slug];
@@ -58,7 +60,7 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 pb-24 md:pb-14">
+      <main className="flex-1 mx-auto w-full max-w-6xl px-3.5 py-4 sm:px-6 sm:py-10 pb-14">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-[#008b58] transition"
@@ -67,8 +69,8 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
         </Link>
 
         {/* Hero + Carte Tarif */}
-        <section className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs">
+        <section className="mt-4 sm:mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+          <div className="lg:col-span-7 rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-8 shadow-xs">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-[11px] font-bold text-[#008b58]">
                 {program.category}
@@ -78,44 +80,44 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
               </span>
             </div>
 
-            <h1 className="mt-3 text-2xl sm:text-4xl font-black tracking-tight text-slate-950 leading-tight">
+            <h1 className="mt-2.5 sm:mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 leading-tight">
               {program.title}
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="mt-2.5 sm:mt-3 text-xs sm:text-base text-slate-600 leading-relaxed">
               {program.tagline}
             </p>
 
             {/* Métriques clés */}
-            <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-3">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                  <Clock size={13} className="text-[#00a86b]" /> Durée estimée
+            <div className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-2.5 sm:p-3">
+                <p className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-500">
+                  <Clock size={12} className="text-[#00a86b] shrink-0" /> Durée
                 </p>
-                <p className="mt-1 text-sm font-extrabold text-slate-950">{program.totalDuration}</p>
+                <p className="mt-1 text-xs sm:text-sm font-extrabold text-slate-950">{program.totalDuration}</p>
               </div>
-              <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-3">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                  <Layers3 size={13} className="text-[#00a86b]" /> Programme
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-2.5 sm:p-3">
+                <p className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-500">
+                  <Layers3 size={12} className="text-[#00a86b] shrink-0" /> Programme
                 </p>
-                <p className="mt-1 text-sm font-extrabold text-slate-950">{program.modulesCount} modules</p>
+                <p className="mt-1 text-xs sm:text-sm font-extrabold text-slate-950">{program.modulesCount} modules</p>
               </div>
-              <div className="col-span-2 sm:col-span-1 rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-3">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                  <Award size={13} className="text-[#00a86b]" /> Validation
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-2.5 sm:p-3">
+                <p className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-500">
+                  <Award size={12} className="text-[#00a86b] shrink-0" /> Validation
                 </p>
-                <p className="mt-1 text-sm font-extrabold text-slate-950">Certificat QR</p>
+                <p className="mt-1 text-xs sm:text-sm font-extrabold text-slate-950">Certificat QR</p>
               </div>
             </div>
 
             {/* Points forts */}
-            <div className="mt-6 border-t border-slate-100 pt-5">
+            <div className="mt-5 border-t border-slate-100 pt-4 sm:pt-5">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Ce que vous allez maîtriser
               </h2>
-              <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-700">
+              <ul className="mt-2.5 sm:mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 text-xs sm:text-sm text-slate-700">
                 {program.highlights.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <CheckCircle2 size={16} className="text-[#00a86b] shrink-0 mt-0.5" />
+                    <CheckCircle2 size={15} className="text-[#00a86b] shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -124,27 +126,27 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
           </div>
 
           {/* Carte Inscription */}
-          <aside className="lg:col-span-5 rounded-3xl border-2 border-[#00a86b]/50 bg-white p-6 sm:p-7 shadow-md">
+          <aside id="course-primary-cta" className="lg:col-span-5 rounded-3xl border-2 border-[#00a86b]/50 bg-white p-5 sm:p-7 shadow-md">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00a86b]/10 px-3 py-1 text-[11px] font-bold text-[#008b58]">
               <LockKeyhole size={13} /> Accès immédiat &amp; à vie
             </span>
 
-            <div className="mt-4">
+            <div className="mt-3.5 sm:mt-4">
               <div className="flex items-baseline gap-2.5">
-                <span className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight">
+                <span className="text-3xl sm:text-4xl font-extrabold text-slate-950 tracking-tight">
                   {program.priceFcfa.toLocaleString("fr-FR")} FCFA
                 </span>
                 <span className="text-sm font-bold text-slate-400 line-through">
                   {program.oldPriceFcfa.toLocaleString("fr-FR")} F
                 </span>
               </div>
-              <p className="mt-1 text-sm font-extrabold text-[#008b58]">
+              <p className="mt-1 text-sm font-bold text-[#008b58]">
                 ≈ {priceUsd} USD{" "}
                 <span className="text-xs font-semibold text-slate-400 line-through">({oldPriceUsd})</span>
               </p>
             </div>
 
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-4 sm:mt-5 space-y-2.5">
               <Link
                 href={`/checkout?course=${encodeURIComponent(program.slug)}`}
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-5 py-3 text-sm font-extrabold text-white shadow-md hover:bg-[#008b58] transition"
@@ -171,7 +173,7 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
               </Link>
             </div>
 
-            <div className="mt-5 border-t border-slate-100 pt-4 space-y-2 text-xs text-slate-600">
+            <div className="mt-4 sm:mt-5 border-t border-slate-100 pt-4 space-y-2 text-xs text-slate-600">
               <p className="flex items-center gap-2">
                 <ShieldCheck size={15} className="text-[#00a86b] shrink-0" />
                 Paiement Mobile Money (Wave, Orange, MTN, Moov, TMoney) &amp; CB
@@ -179,6 +181,9 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
               <p className="flex items-center gap-2">
                 <BookOpen size={15} className="text-[#00a86b] shrink-0" />
                 100 % en ligne à votre rythme, QCM (12/20 min.) + projet final
+              </p>
+              <p className="text-[11px] text-slate-500 pt-0.5">
+                Un souci après paiement ? Support disponible via le chat en bas à droite.
               </p>
             </div>
           </aside>
@@ -222,29 +227,55 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
           </div>
         </section>
 
-        {/* Projet final certifiant */}
-        <section className="mt-6 rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-white p-6 sm:p-8 shadow-xs">
+        {/* Projet final certifiant + CTA de rappel en fin de programme */}
+        <section
+          id="course-bottom-cta"
+          className="mt-6 rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-white p-5 sm:p-8 shadow-xs space-y-5"
+        >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="max-w-3xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00a86b] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
                 <Award size={13} /> Projet Final Portfolio &amp; Certification
               </span>
-              <h2 className="mt-3 text-xl sm:text-2xl font-black text-slate-950">
+              <h2 className="mt-3 text-xl sm:text-2xl font-extrabold text-slate-950">
                 {program.finalProjectTitle}
               </h2>
               <p className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 {program.finalProjectSummary}
               </p>
             </div>
-            <Link
-              href={`/checkout?course=${encodeURIComponent(program.slug)}`}
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-950 px-6 py-3 text-xs sm:text-sm font-bold text-white hover:bg-[#00a86b] transition"
-            >
-              Démarrer ce parcours <ArrowRight size={15} />
-            </Link>
+            <div className="flex flex-col items-stretch md:items-end gap-2 shrink-0">
+              <div className="flex items-baseline gap-2">
+                <span className="text-xl sm:text-2xl font-extrabold text-[#0B2545]">
+                  {program.priceFcfa.toLocaleString("fr-FR")} FCFA
+                </span>
+                <span className="text-xs font-bold text-slate-400 line-through">
+                  {program.oldPriceFcfa.toLocaleString("fr-FR")} F
+                </span>
+              </div>
+              <Link
+                href={`/checkout?course=${encodeURIComponent(program.slug)}`}
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#00a86b] px-6 py-3 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
+              >
+                Acheter maintenant ({program.priceFcfa.toLocaleString("fr-FR")} FCFA) <ArrowRight size={15} />
+              </Link>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/60 pt-3.5 text-[11px] text-slate-600">
+            <span className="inline-flex items-center gap-1 font-semibold">
+              <ShieldCheck size={13} className="text-[#008b58]" /> Accès immédiat &amp; à vie · Mobile Money &amp; CB sécurisé
+            </span>
+            <span>Un souci après paiement ? Support disponible via le chat en bas à droite.</span>
           </div>
         </section>
       </main>
+
+      <Footer />
+      <CourseMobileStickyBar
+        slug={program.slug}
+        priceFcfa={program.priceFcfa}
+        oldPriceFcfa={program.oldPriceFcfa}
+      />
     </div>
   );
 }

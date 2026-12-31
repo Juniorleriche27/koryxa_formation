@@ -555,8 +555,8 @@ export default function DynamicBookProductPage() {
             )}
           </div>
 
-          {/* Passerelle vers formation associée : masquée avant paiement sur le coffret Meta Ads pour éviter toute distraction */}
-          {relatedCourse && (hasAccess || book.slug !== "nextstep-business-pack-4-livres") && (
+          {/* Passerelle vers formation associée : masquée avant paiement sur tous les livres pour éviter toute distraction */}
+          {relatedCourse && hasAccess && (
             <div className="rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5 shadow-[0_2px_14px_rgba(11,37,69,0.05)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#008b58]">
