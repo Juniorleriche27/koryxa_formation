@@ -825,11 +825,17 @@ def admin_manual_grant(
 @router.post("/koryxa-pay/callback")
 def koryxa_pay_callback(payload: KoryxaPayStatusCallbackSchema):
     payment = get_koryxa_pay_payment(payload.payment_id)
-    if payment.get("payment_status") != "succeeded" or payment.get("order_id") != payload.order_id:
+    pay_status = str(payment.get("payment_status") or "").strip().lower()
+    if pay_status not in {"succeeded", "paid", "completed", "success"} or payment.get("order_id") != payload.order_id:
         raise HTTPException(status_code=409, detail="Paiement non confirmé")
     metadata = payment.get("metadata") or {}
-    customer_id = str(payment.get("customer_id") or "")
-    learner_email = metadata.get("learner_email") or (customer_id if "@" in customer_id else None)
+    customer_id = str(payment.get("customer_id") or "").strip()
+    learner_email = (
+        metadata.get("learner_email")
+        or (customer_id if "@" in customer_id else None)
+        or (f"{customer_id}@koryxa.local" if customer_id else "client@koryxa.local")
+    )
+    amount_minor = payment.get("amount_minor", 0)
     verified = KoryxaPayWebhookSchema(
         event="payment.success",
         transaction_id=payload.payment_id,
@@ -837,12 +843,17 @@ def koryxa_pay_callback(payload: KoryxaPayStatusCallbackSchema):
         clerk_user_id=customer_id,
         item_type=metadata.get("item_type", "course"),
         item_slug=payment.get("product_code"),
-        amount=payment.get("amount_minor", 0),
+        amount=amount_minor,
         currency=payment.get("currency", "XOF"),
         payment_method="other",
         purchase_attempt_id=metadata.get("purchase_attempt_id"),
     )
-    return process_koryxa_pay_webhook(verified)
+    result = process_koryxa_pay_webhook(verified)
+    if isinstance(result, dict):
+        result.setdefault("amount_verified", int(round(float(amount_minor or 0))))
+        result.setdefault("item_type", verified.item_type)
+        result.setdefault("item_slug", verified.item_slug)
+    return result
 
 
 def _initiate_koryxa_pay(

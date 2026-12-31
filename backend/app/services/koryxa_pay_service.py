@@ -82,7 +82,7 @@ def create_koryxa_pay_checkout(
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=10) as response:
+        with urllib.request.urlopen(req, timeout=20) as response:
             res_data = json.loads(response.read().decode("utf-8"))
             return res_data
     except urllib.error.HTTPError as exc:
@@ -107,7 +107,7 @@ def get_koryxa_pay_payment(payment_id: str) -> dict:
         "X-Project-Key": settings.KORYXA_PAY_PROJECT_KEY,
     })
     try:
-        with urllib.request.urlopen(req, timeout=10) as response:
+        with urllib.request.urlopen(req, timeout=20) as response:
             return json.loads(response.read().decode("utf-8"))
     except Exception as exc:
         raise HTTPException(status_code=502, detail="Vérification KORYXA Pay impossible") from exc

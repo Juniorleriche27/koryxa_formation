@@ -116,8 +116,10 @@ const challengesConfig: Record<
 
 function ClerkCheckoutIdentity({
   onIdentityDetected,
+  isBook,
 }: {
   onIdentityDetected: (identity: { name?: string; phone?: string; email?: string; isSignedIn: boolean }) => void;
+  isBook?: boolean;
 }) {
   const { isLoaded, isSignedIn, user } = useUser();
 
@@ -182,7 +184,9 @@ function ClerkCheckoutIdentity({
             Connectez-vous à votre compte KORYXA
           </h4>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Pour que votre formation soit immédiatement débloquée dans votre espace apprenant dès validation du paiement, connectez-vous ou créez votre compte en 1 clic.
+            {isBook
+              ? "Pour recevoir immédiatement vos fichiers PDF et retrouver votre ouvrage à vie dans votre espace KORYXA, connectez-vous ou créez votre compte en 1 clic."
+              : "Pour que votre formation soit immédiatement débloquée dans votre espace apprenant dès validation du paiement, connectez-vous ou créez votre compte en 1 clic."}
           </p>
           <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
             <Link
@@ -206,8 +210,10 @@ function ClerkCheckoutIdentity({
 
 function SessionCheckoutIdentity({
   onIdentityDetected,
+  isBook,
 }: {
   onIdentityDetected: (identity: { name?: string; phone?: string; email?: string; isSignedIn: boolean }) => void;
+  isBook?: boolean;
 }) {
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [checked, setChecked] = useState(false);
@@ -258,7 +264,9 @@ function SessionCheckoutIdentity({
             Connectez-vous à votre compte KORYXA
           </h4>
           <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            Votre formation sera instantanément rattachée à votre espace apprenant dès confirmation.
+            {isBook
+              ? "Votre ouvrage sera instantanément débloqué et téléchargeable dans votre espace KORYXA dès confirmation."
+              : "Votre formation sera instantanément rattachée à votre espace apprenant dès confirmation."}
           </p>
           <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
             <Link
@@ -276,40 +284,61 @@ function SessionCheckoutIdentity({
 
 function CheckoutIdentityBlock({
   onIdentityDetected,
+  isBook,
 }: {
   onIdentityDetected: (identity: { name?: string; phone?: string; email?: string; isSignedIn: boolean }) => void;
+  isBook?: boolean;
 }) {
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
-    return <SessionCheckoutIdentity onIdentityDetected={onIdentityDetected} />;
+    return <SessionCheckoutIdentity onIdentityDetected={onIdentityDetected} isBook={isBook} />;
   }
-  return <ClerkCheckoutIdentity onIdentityDetected={onIdentityDetected} />;
+  return <ClerkCheckoutIdentity onIdentityDetected={onIdentityDetected} isBook={isBook} />;
 }
 
 type PostPurchaseOffer = {
   badge: string;
   title: string;
+  why: string;
   description: string;
   price: string;
   href: string;
+};
+
+const BOOK_STATISTIQUE_OFFER: PostPurchaseOffer = {
+  badge: "Ouvrage pratique · Prix lancement",
+  title: "La statistique en entreprise",
+  why: "Suite logique pour piloter par les chiffres",
+  description: "Maîtriser vos ventes, marges et bénéfices grâce aux chiffres (PDF 80 pages + 4 simulateurs interactifs).",
+  price: "2 000 FCFA",
+  href: "/checkout?book=statistique-appliquee-entreprise",
+};
+
+const BOOK_NEXTSTEP_OFFER: PostPurchaseOffer = {
+  badge: "Coffret 4 livres · 179 pages",
+  title: "De l’idée à l’entreprise en 4 étapes",
+  why: "Suite logique pour monétiser vos compétences",
+  description: "Lancer un business rentable à côté de son salaire sans risquer son épargne (5 PDF + ZIP).",
+  price: "5 000 FCFA",
+  href: "/checkout?book=nextstep-business-pack-4-livres",
 };
 
 function getPostPurchaseRecommendations(
   activeSlug: string,
   itemType: "book" | "challenge" | "pack" | "course"
 ): PostPurchaseOffer[] {
+  // 1. Livres
   if (itemType === "book" && activeSlug === "nextstep-business-pack-4-livres") {
     return [
       {
-        badge: "Ouvrage complémentaire · PDF + 4 simulateurs",
-        title: "La statistique en entreprise",
-        description: "Maîtriser vos chiffres pour augmenter vos ventes et vos bénéfices (20 chapitres concrets).",
-        price: "2 000 FCFA",
-        href: "/checkout?book=statistique-appliquee-entreprise",
+        ...BOOK_STATISTIQUE_OFFER,
+        why: "Indispensable dès vos premières ventes",
+        description: "Analysez vos ventes, votre marge et votre trésorerie sans erreur grâce à 20 chapitres concrets + 4 simulateurs.",
       },
       {
         badge: "Formation pratique · 12 modules",
         title: "Excel Data Analyst",
-        description: "Créez vos tableaux de bord de ventes, marges et trésorerie comme un pro sur Excel.",
+        why: "L’outil terrain n°1 des entrepreneurs",
+        description: "Construisez vous-même vos tableaux de bord de ventes, stocks et rentabilité sur Excel avec notre lab interactif.",
         price: "5 000 FCFA",
         href: "/checkout?course=excel-data-analyst",
       },
@@ -321,84 +350,248 @@ function getPostPurchaseRecommendations(
       {
         badge: "Formation complémentaire · 12 modules",
         title: "Statistiques & Data Science avec Python",
-        description: "Automatisez vos analyses statistiques, segmentations clients et prévisions en Python.",
+        why: "Automatisez tout ce que vous apprenez dans le livre",
+        description: "Passez des concepts du livre au code Python concret : tests statistiques, segmentation client et prévisions.",
+        price: "8 000 FCFA",
+        href: "/checkout?course=statistics-data-science-python",
+      },
+      BOOK_NEXTSTEP_OFFER,
+    ];
+  }
+
+  // 2. Packs Carrière (ne jamais recommander un cours déjà inclus dans le pack acheté)
+  if (itemType === "pack") {
+    if (activeSlug === "full-stack-data-analyst") {
+      return [
+        {
+          badge: "Évolution naturelle · 8 modules",
+          title: "Python Data Analyst",
+          why: "Complète votre triptyque Excel + SQL + Power BI",
+          description: "Automatisez vos analyses de gros volumes de données avec Pandas et Python pour viser des postes Data Analyst senior.",
+          price: "8 000 FCFA",
+          href: "/checkout?course=python-data-analyst",
+        },
+        BOOK_STATISTIQUE_OFFER,
+      ];
+    }
+
+    if (activeSlug === "data-scientist-ai-engineer") {
+      return [
+        {
+          badge: "Compétence production · 12 modules",
+          title: "Data Engineering avec Python et SQL",
+          why: "Le chaînon manquant pour industrialiser vos modèles IA",
+          description: "Concevez des pipelines ETL/ELT fiables, automatisés et prêts pour la production autour de vos modèles ML et RAG.",
+          price: "12 000 FCFA",
+          href: "/checkout?course=data-engineering-python-sql",
+        },
+        BOOK_NEXTSTEP_OFFER,
+      ];
+    }
+
+    if (activeSlug === "data-ultimate-all-access") {
+      return [BOOK_STATISTIQUE_OFFER, BOOK_NEXTSTEP_OFFER];
+    }
+  }
+
+  // 3. Les 8 formations individuelles (progression logique métier)
+  const nextByCourse: Record<string, [PostPurchaseOffer, PostPurchaseOffer]> = {
+    "excel-data-analyst": [
+      {
+        badge: "Étape suivante recommandée · 12 modules",
+        title: "SQL Data Analyst (PostgreSQL)",
+        why: "Passez des fichiers Excel aux vraies bases d’entreprise",
+        description: "Interrogez des millions de lignes avec SQL, CTE et fonctions analytiques dans un vrai environnement PostgreSQL.",
+        price: "5 000 FCFA",
+        href: "/checkout?course=sql-data-analyst",
+      },
+      BOOK_STATISTIQUE_OFFER,
+    ],
+    "sql-data-analyst": [
+      {
+        badge: "Étape suivante recommandée · 12 modules",
+        title: "Power BI Data Analyst",
+        why: "Transformez vos requêtes SQL en tableaux de bord exécutifs",
+        description: "Maîtrisez le modèle en étoile, DAX et les dashboards interactifs que les directions adorent.",
+        price: "8 000 FCFA",
+        href: "/checkout?course=power-bi-data-analyst",
+      },
+      BOOK_STATISTIQUE_OFFER,
+    ],
+    "power-bi-data-analyst": [
+      {
+        badge: "Duo indispensable · 12 modules",
+        title: "SQL Data Analyst (PostgreSQL)",
+        why: "Maîtrisez la source de données derrière Power BI",
+        description: "Préparez des tables propres et rapides en SQL pour alimenter tous vos rapports Power BI sans dépendre de l’IT.",
+        price: "5 000 FCFA",
+        href: "/checkout?course=sql-data-analyst",
+      },
+      {
+        badge: "Montée en gamme · 8 modules",
+        title: "Python Data Analyst",
+        why: "Automatisez les analyses complexes hors de portée de la BI",
+        description: "Nettoyage automatisé, scripts reproductibles et exploration avancée avec Python & Pandas.",
+        price: "8 000 FCFA",
+        href: "/checkout?course=python-data-analyst",
+      },
+    ],
+    "python-data-analyst": [
+      {
+        badge: "Étape suivante recommandée · 12 modules",
+        title: "Statistiques & Data Science avec Python",
+        why: "Passez de la description à la preuve et à la prévision",
+        description: "Tests d’hypothèses, régressions, segmentation et probabilités appliqués sur des cas réels d’entreprise.",
         price: "8 000 FCFA",
         href: "/checkout?course=statistics-data-science-python",
       },
       {
-        badge: "Coffret 4 livres · 179 pages",
-        title: "De l’idée à l’entreprise en 4 étapes",
-        description: "Lancer un business rentable à côté de son salaire sans risquer son épargne.",
+        badge: "Base incontournable · 12 modules",
+        title: "SQL Data Analyst (PostgreSQL)",
+        why: "90 % des missions Python exigent aussi SQL",
+        description: "Extrayez directement vos datasets depuis PostgreSQL avant de les analyser en Python.",
         price: "5 000 FCFA",
-        href: "/checkout?book=nextstep-business-pack-4-livres",
+        href: "/checkout?course=sql-data-analyst",
       },
-    ];
-  }
-
-  const nextCourseMap: Record<string, PostPurchaseOffer> = {
-    "excel-data-analyst": {
-      badge: "Étape suivante recommandée",
-      title: "SQL Data Analyst (PostgreSQL)",
-      description: "Interrogez de vraies bases d’entreprise avec SQL, CTE et fonctions analytiques.",
-      price: "5 000 FCFA",
-      href: "/checkout?course=sql-data-analyst",
-    },
-    "sql-data-analyst": {
-      badge: "Étape suivante recommandée",
-      title: "Power BI Data Analyst",
-      description: "Transformez vos requêtes SQL en tableaux de bord exécutifs dynamiques (DAX & Star Schema).",
-      price: "8 000 FCFA",
-      href: "/checkout?course=power-bi-data-analyst",
-    },
-    "python-data-analyst": {
-      badge: "Étape suivante recommandée",
-      title: "Statistiques & Data Science avec Python",
-      description: "Passez de l’analyse exploratoire à la modélisation statistique et aux prévisions.",
-      price: "8 000 FCFA",
-      href: "/checkout?course=statistics-data-science-python",
-    },
-    "power-bi-data-analyst": {
-      badge: "Formation complémentaire",
-      title: "SQL Data Analyst (PostgreSQL)",
-      description: "Maîtrisez la couche base de données qui alimente tous vos dashboards Power BI.",
-      price: "5 000 FCFA",
-      href: "/checkout?course=sql-data-analyst",
-    },
+    ],
+    "statistics-data-science-python": [
+      {
+        badge: "Étape suivante recommandée · 12 modules",
+        title: "Machine Learning avec Python",
+        why: "Passez des statistiques aux modèles prédictifs",
+        description: "Prédisez le churn client, les ventes et les risques métier avec Scikit-learn, XGBoost et validation croisée.",
+        price: "12 000 FCFA",
+        href: "/checkout?course=machine-learning-python",
+      },
+      BOOK_STATISTIQUE_OFFER,
+    ],
+    "machine-learning-python": [
+      {
+        badge: "Spécialisation haute valeur · 12 modules",
+        title: "LLM RAG Developer",
+        why: "Ajoutez l’IA Générative à votre profil Data Scientist",
+        description: "Construisez des assistants IA d’entreprise fiables sur vos propres documents (embeddings, chunking, garde-fous).",
+        price: "12 000 FCFA",
+        href: "/checkout?course=llm-rag",
+      },
+      {
+        badge: "Industrialisation · 12 modules",
+        title: "Data Engineering avec Python et SQL",
+        why: "Mettez vos données et modèles en production proprement",
+        description: "Pipelines ETL/ELT, qualité des données et orchestration pour passer du notebook à la production.",
+        price: "12 000 FCFA",
+        href: "/checkout?course=data-engineering-python-sql",
+      },
+    ],
+    "data-engineering-python-sql": [
+      {
+        badge: "Synergie IA moderne · 12 modules",
+        title: "LLM RAG Developer",
+        why: "Allez des pipelines classiques aux pipelines IA & vectoriels",
+        description: "Maîtrisez l’ingestion documentaire, le chunking et le RAG pour bâtir des architectures IA prêtes pour l’entreprise.",
+        price: "12 000 FCFA",
+        href: "/checkout?course=llm-rag",
+      },
+      {
+        badge: "Complément analytique · 12 modules",
+        title: "Machine Learning avec Python",
+        why: "Comprenez les modèles alimentés par vos pipelines",
+        description: "Feature engineering, scoring et déploiement de modèles prédictifs sur vos données préparées.",
+        price: "12 000 FCFA",
+        href: "/checkout?course=machine-learning-python",
+      },
+    ],
+    "llm-rag": [
+      {
+        badge: "Socle production · 12 modules",
+        title: "Data Engineering avec Python et SQL",
+        why: "Un système RAG n’est fiable que si son pipeline de données l’est",
+        description: "Structurez vos flux d’ingestion, qualité documentaire et bases SQL pour des applications IA robustes.",
+        price: "12 000 FCFA",
+        href: "/checkout?course=data-engineering-python-sql",
+      },
+      {
+        badge: "Complément IA · 12 modules",
+        title: "Machine Learning avec Python",
+        why: "Combinez LLM génératif et modèles prédictifs classiques",
+        description: "Scoring, classification et prévisions chiffrées pour couvrir 100 % des besoins IA en entreprise.",
+        price: "12 000 FCFA",
+        href: "/checkout?course=machine-learning-python",
+      },
+    ],
   };
 
-  const primaryCourse = nextCourseMap[activeSlug] || {
-    badge: "Formation populaire · 12 modules",
-    title: "SQL Data Analyst (PostgreSQL)",
-    description: "La compétence la plus demandée en entreprise pour exploiter les données.",
-    price: "5 000 FCFA",
-    href: "/checkout?course=sql-data-analyst",
-  };
+  return (
+    nextByCourse[activeSlug] || [
+      {
+        badge: "Formation pratique · 12 modules",
+        title: "SQL Data Analyst (PostgreSQL)",
+        why: "La compétence la plus demandée en entreprise",
+        description: "Interrogez de vraies bases d’entreprise avec SQL, CTE et fonctions analytiques.",
+        price: "5 000 FCFA",
+        href: "/checkout?course=sql-data-analyst",
+      },
+      BOOK_STATISTIQUE_OFFER,
+    ]
+  );
+}
 
-  const companionBook: PostPurchaseOffer = {
-    badge: "Ouvrage pratique · Prix lancement",
-    title: "La statistique en entreprise",
-    description: "Maîtriser vos chiffres pour augmenter vos ventes et vos bénéfices (PDF + 4 simulateurs).",
-    price: "2 000 FCFA",
-    href: "/checkout?book=statistique-appliquee-entreprise",
-  };
+const LAST_CHECKOUT_STORAGE_KEY = "koryxa_last_checkout_v1";
 
-  return [primaryCourse, companionBook];
+type SavedCheckoutContext = {
+  itemType: "book" | "challenge" | "pack" | "course";
+  slug: string;
+  amount?: number;
+};
+
+function readSavedCheckoutContext(): SavedCheckoutContext | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(LAST_CHECKOUT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedCheckoutContext;
+    if (parsed?.slug && parsed?.itemType) return parsed;
+  } catch {}
+  return null;
 }
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
-  const courseSlug = searchParams.get("course");
-  const packSlug = searchParams.get("pack");
-  const challengeSlug = searchParams.get("challenge");
-  const bookSlug = searchParams.get("book");
+  const urlCourseSlug = searchParams.get("course");
+  const urlPackSlug = searchParams.get("pack");
+  const urlChallengeSlug = searchParams.get("challenge");
+  const urlBookSlug = searchParams.get("book");
   const partnerCode = searchParams.get("ref");
   const returnedPaymentId = searchParams.get("payment_id") || searchParams.get("paymentId");
   const returnedOrderId = searchParams.get("order_id") || searchParams.get("orderId");
   const returnedStatus = (searchParams.get("status") || searchParams.get("payment") || "").toLowerCase();
 
+  const [resolvedReturnItem, setResolvedReturnItem] = useState<SavedCheckoutContext | null>(null);
+
+  // Si KORYXA Pay redirige vers /checkout?payment_id=... sans les paramètres ?book=/?course=,
+  // on restaure le contexte exact depuis sessionStorage (puis depuis la réponse serveur).
+  useEffect(() => {
+    if (urlBookSlug || urlChallengeSlug || urlPackSlug || urlCourseSlug) return;
+    if (!returnedPaymentId && !returnedOrderId && !returnedStatus) return;
+    const saved = readSavedCheckoutContext();
+    if (saved) setResolvedReturnItem(saved);
+  }, [urlBookSlug, urlChallengeSlug, urlPackSlug, urlCourseSlug, returnedPaymentId, returnedOrderId, returnedStatus]);
+
+  const bookSlug = urlBookSlug || (resolvedReturnItem?.itemType === "book" ? resolvedReturnItem.slug : null);
+  const challengeSlug = urlChallengeSlug || (resolvedReturnItem?.itemType === "challenge" ? resolvedReturnItem.slug : null);
+  const packSlug = urlPackSlug || (resolvedReturnItem?.itemType === "pack" ? resolvedReturnItem.slug : null);
+  const courseSlug = urlCourseSlug || (resolvedReturnItem?.itemType === "course" ? resolvedReturnItem.slug : null);
+
   const packInfo = packSlug ? careerPacksConfig[packSlug] : null;
   const challengeInfo = challengeSlug ? challengesConfig[challengeSlug] : null;
   const activeSlug = bookSlug || challengeSlug || packSlug || courseSlug || "python-data-analyst";
+  const activeItemType: "book" | "challenge" | "pack" | "course" = bookSlug
+    ? "book"
+    : challengeSlug
+    ? "challenge"
+    : packSlug
+    ? "pack"
+    : "course";
 
   const [bookInfo, setBookInfo] = useState<BookCatalogItem | null>(null);
   useEffect(() => {
@@ -419,13 +612,17 @@ function CheckoutContent() {
   const [enrolledCourses, setEnrolledCourses] = useState<string[]>([]);
 
   const fallbackBookInfo = bookSlug ? getFallbackBookBySlug(bookSlug) : undefined;
+  const activeBookData = bookInfo || fallbackBookInfo || null;
   const order: Order = {
-    id: `${bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course"}-${activeSlug}`,
+    id: `${activeItemType}-${activeSlug}`,
     course_slug: activeSlug,
-    course_title: bookInfo?.title || fallbackBookInfo?.title || (bookSlug ? "Ouvrage KORYXA" : null) || challengeInfo?.title || packInfo?.title || courseInfo?.title || "Formation KORYXA",
-    amount: bookSlug
-      ? (bookInfo?.pricing.current_price ?? fallbackBookInfo?.pricing.current_price ?? 2000)
-      : challengeInfo?.price || packInfo?.price || coursePrices[activeSlug] || 29000,
+    course_title: activeBookData?.title || (bookSlug ? "Ouvrage KORYXA" : null) || challengeInfo?.title || packInfo?.title || courseInfo?.title || "Formation KORYXA",
+    amount:
+      resolvedReturnItem?.amount && confirmedPaid
+        ? resolvedReturnItem.amount
+        : bookSlug
+        ? (activeBookData?.pricing.current_price ?? 5000)
+        : challengeInfo?.price || packInfo?.price || coursePrices[activeSlug] || 8000,
     currency: "XOF",
     status: confirmedPaid ? "paid" : "pending",
   };
@@ -451,12 +648,39 @@ function CheckoutContent() {
           if (Array.isArray(data.enrolled_courses)) {
             setEnrolledCourses(data.enrolled_courses);
           }
+          const verifiedType = (
+            data.item_type === "book" ||
+            data.item_type === "pack" ||
+            data.item_type === "challenge" ||
+            data.item_type === "course"
+              ? data.item_type
+              : activeItemType
+          ) as "book" | "challenge" | "pack" | "course";
+          const verifiedSlug = data.item_slug || activeSlug;
+          const verifiedAmount =
+            typeof data.amount_verified === "number" && data.amount_verified > 0
+              ? data.amount_verified
+              : order.amount;
+
+          setResolvedReturnItem({
+            itemType: verifiedType,
+            slug: verifiedSlug,
+            amount: verifiedAmount,
+          });
+
+          const verifiedTitle =
+            (verifiedType === "book" ? getFallbackBookBySlug(verifiedSlug)?.title : null) ||
+            careerPacksConfig[verifiedSlug]?.title ||
+            (courseCatalog as Record<string, { title: string }>)[verifiedSlug]?.title ||
+            order.course_title ||
+            verifiedSlug;
+
           trackPurchase({
             transactionId: returnedPaymentId || returnedOrderId,
-            contentName: order.course_title || activeSlug,
-            contentId: activeSlug,
-            contentType: bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course",
-            value: order.amount,
+            contentName: verifiedTitle,
+            contentId: verifiedSlug,
+            contentType: verifiedType,
+            value: verifiedAmount,
             currency: order.currency,
           });
         }
@@ -570,10 +794,20 @@ function CheckoutContent() {
         (response.data as any)?.data?.checkout_url;
 
       if (checkoutUrl) {
+        try {
+          window.sessionStorage.setItem(
+            LAST_CHECKOUT_STORAGE_KEY,
+            JSON.stringify({
+              itemType: activeItemType,
+              slug: activeSlug,
+              amount: order.amount,
+            } satisfies SavedCheckoutContext)
+          );
+        } catch {}
         trackAddPaymentInfo({
           contentName: order.course_title || activeSlug,
           contentId: activeSlug,
-          contentType: bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course",
+          contentType: activeItemType,
           value: order.amount,
           currency: order.currency,
           paymentType: "KORYXA Pay (Mobile Money / CB)",
@@ -635,10 +869,10 @@ function CheckoutContent() {
       <main className="px-4 py-8 sm:px-6 lg:px-8 lg:py-12 flex-1">
         <div className="mx-auto max-w-5xl">
           <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-[#008b58]"
+            href={bookSlug ? `/livres/${encodeURIComponent(bookSlug)}` : "/"}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-[#008b58]"
           >
-            <ArrowLeft size={16} /> Retour aux formations
+            <ArrowLeft size={16} /> {bookSlug ? "Retour à la fiche de l’ouvrage" : "Retour aux formations"}
           </Link>
 
           <section className="mt-4 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
@@ -652,7 +886,9 @@ function CheckoutContent() {
                   Finaliser ma commande
                 </h1>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                  Accès individuel illimité à vie avec projets portfolios, exercices et certification officielle KORYXA inclus.
+                  {bookSlug
+                    ? "Livraison numérique immédiate après validation Mobile Money ou CB. Accès illimité à vie depuis votre espace KORYXA."
+                    : "Accès individuel illimité à vie avec labs interactifs, projets portfolios, exercices et certification officielle KORYXA inclus."}
                 </p>
 
                 {order && (
@@ -661,26 +897,42 @@ function CheckoutContent() {
                       {packSlug ? <Package size={14} /> : <BookOpen size={14} />}
                       {order.course_title || order.course_slug.replaceAll("-", " ")}
                     </div>
-                    <p className="mt-3 text-3xl sm:text-4xl font-black text-slate-950">
+                    <p className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950">
                       {Number(order.amount).toLocaleString("fr-FR")}{" "}
                       <span className="text-xl font-bold text-[#008b58]">{order.currency === "XOF" ? "FCFA" : order.currency}</span>
                     </p>
-                    <p className="mt-1 text-sm font-extrabold text-[#008b58]">
+                    <p className="mt-1 text-sm font-bold text-[#008b58]">
                       ≈ {formatUsd(Number(order.amount))} USD
                     </p>
                     {bookSlug && (
                       <div className="mt-4 border-t border-slate-200/80 pt-4">
+                        {activeBookData?.pricing.is_launch_active &&
+                          activeBookData.pricing.regular_price > activeBookData.pricing.current_price && (
+                            <p className="mb-1 text-xs font-semibold text-slate-400 line-through">
+                              Prix standard : {activeBookData.pricing.regular_price.toLocaleString("fr-FR")} FCFA (
+                              {formatUsd(activeBookData.pricing.regular_price)})
+                            </p>
+                          )}
                         <p className="text-xs font-bold text-[#008b58]">
-                          {bookInfo?.pricing.announcement || "Prix de lancement : 2 000 FCFA pendant deux semaines. Ensuite : 7 500 FCFA."}
+                          {activeBookData?.pricing.announcement ||
+                            "Accès immédiat à vie dans votre espace KORYXA."}
                         </p>
                         <ul className="mt-2.5 space-y-2 text-xs text-slate-600">
+                          {(activeBookData?.formats && activeBookData.formats.length > 0
+                            ? activeBookData.formats.map((fmt) => fmt.label)
+                            : [
+                                "Téléchargement immédiat en 1 clic sur téléphone et ordinateur",
+                                "Accès permanent dans votre espace KORYXA",
+                              ]
+                          ).map((label, idx) => (
+                            <li key={idx} className="flex items-start gap-2">
+                              <Check size={14} className="mt-0.5 shrink-0 text-[#00a86b]" />
+                              <span>{label}</span>
+                            </li>
+                          ))}
                           <li className="flex items-start gap-2">
                             <Check size={14} className="mt-0.5 shrink-0 text-[#00a86b]" />
-                            <span>PDF téléchargeable (80 pages, 20 chapitres, corrigés & annexes)</span>
-                          </li>
-                          <li className="flex items-start gap-2">
-                            <Check size={14} className="mt-0.5 shrink-0 text-[#00a86b]" />
-                            <span>Édition interactive dans la plateforme (simulateurs & graphiques)</span>
+                            <span>Accès illimité à vie dans « Mon Espace » KORYXA</span>
                           </li>
                         </ul>
                       </div>
@@ -752,11 +1004,13 @@ function CheckoutContent() {
                     <Loader2 className="h-8 w-8 animate-spin text-[#00a86b]" />
                   </div>
                 ) : order?.status === "paid" ? (
-                  <div className="py-10 text-center">
+                  <div className="py-6 sm:py-8 text-center">
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#00a86b]/15 text-[#008b58]">
                       <CheckCircle2 size={36} />
                     </div>
-                    <h2 className="mt-5 text-2xl font-black text-slate-950">Paiement validé avec succès !</h2>
+                    <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-950">
+                      Paiement validé avec succès !
+                    </h2>
                     <p className="mt-3 text-sm leading-relaxed text-slate-600">
                       {bookSlug
                         ? `Votre ouvrage « ${order.course_title} » est désormais débloqué à vie dans votre espace personnel KORYXA.`
@@ -765,30 +1019,64 @@ function CheckoutContent() {
                         : "Votre accès à la formation est activé à vie. Vous pouvez dès maintenant commencer vos cours."}
                     </p>
                     {bookSlug ? (
-                      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                        {(bookInfo?.has_interactive ?? fallbackBookInfo?.has_interactive) !== false ? (
-                          <Link
-                            href={`/livres/${encodeURIComponent(bookSlug)}/lire`}
-                            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
-                          >
-                            Ouvrir l’édition interactive
-                          </Link>
-                        ) : (
-                          <Link
-                            href={`/livres/${encodeURIComponent(bookSlug)}`}
-                            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
-                          >
-                            Accéder aux 5 PDF individuels
-                          </Link>
+                      <div className="mt-6 space-y-4">
+                        <div className="flex flex-wrap items-center justify-center gap-3">
+                          {(activeBookData?.has_interactive ?? true) !== false ? (
+                            <Link
+                              href={`/livres/${encodeURIComponent(bookSlug)}/lire`}
+                              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
+                            >
+                              Ouvrir l’édition interactive
+                            </Link>
+                          ) : (
+                            <a
+                              href={`/api/books/${encodeURIComponent(bookSlug)}/pdf`}
+                              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
+                            >
+                              Télécharger le Coffret complet (.ZIP)
+                            </a>
+                          )}
+                          {(activeBookData?.has_interactive ?? true) !== false ? (
+                            <a
+                              href={`/api/books/${encodeURIComponent(bookSlug)}/pdf`}
+                              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition hover:border-[#00a86b]"
+                            >
+                              Télécharger le PDF
+                            </a>
+                          ) : (
+                            <Link
+                              href="/dashboard"
+                              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition hover:border-[#00a86b]"
+                            >
+                              Ouvrir Mon Espace
+                            </Link>
+                          )}
+                        </div>
+
+                        {/* Téléchargement direct en 1 clic des PDF individuels pour les coffrets multi-fichiers */}
+                        {(activeBookData?.downloads?.filter((d) => !d.is_bundle).length || 0) > 1 && (
+                          <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 text-left">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#008b58]">
+                              Téléchargement direct en 1 clic (idéal sur smartphone)
+                            </p>
+                            <div className="mt-2.5 grid grid-cols-1 gap-2">
+                              {activeBookData?.downloads
+                                ?.filter((d) => !d.is_bundle)
+                                .map((item) => (
+                                  <a
+                                    key={item.id}
+                                    href={`/api/books/${encodeURIComponent(bookSlug)}/pdf?file=${encodeURIComponent(item.id)}`}
+                                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:border-[#00a86b] hover:text-[#008b58]"
+                                  >
+                                    <span className="truncate">{item.label}</span>
+                                    <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#008b58]">
+                                      Télécharger PDF
+                                    </span>
+                                  </a>
+                                ))}
+                            </div>
+                          </div>
                         )}
-                        <a
-                          href={`/api/books/${encodeURIComponent(bookSlug)}/pdf`}
-                          className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition hover:border-[#00a86b]"
-                        >
-                          {(bookInfo?.downloads?.length || fallbackBookInfo?.downloads?.length || 0) > 1
-                            ? "Télécharger le Pack (.ZIP)"
-                            : "Télécharger le PDF"}
-                        </a>
                       </div>
                     ) : (
                       <Link
@@ -799,39 +1087,39 @@ function CheckoutContent() {
                       </Link>
                     )}
 
-                    {/* Offre complémentaire post-achat : Livres & 8 Formations uniquement */}
+                    {/* Offre complémentaire post-achat : Livres & 8 Formations uniquement — 100 % logique et cohérente */}
                     <div className="mt-8 border-t border-emerald-200/80 pt-6 text-left">
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#008b58]">
-                        Complétez votre parcours KORYXA
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#008b58]">
+                        La suite logique de votre parcours KORYXA
                       </p>
                       <h3 className="mt-1 text-base font-extrabold text-[#0B2545]">
-                        Souvent ajoutés ensemble pour progresser plus vite
+                        Suggestions cohérentes avec votre achat
                       </h3>
                       <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {getPostPurchaseRecommendations(
-                          activeSlug,
-                          bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course"
-                        ).map((offer) => (
+                        {getPostPurchaseRecommendations(activeSlug, activeItemType).map((offer) => (
                           <div
                             key={offer.href}
                             className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
                           >
                             <div>
-                              <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-[#008b58]">
+                              <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-[#008b58]">
                                 {offer.badge}
                               </span>
-                              <h4 className="mt-2 text-sm font-extrabold text-[#0B2545] leading-snug">
+                              <h4 className="mt-2 text-sm font-bold text-[#0B2545] leading-snug">
                                 {offer.title}
                               </h4>
+                              <p className="mt-1 text-[11px] font-semibold text-[#008b58]">
+                                {offer.why}
+                              </p>
                               <p className="mt-1 text-xs leading-relaxed text-slate-600">
                                 {offer.description}
                               </p>
                             </div>
                             <div className="mt-3.5 flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-                              <span className="text-sm font-black text-[#0B2545]">{offer.price}</span>
+                              <span className="text-sm font-extrabold text-[#0B2545]">{offer.price}</span>
                               <Link
                                 href={offer.href}
-                                className="inline-flex h-8 items-center justify-center rounded-full bg-[#0B2545] px-3.5 text-[11px] font-extrabold text-white hover:bg-[#00a86b] transition whitespace-nowrap"
+                                className="inline-flex h-8 items-center justify-center rounded-full bg-[#0B2545] px-3.5 text-[11px] font-bold text-white hover:bg-[#00a86b] transition whitespace-nowrap"
                               >
                                 Ajouter →
                               </Link>
@@ -843,7 +1131,7 @@ function CheckoutContent() {
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    <CheckoutIdentityBlock onIdentityDetected={handleIdentityDetected} />
+                    <CheckoutIdentityBlock onIdentityDetected={handleIdentityDetected} isBook={Boolean(bookSlug)} />
 
                     {/* Option 1 : KORYXA Pay en ligne */}
                     <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4 sm:p-6 shadow-sm">
@@ -856,7 +1144,9 @@ function CheckoutContent() {
                         </span>
                       </div>
 
-                      <h3 className="mt-3 text-xl font-black text-slate-950">Paiement en ligne sécurisé KORYXA Pay</h3>
+                      <h3 className="mt-3 text-xl font-extrabold tracking-tight text-slate-950">
+                        Paiement en ligne sécurisé KORYXA Pay
+                      </h3>
                       <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                         {bookSlug
                           ? "Réglez par Mobile Money ou Carte Bancaire via notre partenaire sécurisé LeekPay. Votre ouvrage sera débloqué automatiquement dès validation."

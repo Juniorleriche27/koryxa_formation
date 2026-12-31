@@ -65,13 +65,13 @@ export async function POST(request: NextRequest) {
   }
 
   let response = await callBackend();
-  // Retry once on transient 502/503/504 (e.g. Render cold start or rolling restart)
-  if (response.status === 502 || response.status === 503 || response.status === 504) {
+  // Retry up to 2 times on transient 502/503/504 (e.g. Render cold start or rolling restart)
+  for (const delayMs of [2000, 4000]) {
+    if (response.status !== 502 && response.status !== 503 && response.status !== 504) break;
     const contentType = response.headers.get("content-type") || "";
-    if (!contentType.includes("application/json")) {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      response = await callBackend();
-    }
+    if (contentType.includes("application/json")) break;
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    response = await callBackend();
   }
 
   const data = await response.json().catch(() => ({

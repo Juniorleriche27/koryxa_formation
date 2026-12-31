@@ -122,7 +122,13 @@ export const commerceAPI = {
   }) =>
     internalApi.post<{ checkout_url?: string; checkout_id?: string; success?: boolean }>("/api/commerce/koryxa-pay/initiate", payload),
   confirmKoryxaPayCallback: (payload: { event: string; payment_id: string; order_id: string; status: string }) =>
-    api.post<{ success?: boolean; enrolled_courses?: string[]; item_type?: string; item_slug?: string }>("/commerce/koryxa-pay/callback", payload),
+    api.post<{
+      success?: boolean;
+      enrolled_courses?: string[];
+      item_type?: string;
+      item_slug?: string;
+      amount_verified?: number;
+    }>("/commerce/koryxa-pay/callback", payload),
 };
 
 export type AccessUser = {

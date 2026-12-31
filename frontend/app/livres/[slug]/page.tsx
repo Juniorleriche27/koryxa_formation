@@ -511,6 +511,35 @@ export default function DynamicBookProductPage() {
       </main>
 
       <Footer />
+
+      {/* Barre d'achat fixe sur mobile (conversion trafic Meta Ads smartphone) */}
+      {!hasAccess && (
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md px-3.5 py-2.5 shadow-[0_-4px_20px_rgba(11,37,69,0.08)]">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#008b58] truncate">
+                {pricing.is_launch_active ? "Prix de lancement" : "Accès immédiat"}
+              </p>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-base font-extrabold text-[#0B2545]">
+                  {pricing.current_price.toLocaleString("fr-FR")} FCFA
+                </span>
+                {pricing.is_launch_active && pricing.regular_price > pricing.current_price && (
+                  <span className="text-[11px] font-semibold text-slate-400 line-through">
+                    {pricing.regular_price.toLocaleString("fr-FR")} F
+                  </span>
+                )}
+              </div>
+            </div>
+            <Link
+              href={`/checkout?book=${encodeURIComponent(book.slug)}`}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-5 text-xs font-bold text-white shadow-sm transition hover:bg-[#008b58]"
+            >
+              Acheter maintenant <ArrowRight size={14} />
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
