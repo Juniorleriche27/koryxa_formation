@@ -10,10 +10,13 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
-from app.database import get_service_supabase
+from supabase import create_client
+
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +36,28 @@ def get_courses_content_sync_status() -> dict[str, Any]:
         "courses": dict(_sync_state.get("courses") or {}),
         "error": _sync_state.get("error"),
     }
+
+
+def _new_dedicated_supabase_client():
+    """Creates an isolated Supabase client to avoid httpx pool contention across threads."""
+    key = settings.SUPABASE_SERVICE_ROLE_KEY or settings.SUPABASE_KEY
+    return create_client(settings.SUPABASE_URL, key)
+
+
+def _execute_with_retry(fn, retries: int = 3, base_delay: float = 1.0):
+    last_exc: Exception | None = None
+    for attempt in range(retries):
+        try:
+            return fn()
+        except Exception as exc:
+            last_exc = exc
+            if attempt < retries - 1:
+                time.sleep(base_delay * (attempt + 1))
+    raise last_exc  # type: ignore[misc]
+
+
+def _chunked(items: list[dict[str, Any]], size: int) -> list[list[dict[str, Any]]]:
+    return [items[i : i + size] for i in range(0, len(items), size)]
 
 
 def _load_course_packs(course_slug_filter: str | None = None) -> dict[str, list[dict[str, Any]]]:
@@ -63,34 +88,24 @@ def _load_course_packs(course_slug_filter: str | None = None) -> dict[str, list[
 
 
 def _sync_single_course(db, course_slug: str, packs: list[dict[str, Any]]) -> dict[str, Any]:
-    course_res = (
-        db.table("courses")
-        .select("id,slug")
-        .eq("slug", course_slug)
-        .limit(1)
-        .execute()
+    course_res = _execute_with_retry(
+        lambda: db.table("courses").select("id,slug").eq("slug", course_slug).limit(1).execute()
     )
     if not course_res.data:
         return {"synced": False, "reason": "course_not_found"}
 
     course_id = course_res.data[0]["id"]
-    modules_res = (
-        db.table("modules")
-        .select("id,order_index")
-        .eq("course_id", course_id)
-        .execute()
+    modules_res = _execute_with_retry(
+        lambda: db.table("modules").select("id,order_index").eq("course_id", course_id).execute()
     )
     module_map: dict[int, str] = {
         int(row["order_index"]): row["id"] for row in (modules_res.data or [])
     }
 
-    counts = {
-        "modules": 0,
-        "lessons": 0,
-        "exercises": 0,
-        "resources": 0,
-        "quizzes": 0,
-    }
+    lesson_rows: list[dict[str, Any]] = []
+    exercise_rows: list[dict[str, Any]] = []
+    resource_rows: list[dict[str, Any]] = []
+    quiz_rows: list[dict[str, Any]] = []
     seen_modules: set[int] = set()
 
     for pack in packs:
@@ -108,10 +123,10 @@ def _sync_single_course(db, course_slug: str, packs: list[dict[str, Any]]) -> di
                 if mod.get(field) is not None:
                     mod_patch[field] = mod[field]
             if mod_patch:
-                db.table("modules").update(mod_patch).eq("id", module_id).execute()
+                _execute_with_retry(
+                    lambda mid=module_id, patch=mod_patch: db.table("modules").update(patch).eq("id", mid).execute()
+                )
 
-            # 1. Lessons (upsert by module_id, slug)
-            lesson_rows = []
             for lesson in mod.get("lessons") or []:
                 lesson_rows.append({
                     "module_id": module_id,
@@ -126,16 +141,9 @@ def _sync_single_course(db, course_slug: str, packs: list[dict[str, Any]]) -> di
                     "validation_prompt": lesson.get("validation_prompt"),
                     "is_published": True,
                 })
-            if lesson_rows:
-                db.table("lessons").upsert(
-                    lesson_rows, on_conflict="module_id,slug"
-                ).execute()
-                counts["lessons"] += len(lesson_rows)
 
-            # 2. Exercises (upsert by course_id, slug)
-            exercise_rows = []
             for ex in mod.get("exercises") or []:
-                row = {
+                row: dict[str, Any] = {
                     "course_id": course_id,
                     "module_id": module_id,
                     "slug": ex["slug"],
@@ -152,14 +160,7 @@ def _sync_single_course(db, course_slug: str, packs: list[dict[str, Any]]) -> di
                 if ex.get("starter_files") is not None:
                     row["starter_files"] = ex["starter_files"]
                 exercise_rows.append(row)
-            if exercise_rows:
-                db.table("exercises").upsert(
-                    exercise_rows, on_conflict="course_id,slug"
-                ).execute()
-                counts["exercises"] += len(exercise_rows)
 
-            # 3. Theory resources / cheat sheets (upsert by course_id, slug)
-            resource_rows = []
             for res_item in mod.get("resources") or []:
                 resource_rows.append({
                     "course_id": course_id,
@@ -172,14 +173,7 @@ def _sync_single_course(db, course_slug: str, packs: list[dict[str, Any]]) -> di
                     "order_index": int(res_item.get("order_index", mod_order)),
                     "is_published": True,
                 })
-            if resource_rows:
-                db.table("theory_resources").upsert(
-                    resource_rows, on_conflict="course_id,slug"
-                ).execute()
-                counts["resources"] += len(resource_rows)
 
-            # 4. Balanced Quiz questions (upsert by module_id, order_index)
-            quiz_rows = []
             for q in mod.get("quizzes") or []:
                 quiz_rows.append({
                     "module_id": module_id,
@@ -194,14 +188,33 @@ def _sync_single_course(db, course_slug: str, packs: list[dict[str, Any]]) -> di
                     "is_active": True,
                     "is_final_test": False,
                 })
-            if quiz_rows:
-                db.table("quiz_questions").upsert(
-                    quiz_rows, on_conflict="module_id,order_index"
-                ).execute()
-                counts["quizzes"] += len(quiz_rows)
 
-    counts["modules"] = len(seen_modules)
-    return {"synced": True, **counts}
+    # Batched upserts with retries (fast, small payloads, resilient on Render free tier)
+    for batch in _chunked(lesson_rows, 4):
+        _execute_with_retry(
+            lambda b=batch: db.table("lessons").upsert(b, on_conflict="module_id,slug").execute()
+        )
+    for batch in _chunked(exercise_rows, 6):
+        _execute_with_retry(
+            lambda b=batch: db.table("exercises").upsert(b, on_conflict="course_id,slug").execute()
+        )
+    for batch in _chunked(resource_rows, 6):
+        _execute_with_retry(
+            lambda b=batch: db.table("theory_resources").upsert(b, on_conflict="course_id,slug").execute()
+        )
+    for batch in _chunked(quiz_rows, 24):
+        _execute_with_retry(
+            lambda b=batch: db.table("quiz_questions").upsert(b, on_conflict="module_id,order_index").execute()
+        )
+
+    return {
+        "synced": True,
+        "modules": len(seen_modules),
+        "lessons": len(lesson_rows),
+        "exercises": len(exercise_rows),
+        "resources": len(resource_rows),
+        "quizzes": len(quiz_rows),
+    }
 
 
 def sync_course_content_packs_to_supabase(
@@ -219,7 +232,7 @@ def sync_course_content_packs_to_supabase(
             return get_courses_content_sync_status()
 
         try:
-            db = get_service_supabase()
+            db = _new_dedicated_supabase_client()
             results: dict[str, Any] = dict(_sync_state.get("courses") or {})
             for slug, packs in packs_by_course.items():
                 try:
@@ -241,10 +254,10 @@ def sync_course_content_packs_to_supabase(
 
 
 def sync_course_content_packs_in_background() -> None:
-    """Non-blocking startup sync so Render health checks respond immediately."""
-    t = threading.Thread(
-        target=sync_course_content_packs_to_supabase,
-        kwargs={"force": True},
-        daemon=True,
-    )
+    """Non-blocking startup sync using a dedicated client after server bind settles."""
+    def _runner():
+        time.sleep(2.0)
+        sync_course_content_packs_to_supabase(force=True)
+
+    t = threading.Thread(target=_runner, daemon=True)
     t.start()
