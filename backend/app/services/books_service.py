@@ -33,7 +33,7 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
     NEXTSTEP_PACK_SLUG: {
         "slug": NEXTSTEP_PACK_SLUG,
         "title": "De l’idée à l’entreprise en 4 étapes",
-        "author": "Adjo Sylvie AWASSIMI & Yayra LAMADOKOU",
+        "author": "KORYXA",
         "short_description": (
             "Lancer un business rentable à côté de son salaire sans risquer son épargne. "
             "Coffret pratique 4 volumes + guide de démarrage (179 pages A4) : 30 idées accessibles, "
@@ -232,7 +232,7 @@ LIMITED_PREVIEWS_BY_SLUG: dict[str, dict[str, Any]] = {
     NEXTSTEP_PACK_SLUG: {
         "slug": NEXTSTEP_PACK_SLUG,
         "title": "De l’idée à l’entreprise en 4 étapes",
-        "author": "Adjo Sylvie AWASSIMI & Yayra LAMADOKOU",
+        "author": "KORYXA",
         "cover_url": "/assets/books/nextstep-4-etapes-cover-v3.jpg",
         "toc_parts": [
             {
@@ -395,6 +395,7 @@ def _merge_product_meta(row: dict[str, Any]) -> dict[str, Any]:
     # Toujours appliquer nos titres, descriptions et couvertures éditoriales v3 canoniques pour les ouvrages connus
     if meta:
         merged["title"] = meta["title"]
+        merged["author"] = meta["author"]
         merged["short_description"] = meta["short_description"]
         merged["cover_url"] = meta["cover_url"]
     merged.setdefault("pdf_filename", meta.get("pdf_filename"))

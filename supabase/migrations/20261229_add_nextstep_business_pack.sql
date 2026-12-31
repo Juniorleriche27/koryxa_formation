@@ -17,7 +17,7 @@ insert into public.digital_products (
 values (
     'nextstep-business-pack-4-livres',
     '4 livres pour passer de l’idée à l’entreprise — NextStep Business',
-    'Adjo Sylvie AWASSIMI & Yayra LAMADOKOU',
+    'KORYXA',
     'Le pack complet NextStep Business (4 livres pratiques + guide de démarrage, 179 pages A4) : trouver une idée rentable avec peu, valider parmi 30 business accessibles, décrocher ses premiers clients et structurer son entreprise.',
     '/assets/books/nextstep-business-pack-4-livres-cover.jpg',
     5000,

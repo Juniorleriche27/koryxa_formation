@@ -185,7 +185,7 @@ export default function DynamicBookProductPage() {
                 <div className="w-full max-w-[260px] sm:max-w-[340px] lg:max-w-[390px] overflow-hidden rounded-2xl bg-[#F8FAFC] p-4 sm:p-5 shadow-[0_8px_28px_rgba(11,37,69,0.09)] border border-slate-100">
                   <img
                     src={book.cover_url}
-                    alt={`Couverture du livre ${book.title} — ${book.author}`}
+                    alt={`Couverture du livre ${book.title}`}
                     className="w-full h-auto block rounded-xl object-contain"
                   />
                 </div>
@@ -211,13 +211,12 @@ export default function DynamicBookProductPage() {
                       {salesAngle.subtitle}
                     </p>
                   )}
-                  <p className="mt-1 text-xs sm:text-sm font-semibold text-slate-500">
-                    Par <span className="text-[#0B2545] font-bold">{book.author}</span>
-                  </p>
                 </div>
 
                 <p className="text-xs sm:text-sm leading-relaxed text-slate-600 max-w-2xl">
-                  {book.short_description}
+                  {salesAngle?.subtitle && book.short_description.startsWith(salesAngle.subtitle)
+                    ? book.short_description.slice(salesAngle.subtitle.length).replace(/^[.\s–—-]+/, "")
+                    : book.short_description}
                 </p>
 
                 {/* Formats inclus */}
