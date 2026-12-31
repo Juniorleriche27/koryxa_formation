@@ -22,51 +22,70 @@ export const courseCatalog = {
     title: "Python Data Analyst",
     shortDescription: "Analyse de données, notebooks, quiz et certification.",
     landingPath: "/formations/python-data-analyst",
+    priceXof: 8000,
     published: true,
   },
   "llm-rag": {
     title: "LLM RAG Developer",
     shortDescription: "Documents, embeddings, Qdrant et réponses sourcées.",
     landingPath: "/formations/llm-rag",
+    priceXof: 12000,
     published: true,
   },
   "excel-data-analyst": {
     title: "Excel Data Analyst",
     shortDescription: "Formules, Power Query, tableaux croisés et dashboard professionnel.",
     landingPath: "/formations/excel-data-analyst",
+    priceXof: 5000,
     published: true,
   },
   "power-bi-data-analyst": {
     title: "Power BI Data Analyst",
     shortDescription: "Power Query, modélisation, DAX, visualisation et publication.",
     landingPath: "/formations/power-bi-data-analyst",
+    priceXof: 8000,
     published: true,
   },
   "sql-data-analyst": {
     title: "SQL Data Analyst avec PostgreSQL",
     shortDescription: "Requêtes, jointures, agrégations, CTE, fenêtres et vues analytiques.",
     landingPath: "/formations/sql-data-analyst",
+    priceXof: 5000,
     published: true,
   },
   "statistics-data-science-python": {
     title: "Statistiques & Data Science avec Python",
     shortDescription: "Statistiques, segmentation, prévision, évaluation et recommandations métier.",
     landingPath: "/formations/statistics-data-science-python",
+    priceXof: 8000,
     published: true,
   },
   "machine-learning-python": {
     title: "Machine Learning avec Python",
     shortDescription: "Préparation, modèles supervisés, ensembles, optimisation et interprétabilité.",
     landingPath: "/formations/machine-learning-python",
+    priceXof: 12000,
     published: true,
   },
   "data-engineering-python-sql": {
     title: "Data Engineering avec Python et SQL",
     shortDescription: "Ingestion, PostgreSQL, ETL/ELT, dbt, Airflow, Docker et observabilité.",
     landingPath: "/formations/data-engineering-python-sql",
+    priceXof: 12000,
     published: true,
   },
 } as const;
+
+export const ORDERED_COURSE_SLUGS: CourseSlug[] = [
+  "excel-data-analyst",
+  "sql-data-analyst",
+  "power-bi-data-analyst",
+  "python-data-analyst",
+  "statistics-data-science-python",
+  "machine-learning-python",
+  "data-engineering-python-sql",
+  "llm-rag",
+];
 
 export const courseRoutes = {
   catalog: "/formations",

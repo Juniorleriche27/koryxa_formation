@@ -10,6 +10,7 @@ import {
   BookOpen,
   BookOpenCheck,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
@@ -27,13 +28,14 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
-import { getApiErrorMessage, modulesAPI, notebookAPI, validationAPI } from "@/lib/api";
+import { booksAPI, commerceAPI, getApiErrorMessage, modulesAPI, notebookAPI, validationAPI, type UserBookLibraryItem } from "@/lib/api";
 import {
   DEFAULT_COURSE_SLUG,
   EXCEL_DATA_ANALYST_COURSE_SLUG,
   POWER_BI_DATA_ANALYST_COURSE_SLUG,
   SQL_DATA_ANALYST_COURSE_SLUG,
   LLM_RAG_COURSE_SLUG,
+  ORDERED_COURSE_SLUGS,
   courseCatalog,
   courseRoutes,
   readCourseSlug,
@@ -125,6 +127,28 @@ export default function ModuleDetailPage() {
   const [activeStepId, setActiveStepId] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [courseSwitcherOpen, setCourseSwitcherOpen] = useState(false);
+  const [activeCourseSlugs, setActiveCourseSlugs] = useState<string[]>([]);
+  const [myBooks, setMyBooks] = useState<UserBookLibraryItem[]>([]);
+
+  useEffect(() => {
+    commerceAPI
+      .listMyActiveCourseSlugs()
+      .then((res) => {
+        if (Array.isArray(res.data?.active_course_slugs)) {
+          setActiveCourseSlugs(res.data.active_course_slugs);
+        }
+      })
+      .catch(() => undefined);
+    booksAPI
+      .getMyLibrary()
+      .then((res) => {
+        if (Array.isArray(res.data?.books)) {
+          setMyBooks(res.data.books);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
   const refreshModuleStatus = useCallback(
     async (selectedCourse: string) => {
@@ -369,16 +393,146 @@ export default function ModuleDetailPage() {
     return <BookOpenCheck size={13} className="shrink-0" />;
   };
 
+  const activeCourseSet = new Set(activeCourseSlugs);
+  // Le parcours ouvert est forcément considéré actif dans le switcher si l'apprenant y a accès
+  activeCourseSet.add(courseSlug);
+  const unlockedCourses = ORDERED_COURSE_SLUGS.filter((slug) => activeCourseSet.has(slug));
+  const lockedCourses = ORDERED_COURSE_SLUGS.filter((slug) => !activeCourseSet.has(slug));
+
   const renderSidebarBody = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col">
-      {/* En-tête du sidebar + Barre de progression globale */}
+      {/* En-tête du sidebar : Sélecteur déroulant de formations (actives + verrouillées) + Barre de progression */}
       <div className="border-b border-slate-100 p-4 space-y-2.5">
         <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#008b58]">
-          Programme du parcours
+          Parcours actif
         </p>
-        <p className="text-sm font-extrabold text-[#0B2545] leading-snug">
-          {courseMeta?.title || "Formation KORYXA"}
-        </p>
+
+        {/* Bouton sélecteur déroulant */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setCourseSwitcherOpen((prev) => !prev)}
+            className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 text-left transition hover:border-[#00a86b] hover:bg-white"
+            aria-expanded={courseSwitcherOpen}
+          >
+            <span className="text-xs font-extrabold text-[#0B2545] leading-snug line-clamp-2">
+              {courseMeta?.title || "Formation KORYXA"}
+            </span>
+            <ChevronDown
+              size={15}
+              className={`shrink-0 text-slate-500 transition-transform duration-200 ${
+                courseSwitcherOpen ? "rotate-180 text-[#008b58]" : ""
+              }`}
+            />
+          </button>
+
+          {courseSwitcherOpen && (
+            <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg space-y-2.5 max-h-[60vh] overflow-y-auto">
+              {/* Groupe 1 : Formations débloquées */}
+              <div>
+                <p className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#008b58]">
+                  Mes formations ({unlockedCourses.length})
+                </p>
+                <div className="space-y-0.5">
+                  {unlockedCourses.map((slug) => {
+                    const meta = courseCatalog[slug];
+                    const isCurrentCourse = slug === courseSlug;
+                    return (
+                      <Link
+                        key={slug}
+                        href={courseRoutes.dashboard(slug)}
+                        onClick={() => {
+                          setCourseSwitcherOpen(false);
+                          onNavigate?.();
+                        }}
+                        className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition ${
+                          isCurrentCourse
+                            ? "bg-emerald-50 font-extrabold text-[#008b58]"
+                            : "font-semibold text-[#0B2545] hover:bg-slate-50"
+                        }`}
+                      >
+                        <span className="line-clamp-1">{meta.title}</span>
+                        <CheckCircle2 size={13} className="shrink-0 text-[#00a86b]" />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Groupe 2 : Autres formations verrouillées (upsell) */}
+              {lockedCourses.length > 0 && (
+                <div className="border-t border-slate-100 pt-2">
+                  <div className="flex items-center justify-between px-2 py-1">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                      Autres formations ({lockedCourses.length})
+                    </p>
+                    <Link
+                      href="/?tab=packs"
+                      onClick={() => {
+                        setCourseSwitcherOpen(false);
+                        onNavigate?.();
+                      }}
+                      className="text-[10px] font-extrabold text-[#008b58] hover:underline"
+                    >
+                      Packs -50 %
+                    </Link>
+                  </div>
+                  <div className="space-y-0.5">
+                    {lockedCourses.map((slug) => {
+                      const meta = courseCatalog[slug];
+                      return (
+                        <Link
+                          key={slug}
+                          href={`/checkout?course=${encodeURIComponent(slug)}`}
+                          onClick={() => {
+                            setCourseSwitcherOpen(false);
+                            onNavigate?.();
+                          }}
+                          className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs text-slate-500 hover:bg-slate-50 hover:text-[#0B2545] transition"
+                          title={`Débloquer ${meta.title} (${meta.priceXof.toLocaleString("fr-FR")} FCFA)`}
+                        >
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <Lock size={11} className="shrink-0 text-slate-400" />
+                            <span className="truncate font-medium">{meta.title}</span>
+                          </span>
+                          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                            {meta.priceXof.toLocaleString("fr-FR")} F
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Groupe 3 : Mes livres achetés */}
+              {myBooks.length > 0 && (
+                <div className="border-t border-slate-100 pt-2">
+                  <p className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    Mes livres ({myBooks.length})
+                  </p>
+                  <div className="space-y-0.5">
+                    {myBooks.map((b) => (
+                      <Link
+                        key={b.slug}
+                        href={b.has_interactive !== false ? `/livres/${encodeURIComponent(b.slug)}/lire` : "/dashboard"}
+                        onClick={() => {
+                          setCourseSwitcherOpen(false);
+                          onNavigate?.();
+                        }}
+                        className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#0B2545] hover:bg-emerald-50 hover:text-[#008b58] transition"
+                      >
+                        <BookOpen size={12} className="shrink-0 text-[#00a86b]" />
+                        <span className="truncate">{b.title}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
             <span>

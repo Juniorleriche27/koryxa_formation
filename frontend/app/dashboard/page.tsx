@@ -30,6 +30,7 @@ export default function DashboardPage() {
   const [hasExplicitCourse, setHasExplicitCourse] = useState(false);
   const [redirectError, setRedirectError] = useState("");
   const [activeCourseSlugs, setActiveCourseSlugs] = useState<string[]>([]);
+  const [accessLoaded, setAccessLoaded] = useState(false);
   const [myBooks, setMyBooks] = useState<UserBookLibraryItem[]>([]);
 
   useEffect(() => {
@@ -93,7 +94,8 @@ export default function DashboardPage() {
           const slugs = response.data?.active_course_slugs;
           if (Array.isArray(slugs)) setActiveCourseSlugs(slugs);
         })
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => setAccessLoaded(true));
       booksAPI
         .getMyLibrary()
         .then((response) => {
@@ -312,19 +314,29 @@ export default function DashboardPage() {
             </section>
           )}
 
-          {/* Section 2 : Autres formations du catalogue */}
+          {/* Section 2 : Autres formations du catalogue (toujours verrouillées avec prix et déblocage 1 clic) */}
           {otherCourses.length > 0 && (
             <section className="kx-container py-10 sm:py-14">
               <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#008b58]">Catalogue certifiant</p>
                   <h2 className="mt-1 text-2xl font-bold text-slate-950">
-                    {myActiveCourses.length > 0 ? "Compléter mon parcours" : "Choisissez votre parcours actif"}
+                    {myActiveCourses.length > 0
+                      ? "Compléter mon parcours"
+                      : "Débloquer une formation certifiante"}
                   </h2>
                 </div>
-                <span className="rounded-full border border-slate-200/80 bg-white px-3.5 py-1 text-xs font-semibold text-slate-600">
-                  {otherCourses.length} formation{otherCourses.length > 1 ? "s" : ""} disponible{otherCourses.length > 1 ? "s" : ""}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href="/?tab=packs"
+                    className="rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-[#008b58] hover:bg-[#00a86b] hover:text-white transition"
+                  >
+                    Voir les Packs -50 % →
+                  </Link>
+                  <span className="rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600">
+                    {otherCourses.length} formation{otherCourses.length > 1 ? "s" : ""} à débloquer
+                  </span>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -335,11 +347,11 @@ export default function DashboardPage() {
                   >
                     <div>
                       <div className="mb-4 flex items-center justify-between">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00a86b]/10 text-[#008b58]">
-                          {myActiveCourses.length > 0 ? <Lock size={18} /> : <GraduationCap size={20} />}
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-500 group-hover:bg-emerald-50 group-hover:text-[#008b58] transition">
+                          <Lock size={18} />
                         </span>
-                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                          Certifiant
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#0B2545]">
+                          {course.priceXof.toLocaleString("fr-FR")} FCFA
                         </span>
                       </div>
 
@@ -352,13 +364,14 @@ export default function DashboardPage() {
                     </div>
 
                     <div className="mt-6 border-t border-slate-200/80 pt-4 flex flex-col gap-2">
-                      {myActiveCourses.length > 0 ? (
+                      {accessLoaded ? (
                         <>
                           <Link
                             href={`/checkout?course=${encodeURIComponent(slug)}`}
-                            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#00a86b]"
+                            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0B2545] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#00a86b]"
                           >
-                            <span>Débloquer cette formation</span>
+                            <Lock size={13} />
+                            <span>Débloquer ({course.priceXof.toLocaleString("fr-FR")} FCFA)</span>
                             <ArrowRight size={14} />
                           </Link>
                           <Link
@@ -369,21 +382,7 @@ export default function DashboardPage() {
                           </Link>
                         </>
                       ) : (
-                        <>
-                          <Link
-                            href={courseRoutes.dashboard(slug)}
-                            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
-                          >
-                            <span>Entrer dans la formation</span>
-                            <ArrowRight size={14} />
-                          </Link>
-                          <Link
-                            href={course.landingPath}
-                            className="inline-flex min-h-9 w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-[11px] font-bold text-slate-700 transition hover:border-[#00a86b] hover:bg-white hover:text-[#008b58]"
-                          >
-                            Voir le programme détaillé →
-                          </Link>
-                        </>
+                        <div className="h-11 w-full animate-pulse rounded-xl bg-slate-100" />
                       )}
                     </div>
                   </div>
