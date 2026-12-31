@@ -9,8 +9,9 @@ export async function GET(
 ) {
   const slug = context.params.slug;
   const fileId = request.nextUrl.searchParams.get("file");
+  const dlToken = request.nextUrl.searchParams.get("dl_token")?.trim() || "";
   const identity = await resolveServerIdentity();
-  if (!identity) {
+  if (!identity && !dlToken) {
     return NextResponse.json(
       { detail: "Connexion KORYXA requise pour télécharger cet ouvrage." },
       { status: 401, headers: { "Cache-Control": "private, no-store" } },
@@ -26,8 +27,11 @@ export async function GET(
   }
 
   const params = new URLSearchParams();
-  params.set("identity_user_id", identity.identityUserId);
-  if (identity.email) params.set("email", identity.email);
+  if (identity) {
+    params.set("identity_user_id", identity.identityUserId);
+    if (identity.email) params.set("email", identity.email);
+  }
+  if (dlToken) params.set("dl_token", dlToken);
   if (fileId) params.set("file", fileId);
 
   const backendRes = await fetch(

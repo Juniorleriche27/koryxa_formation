@@ -16,7 +16,6 @@ import {
   ReceiptText,
   ShieldCheck,
   BookOpen,
-  UserRound,
 } from "lucide-react";
 import { accessAPI, booksAPI, commerceAPI, getApiErrorMessage, type BookCatalogItem } from "@/lib/api";
 import { getFallbackBookBySlug } from "@/lib/booksCatalog";
@@ -114,12 +113,14 @@ const challengesConfig: Record<
   },
 };
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 function ClerkCheckoutIdentity({
   onIdentityDetected,
-  isBook,
+  compactOnly,
 }: {
   onIdentityDetected: (identity: { name?: string; phone?: string; email?: string; isSignedIn: boolean }) => void;
-  isBook?: boolean;
+  compactOnly?: boolean;
 }) {
   const { isLoaded, isSignedIn, user } = useUser();
 
@@ -135,11 +136,13 @@ function ClerkCheckoutIdentity({
     }
   }, [isLoaded, isSignedIn, user, onIdentityDetected]);
 
+  if (compactOnly) return null;
+
   if (!isLoaded) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4 text-xs font-semibold text-slate-500">
-        <Loader2 size={16} className="animate-spin text-[#00a86b]" />
-        <span>Vérification de votre compte KORYXA...</span>
+      <div className="flex items-center gap-2 rounded-2xl border border-slate-200/80 bg-[#F4F7FA] px-4 py-3 text-xs font-medium text-slate-500">
+        <Loader2 size={15} className="animate-spin text-[#00a86b]" />
+        <span>Vérification de session…</span>
       </div>
     );
   }
@@ -147,19 +150,19 @@ function ClerkCheckoutIdentity({
   if (isSignedIn && user) {
     return (
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00a86b]/15 text-[#008b58]">
             <CheckCircle2 size={20} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#008b58]">Compte KORYXA actif</p>
-            <p className="font-bold text-slate-950 text-sm">{user.fullName || user.primaryEmailAddress?.emailAddress}</p>
+            <p className="font-bold text-slate-950 text-sm truncate">{user.fullName || user.primaryEmailAddress?.emailAddress}</p>
             {user.primaryEmailAddress && (
-              <p className="text-xs text-slate-500">{user.primaryEmailAddress.emailAddress}</p>
+              <p className="text-xs text-slate-500 truncate">{user.primaryEmailAddress.emailAddress}</p>
             )}
           </div>
         </div>
-        <span className="hidden sm:inline-flex rounded-full bg-white border border-emerald-200 px-3 py-1 text-[11px] font-bold text-[#008b58] shadow-xs">
+        <span className="hidden sm:inline-flex shrink-0 rounded-full bg-white border border-emerald-200 px-3 py-1 text-[11px] font-bold text-[#008b58] shadow-xs">
           Accès immédiat
         </span>
       </div>
@@ -169,51 +172,27 @@ function ClerkCheckoutIdentity({
   const currentNext = typeof window !== "undefined" ? window.location.pathname + window.location.search : "/checkout";
 
   return (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
-      <div className="flex items-start gap-3.5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
-          <UserRound size={20} />
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-              Recommandé avant paiement
-            </span>
-          </div>
-          <h4 className="mt-1 text-base font-bold text-slate-950">
-            Connectez-vous à votre compte KORYXA
-          </h4>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            {isBook
-              ? "Pour recevoir immédiatement vos fichiers PDF et retrouver votre ouvrage à vie dans votre espace KORYXA, connectez-vous ou créez votre compte en 1 clic."
-              : "Pour que votre formation soit immédiatement débloquée dans votre espace apprenant dès validation du paiement, connectez-vous ou créez votre compte en 1 clic."}
-          </p>
-          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-            <Link
-              href={`/login?next=${encodeURIComponent(currentNext)}`}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800"
-            >
-              <LogIn size={14} /> Se connecter à KORYXA
-            </Link>
-            <Link
-              href={`/register?next=${encodeURIComponent(currentNext)}`}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-xs transition hover:bg-slate-50"
-            >
-              Créer un compte
-            </Link>
-          </div>
-        </div>
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-4 py-3">
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+        <span className="h-2 w-2 rounded-full bg-[#00a86b] shrink-0" />
+        <span>Commande express · aucune inscription requise avant paiement</span>
       </div>
+      <Link
+        href={`/login?next=${encodeURIComponent(currentNext)}`}
+        className="inline-flex items-center gap-1 text-xs font-bold text-[#0B2545] hover:text-[#008b58] transition"
+      >
+        <LogIn size={13} /> Déjà un compte ? Se connecter
+      </Link>
     </div>
   );
 }
 
 function SessionCheckoutIdentity({
   onIdentityDetected,
-  isBook,
+  compactOnly,
 }: {
   onIdentityDetected: (identity: { name?: string; phone?: string; email?: string; isSignedIn: boolean }) => void;
-  isBook?: boolean;
+  compactOnly?: boolean;
 }) {
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [checked, setChecked] = useState(false);
@@ -232,19 +211,19 @@ function SessionCheckoutIdentity({
       .finally(() => setChecked(true));
   }, [onIdentityDetected]);
 
-  if (!checked) return null;
+  if (compactOnly || !checked) return null;
 
   if (user) {
     return (
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00a86b]/15 text-[#008b58]">
             <CheckCircle2 size={20} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#008b58]">Compte KORYXA actif</p>
-            <p className="font-bold text-slate-950 text-sm">{user.name}</p>
-            <p className="text-xs text-slate-500">{user.email}</p>
+            <p className="font-bold text-slate-950 text-sm truncate">{user.name}</p>
+            <p className="text-xs text-slate-500 truncate">{user.email}</p>
           </div>
         </div>
       </div>
@@ -254,45 +233,32 @@ function SessionCheckoutIdentity({
   const currentNext = typeof window !== "undefined" ? window.location.pathname + window.location.search : "/checkout";
 
   return (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
-      <div className="flex items-start gap-3.5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
-          <UserRound size={20} />
-        </div>
-        <div className="flex-1">
-          <h4 className="text-base font-bold text-slate-950">
-            Connectez-vous à votre compte KORYXA
-          </h4>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            {isBook
-              ? "Votre ouvrage sera instantanément débloqué et téléchargeable dans votre espace KORYXA dès confirmation."
-              : "Votre formation sera instantanément rattachée à votre espace apprenant dès confirmation."}
-          </p>
-          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-            <Link
-              href={`/login?next=${encodeURIComponent(currentNext)}`}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800"
-            >
-              <LogIn size={14} /> Se connecter à KORYXA
-            </Link>
-          </div>
-        </div>
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] px-4 py-3">
+      <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+        <span className="h-2 w-2 rounded-full bg-[#00a86b] shrink-0" />
+        <span>Commande express · aucune inscription requise avant paiement</span>
       </div>
+      <Link
+        href={`/login?next=${encodeURIComponent(currentNext)}`}
+        className="inline-flex items-center gap-1 text-xs font-bold text-[#0B2545] hover:text-[#008b58] transition"
+      >
+        <LogIn size={13} /> Déjà un compte ? Se connecter
+      </Link>
     </div>
   );
 }
 
 function CheckoutIdentityBlock({
   onIdentityDetected,
-  isBook,
+  compactOnly,
 }: {
   onIdentityDetected: (identity: { name?: string; phone?: string; email?: string; isSignedIn: boolean }) => void;
-  isBook?: boolean;
+  compactOnly?: boolean;
 }) {
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
-    return <SessionCheckoutIdentity onIdentityDetected={onIdentityDetected} isBook={isBook} />;
+    return <SessionCheckoutIdentity onIdentityDetected={onIdentityDetected} compactOnly={compactOnly} />;
   }
-  return <ClerkCheckoutIdentity onIdentityDetected={onIdentityDetected} isBook={isBook} />;
+  return <ClerkCheckoutIdentity onIdentityDetected={onIdentityDetected} compactOnly={compactOnly} />;
 }
 
 type PostPurchaseOffer = {
@@ -537,11 +503,21 @@ function getPostPurchaseRecommendations(
 }
 
 const LAST_CHECKOUT_STORAGE_KEY = "koryxa_last_checkout_v1";
+const PAID_RECEIPT_STORAGE_PREFIX = "koryxa_paid_receipt_v1_";
 
 type SavedCheckoutContext = {
   itemType: "book" | "challenge" | "pack" | "course";
   slug: string;
   amount?: number;
+  email?: string;
+};
+
+type SavedPaidReceipt = {
+  itemType: "book" | "challenge" | "pack" | "course";
+  slug: string;
+  amount?: number;
+  buyerEmail?: string;
+  downloadToken?: string;
 };
 
 function readSavedCheckoutContext(): SavedCheckoutContext | null {
@@ -551,6 +527,16 @@ function readSavedCheckoutContext(): SavedCheckoutContext | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SavedCheckoutContext;
     if (parsed?.slug && parsed?.itemType) return parsed;
+  } catch {}
+  return null;
+}
+
+function readSavedPaidReceipt(paymentId: string): SavedPaidReceipt | null {
+  if (typeof window === "undefined" || !paymentId) return null;
+  try {
+    const raw = window.sessionStorage.getItem(`${PAID_RECEIPT_STORAGE_PREFIX}${paymentId}`);
+    if (!raw) return null;
+    return JSON.parse(raw) as SavedPaidReceipt;
   } catch {}
   return null;
 }
@@ -567,14 +553,34 @@ function CheckoutContent() {
   const returnedStatus = (searchParams.get("status") || searchParams.get("payment") || "").toLowerCase();
 
   const [resolvedReturnItem, setResolvedReturnItem] = useState<SavedCheckoutContext | null>(null);
+  const [downloadToken, setDownloadToken] = useState<string>("");
+  const [buyerEmail, setBuyerEmail] = useState<string>("");
 
   // Si KORYXA Pay redirige vers /checkout?payment_id=... sans les paramètres ?book=/?course=,
   // on restaure le contexte exact depuis sessionStorage (puis depuis la réponse serveur).
   useEffect(() => {
+    if (returnedPaymentId) {
+      const savedReceipt = readSavedPaidReceipt(returnedPaymentId);
+      if (savedReceipt) {
+        if (savedReceipt.downloadToken) setDownloadToken(savedReceipt.downloadToken);
+        if (savedReceipt.buyerEmail) setBuyerEmail(savedReceipt.buyerEmail);
+        if (!urlBookSlug && !urlChallengeSlug && !urlPackSlug && !urlCourseSlug) {
+          setResolvedReturnItem({
+            itemType: savedReceipt.itemType,
+            slug: savedReceipt.slug,
+            amount: savedReceipt.amount,
+            email: savedReceipt.buyerEmail,
+          });
+        }
+      }
+    }
     if (urlBookSlug || urlChallengeSlug || urlPackSlug || urlCourseSlug) return;
     if (!returnedPaymentId && !returnedOrderId && !returnedStatus) return;
     const saved = readSavedCheckoutContext();
-    if (saved) setResolvedReturnItem(saved);
+    if (saved) {
+      setResolvedReturnItem(saved);
+      if (saved.email) setBuyerEmail((prev) => prev || saved.email || "");
+    }
   }, [urlBookSlug, urlChallengeSlug, urlPackSlug, urlCourseSlug, returnedPaymentId, returnedOrderId, returnedStatus]);
 
   const bookSlug = urlBookSlug || (resolvedReturnItem?.itemType === "book" ? resolvedReturnItem.slug : null);
@@ -662,11 +668,32 @@ function CheckoutContent() {
               ? data.amount_verified
               : order.amount;
 
+          const verifiedEmail = (data.buyer_email || "").trim().toLowerCase();
+          const verifiedDlToken = (data.download_token || "").trim();
+
           setResolvedReturnItem({
             itemType: verifiedType,
             slug: verifiedSlug,
             amount: verifiedAmount,
+            email: verifiedEmail || undefined,
           });
+          if (verifiedEmail) setBuyerEmail(verifiedEmail);
+          if (verifiedDlToken) setDownloadToken(verifiedDlToken);
+
+          if (returnedPaymentId) {
+            try {
+              window.sessionStorage.setItem(
+                `${PAID_RECEIPT_STORAGE_PREFIX}${returnedPaymentId}`,
+                JSON.stringify({
+                  itemType: verifiedType,
+                  slug: verifiedSlug,
+                  amount: verifiedAmount,
+                  buyerEmail: verifiedEmail || undefined,
+                  downloadToken: verifiedDlToken || undefined,
+                } satisfies SavedPaidReceipt)
+              );
+            } catch {}
+          }
 
           const verifiedTitle =
             (verifiedType === "book" ? getFallbackBookBySlug(verifiedSlug)?.title : null) ||
@@ -754,14 +781,20 @@ function CheckoutContent() {
   ]);
 
   async function handleKoryxaPayCheckout() {
-    if (isSignedIn === false) {
-      const currentNext = typeof window !== "undefined" ? window.location.pathname + window.location.search : "/checkout";
-      window.location.href = `/login?next=${encodeURIComponent(currentNext)}`;
+    const cleanName = customerName.trim();
+    const cleanEmail = customerEmail.trim().toLowerCase();
+    const cleanPhone = customerPhone.trim();
+
+    if (cleanName.length < 2) {
+      setError("Veuillez renseigner votre nom complet.");
       return;
     }
-
-    if (customerName.trim().length < 2 || customerPhone.replace(/\D/g, "").length < 8) {
-      setError("Renseignez votre nom et un numéro Mobile Money valide.");
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      setError("Veuillez renseigner une adresse email valide pour recevoir votre accès à vie.");
+      return;
+    }
+    if (cleanPhone.replace(/\D/g, "").length < 8) {
+      setError("Veuillez renseigner un numéro Mobile Money / WhatsApp valide.");
       return;
     }
     setInitiatingPay(true);
@@ -772,10 +805,11 @@ function CheckoutContent() {
       const attr = getAttributionSnapshot();
       const response = await commerceAPI.initiateKoryxaPay({
         product_code: activeSlug,
-        item_type: bookSlug ? "book" : challengeSlug ? "challenge" : packSlug ? "pack" : "course",
+        item_type: activeItemType,
         partner_code: partnerCode,
-        customer_name: customerName.trim(),
-        customer_phone: customerPhone.trim(),
+        customer_name: cleanName,
+        customer_email: cleanEmail,
+        customer_phone: cleanPhone,
         purchase_attempt_id: attemptId,
         meta_fbp: attr.meta_fbp,
         meta_fbc: attr.meta_fbc,
@@ -801,6 +835,7 @@ function CheckoutContent() {
               itemType: activeItemType,
               slug: activeSlug,
               amount: order.amount,
+              email: cleanEmail,
             } satisfies SavedCheckoutContext)
           );
         } catch {}
@@ -813,9 +848,9 @@ function CheckoutContent() {
           paymentType: "KORYXA Pay (Mobile Money / CB)",
           eventId: `pay_${attemptId}`,
           userHints: {
-            email: customerEmail || undefined,
-            phone: customerPhone.trim() || undefined,
-            full_name: customerName.trim() || undefined,
+            email: cleanEmail || undefined,
+            phone: cleanPhone || undefined,
+            full_name: cleanName || undefined,
           },
         });
         await new Promise((resolve) => setTimeout(resolve, 150));
@@ -829,6 +864,21 @@ function CheckoutContent() {
       setInitiatingPay(false);
     }
   }
+
+  const effectiveBuyerEmail = buyerEmail || customerEmail;
+  const targetCourseDashboard =
+    packSlug || enrolledCourses.length > 1
+      ? "/dashboard"
+      : `/dashboard?course=${encodeURIComponent(activeSlug)}`;
+  const buildBookFileHref = (slug: string, fileId?: string) => {
+    const qs = new URLSearchParams();
+    if (fileId) qs.set("file", fileId);
+    if (downloadToken) qs.set("dl_token", downloadToken);
+    const query = qs.toString();
+    return `/api/books/${encodeURIComponent(slug)}/pdf${query ? `?${query}` : ""}`;
+  };
+  const buildBookInteractiveHref = (slug: string) =>
+    `/livres/${encodeURIComponent(slug)}/lire${downloadToken ? `?dl_token=${encodeURIComponent(downloadToken)}` : ""}`;
 
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-slate-950 antialiased flex flex-col justify-between">
@@ -999,9 +1049,17 @@ function CheckoutContent() {
 
               {/* Colonne Droite : Formulaire & Coordonnées */}
               <div className="bg-white p-4 sm:p-8 lg:p-10">
+                {/* Sonde de session toujours montée sur l'écran de confirmation pour savoir si connecté */}
+                {(loading || order?.status === "paid") && (
+                  <CheckoutIdentityBlock onIdentityDetected={handleIdentityDetected} compactOnly />
+                )}
+
                 {loading ? (
-                  <div className="flex min-h-80 items-center justify-center">
+                  <div className="flex min-h-80 flex-col items-center justify-center gap-3 text-center">
                     <Loader2 className="h-8 w-8 animate-spin text-[#00a86b]" />
+                    <p className="text-sm font-semibold text-slate-700">
+                      Validation sécurisée de votre paiement et préparation de vos accès…
+                    </p>
                   </div>
                 ) : order?.status === "paid" ? (
                   <div className="py-6 sm:py-8 text-center">
@@ -1011,26 +1069,31 @@ function CheckoutContent() {
                     <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-slate-950">
                       Paiement validé avec succès !
                     </h2>
+                    {effectiveBuyerEmail && (
+                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-[#008b58]">
+                        Accès rattaché à vie sur : <strong>{effectiveBuyerEmail}</strong>
+                      </p>
+                    )}
                     <p className="mt-3 text-sm leading-relaxed text-slate-600">
                       {bookSlug
-                        ? `Votre ouvrage « ${order.course_title} » est désormais débloqué à vie dans votre espace personnel KORYXA.`
+                        ? `Votre ouvrage « ${order.course_title} » est prêt. Téléchargez-le tout de suite ci-dessous — il reste aussi sauvegardé à vie sur votre adresse email.`
                         : enrolledCourses.length > 1
-                        ? `Vos ${enrolledCourses.length} formations sont activées à vie sur votre compte KORYXA. Vous pouvez commencer dès maintenant.`
-                        : "Votre accès à la formation est activé à vie. Vous pouvez dès maintenant commencer vos cours."}
+                        ? `Vos ${enrolledCourses.length} formations sont déjà débloquées à vie sur votre adresse email.`
+                        : `Votre accès à « ${order.course_title} » est déjà débloqué à vie sur votre adresse email.`}
                     </p>
                     {bookSlug ? (
                       <div className="mt-6 space-y-4">
                         <div className="flex flex-wrap items-center justify-center gap-3">
                           {(activeBookData?.has_interactive ?? true) !== false ? (
                             <Link
-                              href={`/livres/${encodeURIComponent(bookSlug)}/lire`}
+                              href={buildBookInteractiveHref(bookSlug)}
                               className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
                             >
                               Ouvrir l’édition interactive
                             </Link>
                           ) : (
                             <a
-                              href={`/api/books/${encodeURIComponent(bookSlug)}/pdf`}
+                              href={buildBookFileHref(bookSlug)}
                               className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
                             >
                               Télécharger le Coffret complet (.ZIP)
@@ -1038,17 +1101,17 @@ function CheckoutContent() {
                           )}
                           {(activeBookData?.has_interactive ?? true) !== false ? (
                             <a
-                              href={`/api/books/${encodeURIComponent(bookSlug)}/pdf`}
+                              href={buildBookFileHref(bookSlug)}
                               className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition hover:border-[#00a86b]"
                             >
                               Télécharger le PDF
                             </a>
                           ) : (
                             <Link
-                              href="/dashboard"
+                              href={isSignedIn === false ? "/register?next=%2Fdashboard" : "/dashboard"}
                               className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-900 transition hover:border-[#00a86b]"
                             >
-                              Ouvrir Mon Espace
+                              {isSignedIn === false ? "Créer Mon Espace (optionnel)" : "Ouvrir Mon Espace"}
                             </Link>
                           )}
                         </div>
@@ -1065,7 +1128,7 @@ function CheckoutContent() {
                                 .map((item) => (
                                   <a
                                     key={item.id}
-                                    href={`/api/books/${encodeURIComponent(bookSlug)}/pdf?file=${encodeURIComponent(item.id)}`}
+                                    href={buildBookFileHref(bookSlug, item.id)}
                                     className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-800 transition hover:border-[#00a86b] hover:text-[#008b58]"
                                   >
                                     <span className="truncate">{item.label}</span>
@@ -1077,10 +1140,50 @@ function CheckoutContent() {
                             </div>
                           </div>
                         )}
+
+                        {isSignedIn === false && (
+                          <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 text-left text-xs text-slate-600 leading-relaxed">
+                            <p className="font-bold text-[#0B2545]">Sauvegardé à vie sur KORYXA</p>
+                            <p className="mt-1">
+                              Pour retrouver ou retélécharger vos fichiers plus tard sur un autre appareil, il vous suffira d’ouvrir ou de créer votre compte KORYXA avec l’adresse{" "}
+                              <strong className="text-slate-900">{effectiveBuyerEmail || "utilisée lors du paiement"}</strong>.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    ) : isSignedIn === false ? (
+                      <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5 text-left space-y-4">
+                        <div>
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#008b58]">
+                            Dernière étape · 20 secondes · Aucun nouveau paiement
+                          </p>
+                          <h3 className="mt-1 text-base font-extrabold text-[#0B2545]">
+                            Ouvrez votre espace privé pour commencer la formation
+                          </h3>
+                          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                            Créez votre compte apprenant KORYXA avec la même adresse{" "}
+                            <strong className="text-slate-900">{effectiveBuyerEmail || "utilisée au paiement"}</strong> :
+                            vos modules, labs interactifs, QCM et certificat sont déjà débloqués dessus.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <Link
+                            href={`/register?next=${encodeURIComponent(targetCourseDashboard)}`}
+                            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#00a86b] px-5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-[#008b58]"
+                          >
+                            Créer mon espace apprenant →
+                          </Link>
+                          <Link
+                            href={`/login?next=${encodeURIComponent(targetCourseDashboard)}`}
+                            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 transition hover:border-[#0B2545]"
+                          >
+                            J’ai déjà un compte · Se connecter
+                          </Link>
+                        </div>
                       </div>
                     ) : (
                       <Link
-                        href={packSlug || enrolledCourses.length > 1 ? "/dashboard" : `/dashboard?course=${encodeURIComponent(activeSlug)}`}
+                        href={targetCourseDashboard}
                         className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#00a86b] px-6 text-sm font-bold text-white shadow-lg shadow-[#00a86b]/20 transition hover:bg-[#008b58]"
                       >
                         Ouvrir mon espace apprenant
@@ -1130,14 +1233,14 @@ function CheckoutContent() {
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-6">
-                    <CheckoutIdentityBlock onIdentityDetected={handleIdentityDetected} isBook={Boolean(bookSlug)} />
+                  <div className="space-y-5">
+                    <CheckoutIdentityBlock onIdentityDetected={handleIdentityDetected} />
 
-                    {/* Option 1 : KORYXA Pay en ligne */}
+                    {/* Option 1 : KORYXA Pay en ligne — Paiement Express sans inscription préalable */}
                     <div className="rounded-2xl border border-slate-200/80 bg-[#F4F7FA] p-4 sm:p-6 shadow-sm">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#008b58]">
-                          <CheckCircle2 size={15} /> Recommandé · Instantané
+                          <CheckCircle2 size={15} /> Paiement express · Instantané
                         </div>
                         <span className="rounded-full bg-[#00a86b]/15 px-3 py-1 text-[11px] font-bold text-[#008b58]">
                           KORYXA Pay API
@@ -1149,8 +1252,8 @@ function CheckoutContent() {
                       </h3>
                       <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
                         {bookSlug
-                          ? "Réglez par Mobile Money ou Carte Bancaire via notre partenaire sécurisé LeekPay. Votre ouvrage sera débloqué automatiquement dès validation."
-                          : "Réglez directement par Mobile Money ou Carte Bancaire sur le portail officiel KORYXA Pay. Votre formation sera activée automatiquement dès validation."}
+                          ? "Réglez par Mobile Money ou Carte Bancaire sans créer de compte au préalable. Vos fichiers PDF/ZIP s’affichent immédiatement après validation."
+                          : "Réglez directement par Mobile Money ou Carte Bancaire. Votre accès est rattaché automatiquement à votre adresse email dès validation."}
                       </p>
 
                       <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -1160,12 +1263,12 @@ function CheckoutContent() {
                             value={customerName}
                             onChange={(event) => setCustomerName(event.target.value)}
                             autoComplete="name"
-                            placeholder="Votre nom complet"
+                            placeholder="Ex. Kofi Mensah"
                             className="min-h-11 rounded-xl border border-slate-200/80 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:ring-1 focus:ring-[#00a86b]"
                           />
                         </label>
                         <label className="grid gap-1.5 text-xs font-bold text-slate-700">
-                          Numéro Mobile Money
+                          Numéro Mobile Money / WhatsApp
                           <input
                             value={customerPhone}
                             onChange={(event) => setCustomerPhone(event.target.value)}
@@ -1174,6 +1277,26 @@ function CheckoutContent() {
                             autoComplete="tel"
                             placeholder="Ex. +228 90 00 00 00"
                             className="min-h-11 rounded-xl border border-slate-200/80 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:ring-1 focus:ring-[#00a86b]"
+                          />
+                        </label>
+                        <label className="grid gap-1.5 text-xs font-bold text-slate-700 sm:col-span-2">
+                          <span>
+                            Adresse email{" "}
+                            <span className="font-normal text-slate-500">
+                              ({bookSlug ? "pour sauvegarder votre coffret à vie" : "pour activer votre formation à vie"})
+                            </span>
+                          </span>
+                          <input
+                            value={customerEmail}
+                            onChange={(event) => setCustomerEmail(event.target.value)}
+                            type="email"
+                            inputMode="email"
+                            autoComplete="email"
+                            readOnly={isSignedIn === true && Boolean(customerEmail)}
+                            placeholder="votre.nom@gmail.com"
+                            className={`min-h-11 rounded-xl border border-slate-200/80 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#00a86b] focus:ring-1 focus:ring-[#00a86b] ${
+                              isSignedIn === true && customerEmail ? "bg-slate-100 text-slate-600 cursor-not-allowed" : "bg-white"
+                            }`}
                           />
                         </label>
                       </div>
@@ -1187,8 +1310,6 @@ function CheckoutContent() {
                         {initiatingPay ? <Loader2 size={18} className="animate-spin" /> : <ExternalLink size={18} />}
                         {initiatingPay
                           ? "Connexion à KORYXA Pay..."
-                          : isSignedIn === false
-                          ? `Se connecter pour payer ${Number(order?.amount || 0).toLocaleString("fr-FR")} FCFA (${formatUsd(Number(order?.amount || 0))}) →`
                           : `Payer ${Number(order?.amount || 0).toLocaleString("fr-FR")} FCFA (${formatUsd(Number(order?.amount || 0))}) avec KORYXA Pay →`}
                       </button>
 

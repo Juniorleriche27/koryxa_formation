@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { ArrowLeft, BookOpen, Download, Loader2, Lock, LogIn } from "lucide-react";
 import { booksAPI } from "@/lib/api";
 import { getFallbackBookBySlug } from "@/lib/booksCatalog";
 
-export default function DynamicBookInteractiveReaderPage() {
+function DynamicBookInteractiveReaderContent() {
   const params = useParams<{ slug: string }>();
+  const searchParams = useSearchParams();
   const slug = decodeURIComponent(params?.slug || "");
+  const dlToken = searchParams.get("dl_token")?.trim() || "";
   const fallback = getFallbackBookBySlug(slug);
 
   const [title, setTitle] = useState(fallback?.title || "Ouvrage KORYXA");
@@ -26,7 +28,7 @@ export default function DynamicBookInteractiveReaderPage() {
       .catch(() => undefined);
 
     booksAPI
-      .getAccess(slug)
+      .getAccess(slug, dlToken || undefined)
       .then(({ data }) => {
         if (data?.has_access) {
           setStatus("allowed");
@@ -37,7 +39,9 @@ export default function DynamicBookInteractiveReaderPage() {
         }
       })
       .catch(() => setStatus("locked"));
-  }, [slug]);
+  }, [slug, dlToken]);
+
+  const tokenQuery = dlToken ? `?dl_token=${encodeURIComponent(dlToken)}` : "";
 
   if (status === "loading") {
     return (
@@ -98,10 +102,10 @@ export default function DynamicBookInteractiveReaderPage() {
       <header className="shrink-0 h-13 border-b border-white/10 bg-[#0B2545] px-3 sm:px-5 flex items-center justify-between gap-3 text-white">
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
-            href="/dashboard"
+            href={dlToken ? `/livres/${encodeURIComponent(slug)}` : "/dashboard"}
             className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/20"
           >
-            <ArrowLeft size={14} /> <span className="hidden sm:inline">Mon Espace</span>
+            <ArrowLeft size={14} /> <span className="hidden sm:inline">{dlToken ? "Retour" : "Mon Espace"}</span>
           </Link>
           <span className="truncate text-xs sm:text-sm font-bold text-white/90">
             {title} — Édition interactive
@@ -109,7 +113,7 @@ export default function DynamicBookInteractiveReaderPage() {
         </div>
 
         <a
-          href={`/api/books/${encodeURIComponent(slug)}/pdf`}
+          href={`/api/books/${encodeURIComponent(slug)}/pdf${tokenQuery}`}
           className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#00A86B] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#008B58]"
         >
           <Download size={14} /> <span className="hidden sm:inline">Télécharger le PDF</span>
@@ -119,10 +123,18 @@ export default function DynamicBookInteractiveReaderPage() {
 
       <iframe
         title={`${title} — Édition interactive KORYXA`}
-        src={`/api/books/${encodeURIComponent(slug)}/interactive`}
+        src={`/api/books/${encodeURIComponent(slug)}/interactive${tokenQuery}`}
         className="flex-1 w-full border-0 bg-white"
         sandbox="allow-scripts allow-same-origin"
       />
     </div>
+  );
+}
+
+export default function DynamicBookInteractiveReaderPage() {
+  return (
+    <Suspense fallback={null}>
+      <DynamicBookInteractiveReaderContent />
+    </Suspense>
   );
 }

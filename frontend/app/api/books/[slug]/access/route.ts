@@ -4,12 +4,13 @@ import { getBackendApiBaseUrl, getBridgeKey, resolveServerIdentity } from "@/lib
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: { slug: string } },
 ) {
   const slug = context.params.slug;
+  const dlToken = request.nextUrl.searchParams.get("dl_token")?.trim() || "";
   const identity = await resolveServerIdentity();
-  if (!identity) {
+  if (!identity && !dlToken) {
     return NextResponse.json(
       { slug, authenticated: false, has_access: false },
       { status: 200, headers: { "Cache-Control": "no-store" } },
@@ -19,14 +20,17 @@ export async function GET(
   const bridgeKey = getBridgeKey();
   if (!bridgeKey) {
     return NextResponse.json(
-      { slug, authenticated: true, has_access: false },
+      { slug, authenticated: Boolean(identity), has_access: false },
       { status: 200, headers: { "Cache-Control": "no-store" } },
     );
   }
 
   const params = new URLSearchParams();
-  params.set("identity_user_id", identity.identityUserId);
-  if (identity.email) params.set("email", identity.email);
+  if (identity) {
+    params.set("identity_user_id", identity.identityUserId);
+    if (identity.email) params.set("email", identity.email);
+  }
+  if (dlToken) params.set("dl_token", dlToken);
 
   try {
     const res = await fetch(
@@ -38,18 +42,18 @@ export async function GET(
     );
     if (!res.ok) {
       return NextResponse.json(
-        { slug, authenticated: true, has_access: false },
+        { slug, authenticated: Boolean(identity), has_access: false },
         { status: 200, headers: { "Cache-Control": "no-store" } },
       );
     }
     const data = await res.json().catch(() => ({ has_access: false }));
     return NextResponse.json(
-      { slug, authenticated: true, has_access: Boolean(data?.has_access) },
+      { slug, authenticated: Boolean(identity), has_access: Boolean(data?.has_access) },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {
     return NextResponse.json(
-      { slug, authenticated: true, has_access: false },
+      { slug, authenticated: Boolean(identity), has_access: false },
       { status: 200, headers: { "Cache-Control": "no-store" } },
     );
   }

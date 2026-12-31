@@ -35,6 +35,7 @@ from app.services.commerce_service import (
     process_koryxa_pay_webhook,
 )
 from app.services.books_service import (
+    create_book_download_token,
     create_or_get_book_order,
     get_book_catalog_item,
     grant_book_access_admin,
@@ -853,6 +854,15 @@ def koryxa_pay_callback(payload: KoryxaPayStatusCallbackSchema):
         result.setdefault("amount_verified", int(round(float(amount_minor or 0))))
         result.setdefault("item_type", verified.item_type)
         result.setdefault("item_slug", verified.item_slug)
+        result.setdefault("buyer_email", verified.learner_email)
+        if verified.item_type == "book" and result.get("success"):
+            dl_token = create_book_download_token(
+                product_slug=verified.item_slug,
+                learner_email=verified.learner_email,
+                transaction_id=payload.payment_id,
+            )
+            if dl_token:
+                result["download_token"] = dl_token
     return result
 
 
@@ -958,6 +968,7 @@ def _initiate_koryxa_pay(
         product_title=product_title,
         metadata={
             "learner_email": getattr(payload, "customer_email", customer_id),
+            "customer_name": payload.customer_name,
             "item_type": payload.item_type,
             "purchase_attempt_id": payload.purchase_attempt_id,
             "partner_code": payload.partner_code,

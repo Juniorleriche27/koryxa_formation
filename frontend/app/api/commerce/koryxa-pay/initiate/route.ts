@@ -4,33 +4,69 @@ import { NextRequest, NextResponse } from "next/server";
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
 
-export async function POST(request: NextRequest) {
-  const { userId } = auth();
-  if (!userId) {
-    return NextResponse.json({ detail: "Session KORYXA Identity requise" }, { status: 401 });
-  }
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+export async function POST(request: NextRequest) {
   const bridgeKey = (process.env.KORYXA_IDENTITY_BRIDGE_KEY || "").trim();
   if (!bridgeKey) {
     return NextResponse.json({ detail: "Pont KORYXA non configuré" }, { status: 503 });
   }
 
-  const user = await currentUser();
-  const email = user?.primaryEmailAddress?.emailAddress?.trim().toLowerCase();
   const payload = await request.json().catch(() => null);
-  const customerName =
-    user?.fullName?.trim() ||
-    [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||
-    payload?.customer_name;
-  const customerPhone =
-    payload?.customer_phone?.trim() || user?.phoneNumbers?.[0]?.phoneNumber?.trim();
+  if (!payload || typeof payload !== "object") {
+    return NextResponse.json({ detail: "Données de commande invalides" }, { status: 400 });
+  }
 
-  if (!customerName || !customerPhone) {
+  // Session KORYXA Identity optionnelle : si connecté on utilise son compte,
+  // sinon on autorise le paiement express invité (Nom + Email + Numéro Mobile Money).
+  let userId: string | null = null;
+  let user: Awaited<ReturnType<typeof currentUser>> | null = null;
+  try {
+    const authCtx = auth();
+    userId = authCtx?.userId || null;
+    if (userId) {
+      user = await currentUser().catch(() => null);
+    }
+  } catch {
+    userId = null;
+    user = null;
+  }
+
+  const signedInEmail = user?.primaryEmailAddress?.emailAddress?.trim().toLowerCase() || "";
+  const payloadEmail = String(payload?.customer_email || "").trim().toLowerCase();
+  const email = signedInEmail || payloadEmail;
+
+  const customerName = String(
+    payload?.customer_name?.trim() ||
+      user?.fullName?.trim() ||
+      [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||
+      ""
+  ).trim();
+
+  const customerPhone = String(
+    payload?.customer_phone?.trim() || user?.phoneNumbers?.[0]?.phoneNumber?.trim() || ""
+  ).trim();
+
+  if (customerName.length < 2) {
     return NextResponse.json(
-      { detail: "Le nom et le numéro Mobile Money sont obligatoires" },
+      { detail: "Veuillez renseigner votre nom complet." },
       { status: 422 },
     );
   }
+  if (!EMAIL_REGEX.test(email)) {
+    return NextResponse.json(
+      { detail: "Veuillez renseigner une adresse email valide pour recevoir votre accès." },
+      { status: 422 },
+    );
+  }
+  if (customerPhone.replace(/\D/g, "").length < 8) {
+    return NextResponse.json(
+      { detail: "Veuillez renseigner un numéro Mobile Money / WhatsApp valide." },
+      { status: 422 },
+    );
+  }
+
+  const customerId = userId || `email:${email}`;
 
   const clientIp =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -42,7 +78,7 @@ export async function POST(request: NextRequest) {
 
   const bodyJson = JSON.stringify({
     ...payload,
-    customer_id: userId,
+    customer_id: customerId,
     customer_email: email,
     customer_name: customerName,
     customer_phone: customerPhone,

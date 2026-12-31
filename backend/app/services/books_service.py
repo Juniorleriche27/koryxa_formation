@@ -5,6 +5,10 @@ limited public previews, and protected PDF / Interactive HTML delivery.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sqlite3
 import threading
@@ -15,6 +19,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from app.config import settings
 from app.database import get_service_supabase
 
 _SYNC_LOCK = threading.Lock()
@@ -841,10 +846,16 @@ def confirm_book_payment(
                 .execute()
             )
             if existing_ent.data:
+                existing_id = str(existing_ent.data[0].get("identity_user_id") or "").strip()
+                keep_existing_id = bool(existing_id and not existing_id.lower().startswith("email:"))
+                incoming_is_guest = bool(clean_identity and clean_identity.lower().startswith("email:"))
+                effective_ent_id = (
+                    existing_id if (keep_existing_id and incoming_is_guest) else (clean_identity or existing_id or None)
+                )
                 db.table("digital_product_entitlements").update(
                     {
                         "status": "active",
-                        "identity_user_id": clean_identity or existing_ent.data[0].get("identity_user_id"),
+                        "identity_user_id": effective_ent_id,
                         "order_id": order_id,
                         "access_source": "purchase",
                         "revoked_at": None,
@@ -1188,3 +1199,80 @@ def get_protected_interactive_html(product_slug: str) -> str:
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Édition interactive indisponible sur le serveur")
     return path.read_text(encoding="utf-8")
+
+
+def _b64url_encode(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode().rstrip("=")
+
+
+def _b64url_decode(value: str) -> bytes:
+    padding = "=" * ((4 - len(value) % 4) % 4)
+    return base64.urlsafe_b64decode((value + padding).encode())
+
+
+def _book_token_secret() -> str:
+    return (settings.KORYXA_IDENTITY_BRIDGE_KEY or "").strip()
+
+
+def create_book_download_token(
+    product_slug: str,
+    learner_email: str,
+    transaction_id: str,
+    ttl_seconds: int = 60 * 60 * 24 * 7,
+) -> str | None:
+    """
+    Génère un jeton HMAC-SHA256 signé après vérification d'un paiement réel KORYXA Pay.
+    Permet à un acheteur sans compte préalable de télécharger immédiatement ses PDF/ZIP
+    ou d'ouvrir l'édition interactive pendant 7 jours tout en restant lié à un accès actif.
+    """
+    secret = _book_token_secret()
+    clean_email = (learner_email or "").strip().lower()
+    clean_slug = (product_slug or "").strip()
+    if not secret or not clean_email or not clean_slug:
+        return None
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    payload = {
+        "v": 1,
+        "purpose": "book_dl",
+        "slug": clean_slug,
+        "email": clean_email,
+        "tx": str(transaction_id or "").strip()[:120],
+        "iat": now_ts,
+        "exp": now_ts + int(ttl_seconds),
+    }
+    encoded = _b64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    sig = _b64url_encode(hmac.new(secret.encode("utf-8"), encoded.encode("utf-8"), hashlib.sha256).digest())
+    return f"bdl1.{encoded}.{sig}"
+
+
+def verify_book_download_token(token: str | None, expected_slug: str) -> dict[str, Any] | None:
+    secret = _book_token_secret()
+    raw = (token or "").strip()
+    if not secret or not raw:
+        return None
+    parts = raw.split(".")
+    if len(parts) != 3 or parts[0] != "bdl1":
+        return None
+    expected_sig = _b64url_encode(
+        hmac.new(secret.encode("utf-8"), parts[1].encode("utf-8"), hashlib.sha256).digest()
+    )
+    if not hmac.compare_digest(expected_sig, parts[2]):
+        return None
+    try:
+        payload = json.loads(_b64url_decode(parts[1]).decode("utf-8"))
+    except Exception:
+        return None
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    if payload.get("v") != 1 or payload.get("purpose") != "book_dl":
+        return None
+    if str(payload.get("slug") or "") != expected_slug:
+        return None
+    if int(payload.get("exp") or 0) <= now_ts:
+        return None
+    email = str(payload.get("email") or "").strip().lower()
+    if not email:
+        return None
+    # Double vérification temps réel : l'entitlement doit toujours être actif en base
+    if not has_book_access(expected_slug, email=email):
+        return None
+    return payload

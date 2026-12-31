@@ -426,10 +426,25 @@ def process_koryxa_pay_webhook(payload, send_capi: bool = True) -> dict:
 
     learner_email = payload.learner_email.strip().lower()
     identity_ref = str(payload.clerk_user_id or "").strip()
+    is_real_clerk_id = bool(identity_ref and "@" not in identity_ref and not identity_ref.lower().startswith("email:"))
+    learner_display_name = learner_email
+    try:
+        lead_res = (
+            db.table("checkout_leads")
+            .select("customer_name")
+            .ilike("learner_email", learner_email)
+            .order("created_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+        if lead_res.data and str(lead_res.data[0].get("customer_name") or "").strip():
+            learner_display_name = str(lead_res.data[0]["customer_name"]).strip()
+    except Exception:
+        pass
     profile = get_or_create_identity_profile(
-        identity_user_id=identity_ref if (identity_ref and "@" not in identity_ref) else f"email:{learner_email}",
+        identity_user_id=identity_ref if is_real_clerk_id else f"email:{learner_email}",
         email=learner_email,
-        name=learner_email,
+        name=learner_display_name,
     )
     learner_user_id = str(profile["id"])
 

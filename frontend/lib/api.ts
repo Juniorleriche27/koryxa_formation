@@ -108,6 +108,7 @@ export const commerceAPI = {
     item_type?: "course" | "pack" | "challenge" | "book";
     partner_code?: string | null;
     customer_name: string;
+    customer_email?: string;
     customer_phone: string;
     purchase_attempt_id: string;
     meta_fbp?: string;
@@ -128,6 +129,8 @@ export const commerceAPI = {
       item_type?: string;
       item_slug?: string;
       amount_verified?: number;
+      buyer_email?: string | null;
+      download_token?: string | null;
     }>("/commerce/koryxa-pay/callback", payload),
 };
 
@@ -265,9 +268,10 @@ export const booksAPI = {
   listBooks: () => api.get<{ books: BookCatalogItem[] }>("/books"),
   getBook: (slug: string) => api.get<BookCatalogItem>(`/books/${encodeURIComponent(slug)}`),
   getPreview: (slug: string) => api.get<BookPreviewData>(`/books/${encodeURIComponent(slug)}/preview`),
-  getAccess: (slug: string) =>
+  getAccess: (slug: string, dlToken?: string) =>
     internalApi.get<{ slug: string; authenticated: boolean; has_access: boolean }>(
       `/api/books/${encodeURIComponent(slug)}/access`,
+      dlToken ? { params: { dl_token: dlToken } } : undefined,
     ),
   getMyLibrary: () => internalApi.get<{ books: UserBookLibraryItem[] }>("/api/books/my-library"),
 };

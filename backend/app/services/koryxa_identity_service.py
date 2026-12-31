@@ -33,7 +33,7 @@ def _profile_by_email(email: str) -> dict[str, Any] | None:
         client = get_service_supabase()
         result = (
             client.table("profiles")
-            .select("id,email,full_name")
+            .select("id,email,full_name,koryxa_identity_user_id,auth_provider")
             .eq("email", email)
             .limit(1)
             .execute()
@@ -44,7 +44,7 @@ def _profile_by_email(email: str) -> dict[str, Any] | None:
         # Recherche insensible à la casse pour les comptes créés avant normalisation
         ci_result = (
             client.table("profiles")
-            .select("id,email,full_name")
+            .select("id,email,full_name,koryxa_identity_user_id,auth_provider")
             .ilike("email", email)
             .limit(1)
             .execute()
@@ -55,12 +55,37 @@ def _profile_by_email(email: str) -> dict[str, Any] | None:
         return None
 
 
-def _link_profile(profile_id: str, identity_user_id: str, name: str, email: str) -> dict[str, Any]:
-    safe_name = name or "Apprenant KORYXA"
+def _is_synthetic_identity_id(identity_user_id: str | None) -> bool:
+    raw = (identity_user_id or "").strip().lower()
+    return not raw or raw.startswith("email:") or "@" in raw
+
+
+def _link_profile(
+    profile_id: str,
+    identity_user_id: str,
+    name: str,
+    email: str,
+    existing_profile: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    existing_name = str((existing_profile or {}).get("full_name") or "").strip()
+    existing_identity = str((existing_profile or {}).get("koryxa_identity_user_id") or "").strip()
+
+    # Ne jamais écraser un vrai nom complet par une adresse email
+    if existing_name and "@" not in existing_name and (not name or "@" in name):
+        safe_name = existing_name
+    else:
+        safe_name = name or existing_name or "Apprenant KORYXA"
+
+    # Ne jamais écraser un vrai identifiant Clerk existant par un identifiant invité email:...
+    if _is_synthetic_identity_id(identity_user_id) and existing_identity and not _is_synthetic_identity_id(existing_identity):
+        effective_identity = existing_identity
+    else:
+        effective_identity = identity_user_id
+
     payload = {
         "full_name": safe_name,
         "email": email,
-        "koryxa_identity_user_id": identity_user_id,
+        "koryxa_identity_user_id": effective_identity,
         "auth_provider": "koryxa_identity",
     }
     try:
@@ -91,11 +116,11 @@ def get_or_create_identity_profile(identity_user_id: str, email: str, name: str 
 
     existing = _profile_by_identity_id(identity_user_id)
     if existing:
-        return _link_profile(str(existing["id"]), identity_user_id, normalized_name, normalized_email)
+        return _link_profile(str(existing["id"]), identity_user_id, normalized_name, normalized_email, existing)
 
     existing = _profile_by_email(normalized_email)
     if existing:
-        return _link_profile(str(existing["id"]), identity_user_id, normalized_name, normalized_email)
+        return _link_profile(str(existing["id"]), identity_user_id, normalized_name, normalized_email, existing)
 
     try:
         client = get_service_supabase()

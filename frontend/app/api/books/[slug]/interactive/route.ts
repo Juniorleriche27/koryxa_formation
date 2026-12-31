@@ -4,12 +4,13 @@ import { getBackendApiBaseUrl, getBridgeKey, resolveServerIdentity } from "@/lib
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: { slug: string } },
 ) {
   const slug = context.params.slug;
+  const dlToken = request.nextUrl.searchParams.get("dl_token")?.trim() || "";
   const identity = await resolveServerIdentity();
-  if (!identity) {
+  if (!identity && !dlToken) {
     return new NextResponse("Connexion KORYXA requise pour lire l'édition interactive.", {
       status: 401,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" },
@@ -25,8 +26,11 @@ export async function GET(
   }
 
   const params = new URLSearchParams();
-  params.set("identity_user_id", identity.identityUserId);
-  if (identity.email) params.set("email", identity.email);
+  if (identity) {
+    params.set("identity_user_id", identity.identityUserId);
+    if (identity.email) params.set("email", identity.email);
+  }
+  if (dlToken) params.set("dl_token", dlToken);
 
   const backendRes = await fetch(
     `${getBackendApiBaseUrl()}/books/internal/${encodeURIComponent(slug)}/interactive?${params.toString()}`,

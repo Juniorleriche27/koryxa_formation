@@ -22,6 +22,7 @@ from app.services.books_service import (
     list_user_books,
     sync_default_books_to_supabase,
     update_book_pricing_admin,
+    verify_book_download_token,
 )
 
 router = APIRouter()
@@ -91,10 +92,13 @@ def check_internal_book_access(
     slug: str,
     identity_user_id: str | None = Query(default=None),
     email: str | None = Query(default=None),
+    dl_token: str | None = Query(default=None),
     x_koryxa_bridge_key: str | None = Header(default=None),
 ):
     _require_internal_bridge(x_koryxa_bridge_key)
-    allowed = has_book_access(slug, identity_user_id=identity_user_id, email=email)
+    allowed = has_book_access(slug, identity_user_id=identity_user_id, email=email) or (
+        verify_book_download_token(dl_token, slug) is not None
+    )
     return {"slug": slug, "has_access": allowed}
 
 
@@ -124,10 +128,14 @@ def download_internal_book_pdf(
     file: str | None = Query(default=None),
     identity_user_id: str | None = Query(default=None),
     email: str | None = Query(default=None),
+    dl_token: str | None = Query(default=None),
     x_koryxa_bridge_key: str | None = Header(default=None),
 ):
     _require_internal_bridge(x_koryxa_bridge_key)
-    if not has_book_access(slug, identity_user_id=identity_user_id, email=email):
+    allowed = has_book_access(slug, identity_user_id=identity_user_id, email=email) or (
+        verify_book_download_token(dl_token, slug) is not None
+    )
+    if not allowed:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Accès réservé aux acheteurs du livre.",
@@ -157,10 +165,14 @@ def read_internal_book_interactive(
     slug: str,
     identity_user_id: str | None = Query(default=None),
     email: str | None = Query(default=None),
+    dl_token: str | None = Query(default=None),
     x_koryxa_bridge_key: str | None = Header(default=None),
 ):
     _require_internal_bridge(x_koryxa_bridge_key)
-    if not has_book_access(slug, identity_user_id=identity_user_id, email=email):
+    allowed = has_book_access(slug, identity_user_id=identity_user_id, email=email) or (
+        verify_book_download_token(dl_token, slug) is not None
+    )
+    if not allowed:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Accès réservé aux acheteurs du livre.",
