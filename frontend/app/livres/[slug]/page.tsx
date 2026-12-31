@@ -587,25 +587,35 @@ export default function DynamicBookProductPage() {
 
       <Footer />
 
-      {/* Fine barre d'achat sticky sur mobile — visible UNIQUEMENT quand le bouton principal n'est plus à l'écran */}
+      {/* Bandeau d'achat sticky mobile haute visibilité — affiché uniquement quand les boutons principaux ne sont plus à l'écran */}
       {!hasAccess && !primaryCtaVisible && !bottomCtaVisible && (
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-50 border-t border-slate-200 bg-white/95 backdrop-blur-md px-3.5 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(11,37,69,0.10)]">
+        <div className="koryxa-sticky-enter md:hidden fixed bottom-0 inset-x-0 z-50 border-t-2 border-[#F97316] bg-[#0B2545] px-4 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] shadow-[0_-10px_32px_rgba(11,37,69,0.34)]">
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0 flex items-baseline gap-1.5">
-              <span className="text-base font-extrabold text-[#0B2545] whitespace-nowrap">
-                {pricing.current_price.toLocaleString("fr-FR")} FCFA
-              </span>
-              {pricing.is_launch_active && pricing.regular_price > pricing.current_price && (
-                <span className="text-[11px] font-semibold text-slate-400 line-through whitespace-nowrap">
-                  {pricing.regular_price.toLocaleString("fr-FR")} F
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300 truncate">
+                {pricing.is_launch_active
+                  ? isMultiFilePack
+                    ? "Offre lancement · 5 PDF"
+                    : "Offre lancement"
+                  : "Accès immédiat"}
+              </p>
+              <div className="mt-0.5 flex items-baseline gap-1.5">
+                <span className="text-lg font-extrabold text-white whitespace-nowrap leading-none">
+                  {pricing.current_price.toLocaleString("fr-FR")} FCFA
                 </span>
-              )}
+                {pricing.is_launch_active && pricing.regular_price > pricing.current_price && (
+                  <span className="text-xs font-semibold text-slate-300/80 line-through whitespace-nowrap">
+                    {pricing.regular_price.toLocaleString("fr-FR")} F
+                  </span>
+                )}
+              </div>
             </div>
             <Link
               href={`/checkout?book=${encodeURIComponent(book.slug)}`}
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-5 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
+              className="koryxa-cta-pro inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#F59E0B] px-5 text-[13px] font-extrabold text-white transition active:scale-95"
             >
-              Acheter <ArrowRight size={13} />
+              <span>Acheter maintenant</span>
+              <ArrowRight size={15} />
             </Link>
           </div>
         </div>

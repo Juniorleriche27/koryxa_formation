@@ -95,7 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         rel="noreferrer"
         aria-label="Besoin d’aide ?"
         title="Besoin d'aide ?"
-        className="fixed bottom-[76px] right-2.5 md:bottom-5 md:right-5 z-[55] inline-flex h-9 w-9 md:h-12 md:w-12 items-center justify-center rounded-full border border-white/25 bg-[#0B2545]/95 text-white shadow-md shadow-slate-900/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#00a86b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a86b] focus-visible:ring-offset-2"
+        className="fixed bottom-[88px] right-2.5 md:bottom-5 md:right-5 z-[55] inline-flex h-9 w-9 md:h-12 md:w-12 items-center justify-center rounded-full border border-white/25 bg-[#0B2545]/95 text-white shadow-md shadow-slate-900/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#00a86b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a86b] focus-visible:ring-offset-2"
       >
         <MessageCircle className="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
       </a>
