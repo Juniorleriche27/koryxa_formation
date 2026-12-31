@@ -287,10 +287,6 @@ export default function ModuleDetailPage() {
   if (!module) {
     return (
       <div className="min-h-screen bg-[#F4F7FA] text-slate-950 flex flex-col antialiased">
-        {courseSlug !== LLM_RAG_COURSE_SLUG &&
-          courseSlug !== EXCEL_DATA_ANALYST_COURSE_SLUG &&
-          courseSlug !== POWER_BI_DATA_ANALYST_COURSE_SLUG &&
-          courseSlug !== SQL_DATA_ANALYST_COURSE_SLUG && <Navbar />}
         <LearnerCourseContext courseSlug={courseSlug} current="module" compact />
         <main className="kx-container flex flex-1 items-center justify-center py-12">
           {moduleError ? (
@@ -319,11 +315,8 @@ export default function ModuleDetailPage() {
   }
 
   const downloadUrl = notebookAPI.getDownloadUrl(id);
-  const dedicatedLearnerLayout =
-    courseSlug === LLM_RAG_COURSE_SLUG ||
-    courseSlug === EXCEL_DATA_ANALYST_COURSE_SLUG ||
-    courseSlug === POWER_BI_DATA_ANALYST_COURSE_SLUG ||
-    courseSlug === SQL_DATA_ANALYST_COURSE_SLUG;
+  // Interface de lecture 3 colonnes épurée et unifiée sur toutes les formations (sans double navbar/footer)
+  const dedicatedLearnerLayout = true;
   const completed = Boolean(moduleStatus?.is_validated);
   const isLocked =
     module.order_index > 0 &&
