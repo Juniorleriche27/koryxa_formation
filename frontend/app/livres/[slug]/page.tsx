@@ -252,7 +252,7 @@ export default function DynamicBookProductPage() {
                     {book.title}
                   </h1>
                   {salesAngle?.subtitle && (
-                    <p className="text-sm sm:text-lg font-medium text-slate-600 leading-relaxed max-w-xl">
+                    <p className="text-sm sm:text-lg font-medium text-slate-600 leading-relaxed">
                       {salesAngle.subtitle}.
                     </p>
                   )}
@@ -412,7 +412,7 @@ export default function DynamicBookProductPage() {
         {preview?.toc_parts && preview.toc_parts.length > 0 && (
           <section id="contenu-detaille" className="border-t border-slate-200/70 bg-[#F8FAFC] py-10 sm:py-16">
             <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
-              <div className="max-w-2xl">
+              <div className="text-center mx-auto max-w-4xl">
                 <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#008b58]">
                   Contenu détaillé
                 </p>
