@@ -200,6 +200,7 @@ export const BOOK_PREVIEW_FALLBACKS: Record<string, BookPreviewData> = {
 
 export type BookSalesAngle = {
   subtitle: string;
+  highlights: string[];
   forWho: string[];
   objections: { q: string; a: string }[];
 };
@@ -208,6 +209,11 @@ export function getBookSalesAngle(slug: string): BookSalesAngle | null {
   if (slug === "nextstep-business-pack-4-livres") {
     return {
       subtitle: "Lancer un business rentable à côté de son salaire sans risquer son épargne",
+      highlights: [
+        "30 idées de business accessibles et une méthode simple pour valider la demande sur le terrain",
+        "13 scripts de vente prêts à l’emploi et 19 outils financiers chiffrés en FCFA",
+        "Livraison immédiate : 5 PDF individuels en 1 clic (idéal mobile) + archive .ZIP complète",
+      ],
       forWho: [
         "Le salarié qui constate que son salaire ne suffit plus et veut lancer une activité fiable sur le côté sans quitter son poste trop tôt.",
         "Le porteur de projet qui a une épargne limitée et refuse de perdre son argent dans un business mal validé.",
@@ -232,6 +238,11 @@ export function getBookSalesAngle(slug: string): BookSalesAngle | null {
   if (slug === "statistique-appliquee-entreprise") {
     return {
       subtitle: "Maîtriser vos chiffres pour augmenter vos ventes et vos bénéfices",
+      highlights: [
+        "20 chapitres clairs illustrés de cas réels d’entreprise (ventes, stocks, marges, qualité)",
+        "Exercices pratiques intégrés avec corrigés pas à pas pour livrer des rapports fiables",
+        "Double format inclus : PDF téléchargeable (80 pages) + édition interactive avec 4 simulateurs",
+      ],
       forWho: [
         "Le professionnel, cadre ou manager qui doit analyser des données (ventes, clients, stocks) et produire des rapports fiables pour la direction.",
         "L’entrepreneur ou responsable commercial qui veut comprendre ses chiffres pour réduire les pertes et augmenter ses marges.",

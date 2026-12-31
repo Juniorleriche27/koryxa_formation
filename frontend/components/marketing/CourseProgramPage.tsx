@@ -149,9 +149,9 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
             <div className="mt-4 sm:mt-5 space-y-2.5">
               <Link
                 href={`/checkout?course=${encodeURIComponent(program.slug)}`}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00a86b] px-5 py-3 text-sm font-extrabold text-white shadow-md hover:bg-[#008b58] transition"
+                className="koryxa-cta-pro inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#F59E0B] px-5 py-3 text-sm font-extrabold text-white transition active:scale-95"
               >
-                <span>S&apos;inscrire maintenant ({program.priceFcfa.toLocaleString("fr-FR")} FCFA • {priceUsd})</span>
+                <span>Acheter maintenant · {program.priceFcfa.toLocaleString("fr-FR")} FCFA</span>
                 <ArrowRight size={16} />
               </Link>
 
@@ -255,7 +255,7 @@ export default function CourseProgramPage({ slug }: { slug: CourseSlug }) {
               </div>
               <Link
                 href={`/checkout?course=${encodeURIComponent(program.slug)}`}
-                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#00a86b] px-6 py-3 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#008b58] transition"
+                className="koryxa-cta-pro inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#F59E0B] px-6 py-3 text-xs sm:text-sm font-extrabold text-white transition active:scale-95"
               >
                 Acheter maintenant ({program.priceFcfa.toLocaleString("fr-FR")} FCFA) <ArrowRight size={15} />
               </Link>
