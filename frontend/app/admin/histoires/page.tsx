@@ -1,23 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Archive,
-  ArrowLeft,
   BarChart3,
   Bell,
   BookOpen,
   CheckCircle2,
+  ExternalLink,
   Eye,
   FileUp,
   Flame,
   GraduationCap,
   LockKeyhole,
+  Menu,
   PenLine,
+  RefreshCw,
   Star,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { FORMAT_LABELS, THEME_LABELS, TONE_LABELS } from "@/lib/storiesApi";
 import KoryxaUserNav from "@/components/auth/KoryxaUserNav";
@@ -131,6 +135,9 @@ export default function AdminHistoiresPage() {
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
 
   const [tab, setTab] = useState<"catalog" | "write" | "studio" | "import" | "analytics">("catalog");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState("");
   const [stories, setStories] = useState<AdminStory[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [includeDemoAnalytics, setIncludeDemoAnalytics] = useState(false);
@@ -213,6 +220,9 @@ export default function AdminHistoiresPage() {
     if (res.ok) {
       const data = await res.json();
       setStories(data.items || []);
+      setLastUpdated(
+        new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+      );
     }
   }, []);
 
@@ -521,121 +531,302 @@ export default function AdminHistoiresPage() {
     await loadStories();
   }
 
+  async function handleRefreshAll() {
+    setRefreshing(true);
+    try {
+      await loadStories();
+      if (tab === "analytics") await loadAnalytics(includeDemoAnalytics);
+      if (tab === "studio") await loadProvidersStatus();
+      if (tab === "write") await loadAdminSeries();
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
   if (!authChecked) {
-    return <div className="min-h-screen bg-[#F4F7FA] p-8 text-center text-xs font-bold text-slate-500">Vérification...</div>;
+    return (
+      <div className="min-h-screen bg-[#F6F8FB] flex items-center justify-center p-6 antialiased">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-sm font-medium text-slate-600 shadow-xs">
+          <RefreshCw size={16} className="animate-spin text-[#00a86b]" />
+          <span>Vérification de votre session administrateur…</span>
+        </div>
+      </div>
+    );
   }
 
-  if (!loggedIn) {
+  if (!loggedIn || !authorized) {
     return (
-      <main className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-[0_8px_30px_rgba(11,37,69,0.08)] space-y-4 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2545] px-3 py-1 text-[11px] font-bold text-white">
-            <LockKeyhole size={12} /> Administration Histoires
+      <div className="min-h-screen bg-[#F6F8FB] flex items-center justify-center p-6 antialiased">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm text-center space-y-5">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-[#0B2545]">
+            <LockKeyhole size={22} />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-xl font-bold text-[#0B2545] tracking-tight">
+              Administration KORYXA
+            </h1>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              {loggedIn
+                ? `Le compte ${adminEmail || ""} n'est pas autorisé à accéder au pilotage Histoires.`
+                : "Connectez-vous avec votre compte administrateur KORYXA pour accéder au studio Histoires."}
+            </p>
+          </div>
+          <div className="flex flex-col items-center gap-3 pt-1">
+            {!loggedIn && <KoryxaUserNav />}
+            <a
+              href="https://stories.koryxa.fr"
+              className="text-xs font-semibold text-slate-500 hover:text-[#0B2545] transition"
+            >
+              ← Retour sur stories.koryxa.fr
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const draftStoriesCount = stories.filter((s) => s.editorial_status === "draft").length;
+  const publishedStoriesCount = stories.filter((s) => s.editorial_status === "published").length;
+
+  const navItems: Array<{
+    id: typeof tab;
+    label: string;
+    icon: typeof BookOpen;
+    badge?: number | string;
+  }> = [
+    { id: "catalog", label: "Catalogue", icon: BookOpen, badge: stories.length || undefined },
+    { id: "write", label: "Écrire / Coller", icon: PenLine },
+    { id: "studio", label: "Studio Humour", icon: Flame },
+    { id: "import", label: "Import JSON", icon: Upload },
+    { id: "analytics", label: "Pilotage", icon: BarChart3 },
+  ];
+
+  const sectionMeta: Record<typeof tab, { title: string; subtitle: string }> = {
+    catalog: {
+      title: "Catalogue Histoires",
+      subtitle: "Gérez vos brouillons, publications, mises en avant et notifications lecteurs.",
+    },
+    write: {
+      title: "Écrire ou coller une histoire",
+      subtitle: "Publiez un épisode ou une histoire complète directement dans KORYXA Stories.",
+    },
+    studio: {
+      title: "Studio Humour",
+      subtitle: "Générez de nouveaux brouillons éditoriaux et ajustez vos thèmes et formats.",
+    },
+    import: {
+      title: "Import JSON",
+      subtitle: "Importez des lots d'histoires structurés avec pré-validation avant mise en ligne.",
+    },
+    analytics: {
+      title: "Pilotage & Audience",
+      subtitle: "Lectures, taux de complétion, rétention, partages et conversions vers les formations.",
+    },
+  };
+
+  const renderSidebar = (onClose?: () => void) => (
+    <div className="flex h-full flex-col bg-white">
+      {/* Brand header — identique à Admin Formation */}
+      <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-4">
+        <Link href="/admin/formation" className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white p-1">
+            <Image
+              src="/assets/brand/koryxa-formation-logo.webp"
+              alt="KORYXA"
+              width={28}
+              height={28}
+              className="h-full w-full object-contain"
+            />
           </span>
-          <h1 className="text-2xl font-black text-[#0B2545]">Connexion KORYXA requise</h1>
-          <p className="text-xs text-slate-500">
-            Connecte-toi avec ton compte KORYXA habituel. L&apos;accès est accordé automatiquement aux emails déclarés dans la base de données.
-          </p>
+          <div className="leading-tight">
+            <p className="text-sm font-bold tracking-tight text-[#0B2545]">KORYXA</p>
+            <p className="text-[11px] font-medium text-slate-500">Administration</p>
+          </div>
+        </Link>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
+          >
+            <X size={17} />
+          </button>
+        )}
+      </div>
+
+      {/* Switcher Plateforme : Formation | Histoires — identique à Admin Formation */}
+      <div className="px-4 pt-4 pb-2">
+        <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
           <Link
-            href="/login?redirect=/admin/histoires"
-            className="block w-full rounded-full bg-[#00a86b] py-3 text-sm font-bold text-white hover:bg-[#008b58]"
+            href="/admin/formation"
+            onClick={onClose}
+            className="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-slate-500 hover:text-[#0B2545] transition"
           >
-            Se connecter avec KORYXA
+            <GraduationCap size={13} />
+            Formation
           </Link>
-        </div>
-      </main>
-    );
-  }
-
-  if (!authorized) {
-    return (
-      <main className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-[0_8px_30px_rgba(11,37,69,0.08)] space-y-4 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-[11px] font-bold text-red-700">
-            <LockKeyhole size={12} /> Accès refusé
+          <span className="flex items-center justify-center gap-1.5 rounded-lg bg-white py-1.5 text-[#0B2545] shadow-2xs">
+            <BookOpen size={13} className="text-[#008b58]" />
+            Histoires
           </span>
-          <h1 className="text-2xl font-black text-[#0B2545]">Compte non autorisé</h1>
-          <p className="text-xs text-slate-600">
-            Le compte connecté (<strong>{adminEmail}</strong>) n&apos;est pas déclaré dans la table <code>story_admin_emails</code>.
-          </p>
-          <a
-            href="https://stories.koryxa.fr"
-            className="inline-block rounded-full border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-700 hover:border-[#00a86b]"
-          >
-            Retour sur KORYXA Stories
-          </a>
         </div>
-      </main>
-    );
-  }
+      </div>
 
-  return (
-    <main className="min-h-screen bg-[#F4F7FA] text-[#0B2545] p-4 sm:p-8">
-      <div className="mx-auto max-w-6xl space-y-5">
-        <header className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center rounded-full bg-white p-1 shadow-[0_2px_10px_rgba(11,37,69,0.06)] border border-slate-200/70 gap-1">
-              <Link
-                href="/admin/formation"
-                className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold text-slate-600 hover:bg-[#F4F7FA] hover:text-[#0B2545] transition"
-              >
-                <GraduationCap size={14} /> Admin Formation
-              </Link>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2545] px-4 py-1.5 text-xs font-extrabold text-white">
-                <BookOpen size={14} /> Admin Histoires
+      {/* Navigation verticale Histoires */}
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+        <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Studio Histoires
+        </p>
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setTab(item.id);
+                onClose?.();
+              }}
+              className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] transition ${
+                active
+                  ? "bg-[#0B2545] font-semibold text-white shadow-2xs"
+                  : "font-medium text-slate-600 hover:bg-slate-100 hover:text-[#0B2545]"
+              }`}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Icon size={16} className={active ? "text-emerald-300 shrink-0" : "text-slate-400 shrink-0"} />
+                <span className="truncate">{item.label}</span>
               </span>
-            </div>
-            <div className="shrink-0">
-              <KoryxaUserNav variant="desktop" />
-            </div>
-          </div>
-
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <a
-                href="https://stories.koryxa.fr"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#008b58]"
-              >
-                <ArrowLeft size={14} /> Voir l&apos;app publique stories.koryxa.fr
-              </a>
-              <h1 className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-[#0B2545]">
-                Studio &amp; Pilotage Histoires
-              </h1>
-            </div>
-          </div>
-
-          <div className="inline-flex flex-wrap rounded-2xl bg-white shadow-[0_2px_12px_rgba(11,37,69,0.06)] p-1.5 gap-1">
-            {[
-              { id: "catalog", label: `Catalogue (${stories.length})`, icon: BookOpen },
-              { id: "write", label: "Écrire / Coller", icon: PenLine },
-              { id: "studio", label: "Studio Humour", icon: Flame },
-              { id: "import", label: "Import JSON", icon: Upload },
-              { id: "analytics", label: "Pilotage", icon: BarChart3 },
-            ].map((t) => {
-              const Icon = t.icon;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTab(t.id as typeof tab)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-                    tab === t.id ? "bg-[#0B2545] text-white shadow-xs" : "text-slate-600 hover:bg-[#F4F7FA] hover:text-[#0B2545]"
+              {item.badge !== undefined && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                    active ? "bg-white/15 text-white" : "bg-slate-100 text-slate-600"
                   }`}
                 >
-                  <Icon size={14} /> {t.label}
-                </button>
-              );
-            })}
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Pied de sidebar : Santé catalogue Histoires + Compte admin + App publique */}
+      <div className="border-t border-slate-200/80 p-4 space-y-3">
+        <div className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-3 space-y-1.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-medium text-slate-500">Histoires publiées</span>
+            <span className="inline-flex items-center gap-1 font-semibold text-[#008b58] tabular-nums">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#00a86b]" />
+              {publishedStoriesCount} en ligne
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-medium text-slate-500">Brouillons</span>
+            <span className="font-semibold text-[#0B2545] tabular-nums">{draftStoriesCount} en attente</span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="min-w-0">
+            <p className="font-semibold text-[#0B2545] truncate">Administrateur</p>
+            <p className="text-[11px] text-slate-500 truncate">{adminEmail}</p>
+          </div>
+          <a
+            href="https://stories.koryxa.fr"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Ouvrir stories.koryxa.fr"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-[#0B2545] hover:text-[#0B2545] transition"
+          >
+            <ExternalLink size={14} />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#F6F8FB] text-slate-900 flex antialiased">
+      {/* Tiroir mobile */}
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden bg-[#0B1528]/50 backdrop-blur-xs"
+          onClick={() => setMobileNavOpen(false)}
+        >
+          <div className="h-full w-72 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            {renderSidebar(() => setMobileNavOpen(false))}
+          </div>
+        </div>
+      )}
+
+      {/* Sidebar fixe desktop */}
+      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200/80 bg-white">
+        <div className="sticky top-0 h-screen">{renderSidebar()}</div>
+      </aside>
+
+      {/* Zone de travail principale */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Topbar sobre et propre — identique à Admin Formation */}
+        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(true)}
+                className="lg:hidden rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+                aria-label="Ouvrir le menu"
+              >
+                <Menu size={18} />
+              </button>
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-lg font-bold tracking-tight text-[#0B2545] truncate">
+                  {sectionMeta[tab].title}
+                </h1>
+                <p className="hidden sm:block text-xs text-slate-500 truncate">
+                  {sectionMeta[tab].subtitle}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              {lastUpdated && (
+                <span className="hidden md:inline text-xs text-slate-400">
+                  Mis à jour à {lastUpdated}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleRefreshAll}
+                disabled={refreshing}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition disabled:opacity-50"
+              >
+                <RefreshCw size={13} className={refreshing ? "animate-spin text-[#00a86b]" : ""} />
+                <span>Actualiser</span>
+              </button>
+              <div className="hidden sm:flex items-center gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-3 h-9 text-xs font-medium text-[#008b58]">
+                <span className="h-2 w-2 rounded-full bg-[#00a86b]" />
+                <span className="max-w-[160px] truncate">{adminEmail}</span>
+              </div>
+            </div>
           </div>
         </header>
 
-        {studioMessage && (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900">
-            {studioMessage}
-          </div>
-        )}
+        {/* Contenu principal */}
+        <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+          {studioMessage && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-[#008b58]">
+              <span>{studioMessage}</span>
+              <button
+                type="button"
+                onClick={() => setStudioMessage("")}
+                className="rounded-md p-1 opacity-70 hover:opacity-100"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
 
         {/* TAB 1 : CATALOGUE */}
         {tab === "catalog" && (
@@ -1460,7 +1651,8 @@ export default function AdminHistoiresPage() {
             </div>
           </div>
         )}
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
