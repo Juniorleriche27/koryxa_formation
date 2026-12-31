@@ -28,6 +28,8 @@ import PowerBiInteractiveLab from "@/components/modules/PowerBiInteractiveLab";
 import StatisticsPythonLab from "@/components/modules/StatisticsPythonLab";
 import PythonDataAnalystLab from "@/components/modules/PythonDataAnalystLab";
 import MachineLearningPythonLab from "@/components/modules/MachineLearningPythonLab";
+import LlmRagInteractiveLab from "@/components/modules/LlmRagInteractiveLab";
+import DataEngineeringLab from "@/components/modules/DataEngineeringLab";
 
 export interface LearningStepItem {
   id: string;
@@ -401,7 +403,9 @@ export default function CourseLearningContent({
       courseSlug === "power-bi-data-analyst" ||
       courseSlug === "statistics-data-science-python" ||
       courseSlug === "python-data-analyst" ||
-      courseSlug === "machine-learning-python";
+      courseSlug === "machine-learning-python" ||
+      courseSlug === "llm-rag" ||
+      courseSlug === "data-engineering-python-sql";
 
     if (hasPracticeContent || hasInteractiveLab) {
       list.push({
@@ -419,6 +423,10 @@ export default function CourseLearningContent({
             ? "Exercices & Labo Python interactif"
             : courseSlug === "machine-learning-python"
             ? "Exercices & Labo Machine Learning"
+            : courseSlug === "llm-rag"
+            ? "Exercices & Labo RAG interactif"
+            : courseSlug === "data-engineering-python-sql"
+            ? "Exercices & Labo Data Engineering"
             : "Exercices, Ressources & Projet",
         shortLabel:
           courseSlug === "sql-data-analyst"
@@ -433,6 +441,10 @@ export default function CourseLearningContent({
             ? "Pratique & Python"
             : courseSlug === "machine-learning-python"
             ? "Pratique & ML"
+            : courseSlug === "llm-rag"
+            ? "Pratique & RAG"
+            : courseSlug === "data-engineering-python-sql"
+            ? "Pratique & ETL"
             : "Pratique",
         kind: hasInteractiveLab ? "lab" : "practice",
       });
@@ -714,6 +726,8 @@ export default function CourseLearningContent({
           {courseSlug === "statistics-data-science-python" && <StatisticsPythonLab moduleOrder={moduleOrder} />}
           {courseSlug === "python-data-analyst" && <PythonDataAnalystLab moduleOrder={moduleOrder} />}
           {courseSlug === "machine-learning-python" && <MachineLearningPythonLab moduleOrder={moduleOrder} />}
+          {courseSlug === "llm-rag" && <LlmRagInteractiveLab moduleOrder={moduleOrder} />}
+          {courseSlug === "data-engineering-python-sql" && <DataEngineeringLab moduleOrder={moduleOrder} />}
 
           {practicalResource && (
             <section className="rounded-3xl border border-slate-200/80 bg-[#0B2545] p-5 sm:p-6 text-white shadow-sm">
