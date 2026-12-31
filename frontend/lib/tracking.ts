@@ -574,3 +574,13 @@ export function trackCompleteRegistration(method = "koryxa_account"): void {
   window.fbq?.("track", "CompleteRegistration", fbCustomData, { eventID });
   relayServerMetaEvent("CompleteRegistration", eventID, fbCustomData);
 }
+
+export function trackCustomInteraction(
+  eventName: string,
+  params: Record<string, string | number | boolean> = {}
+): void {
+  if (typeof window === "undefined" || readCookieConsent() !== "granted") return;
+  loadAndEnableTrackers();
+  window.gtag?.("event", eventName, params);
+  window.fbq?.("trackCustom", eventName, params);
+}

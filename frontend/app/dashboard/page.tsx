@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BookOpen, CheckCircle2, Download, GraduationCap, Loader2, Lock } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Compass, Download, GraduationCap, Loader2, Lock, TrendingUp } from "lucide-react";
 import { booksAPI, commerceAPI, modulesAPI, validationAPI, type UserBookLibraryItem } from "@/lib/api";
+import { buildCareerProfileDiagnostic } from "@/lib/careerIntelligence";
 import { courseCatalog, courseRoutes, readCourseSlug, DEFAULT_COURSE_SLUG, type CourseSlug } from "@/lib/courseConfig";
 import type { Module, ModuleStatus } from "@/types";
 import Footer from "@/components/layout/Footer";
@@ -114,6 +115,10 @@ export default function DashboardPage() {
     const orderedCourses = RECOMMENDED_ORDER.map((slug) => [slug, courseCatalog[slug]] as const);
     const myActiveCourses = orderedCourses.filter(([slug]) => activeSet.has(slug));
     const otherCourses = orderedCourses.filter(([slug]) => !activeSet.has(slug));
+    const diagnostic = buildCareerProfileDiagnostic({
+      activeCourseSlugs,
+      ownedBookSlugs: myBooks.map((b) => b.slug),
+    });
 
     return (
       <div className="min-h-screen bg-[#F4F7FA] text-slate-950 flex flex-col antialiased">
@@ -161,6 +166,77 @@ export default function DashboardPage() {
               </p>
             </div>
           </section>
+
+          {/* Section Diagnostic Carrière Intelligent & Prochaine Étape Recommandée */}
+          {accessLoaded && diagnostic.nextStep && (
+            <section className="kx-container pt-8 sm:pt-10">
+              <div className="rounded-3xl border border-emerald-200/90 bg-white p-5 sm:p-7 shadow-[0_6px_26px_rgba(11,37,69,0.06)]">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                  <div className="lg:col-span-7 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#008b58]">
+                        <Compass size={13} /> {diagnostic.nextStep.badge}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-[#0B2545]">
+                        <TrendingUp size={12} className="text-[#00a86b]" /> Maturité profil : {diagnostic.maturityPct}%
+                      </span>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-bold text-slate-500">{diagnostic.levelTitle}</p>
+                      <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-[#0B2545] leading-snug">
+                        {diagnostic.nextStep.headline}
+                      </h2>
+                    </div>
+
+                    <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
+                      <strong className="text-[#0B2545]">Pourquoi maintenant :</strong>{" "}
+                      {diagnostic.nextStep.whyNow}
+                    </p>
+
+                    <div className="h-2 w-full max-w-md overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-[#00a86b] transition-all duration-500"
+                        style={{ width: `${Math.max(8, diagnostic.maturityPct)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-5 rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 space-y-3">
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                      Prochaine étape recommandée
+                    </p>
+                    <p className="text-base font-extrabold text-[#0B2545]">
+                      {diagnostic.nextStep.targetTitle}
+                    </p>
+                    <p className="text-xs text-[#008b58] font-semibold">
+                      {diagnostic.nextStep.careerImpact}
+                    </p>
+                    {diagnostic.nextStep.savingsNote && (
+                      <p className="text-[11px] text-slate-500 font-medium">
+                        {diagnostic.nextStep.savingsNote}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <Link
+                        href={diagnostic.nextStep.ctaHref}
+                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#00a86b] px-4 text-xs font-extrabold text-white shadow-xs hover:bg-[#008b58] transition"
+                      >
+                        <span>{diagnostic.nextStep.ctaLabel}</span>
+                        <ArrowRight size={14} />
+                      </Link>
+                      <Link
+                        href={diagnostic.nextStep.detailsHref}
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-[#0B2545] hover:border-[#00a86b] hover:text-[#008b58] transition"
+                      >
+                        Programme
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* Section 0 : Mes Livres numériques */}
           {myBooks.length > 0 && (

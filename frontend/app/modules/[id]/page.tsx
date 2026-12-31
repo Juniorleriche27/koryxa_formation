@@ -52,6 +52,7 @@ import AIAssistant from "@/components/modules/AIAssistant";
 import QuizBlock, { type QuizResult } from "@/components/modules/QuizBlock";
 import DocumentViewer from "@/components/modules/DocumentViewer";
 import CourseLearningContent, { type LearningStepItem } from "@/components/modules/CourseLearningContent";
+import SmartCareerNotification from "@/components/learner/SmartCareerNotification";
 
 function isModuleZero(module: Module | null) {
   return module?.order_index === 0;
@@ -130,6 +131,7 @@ export default function ModuleDetailPage() {
   const [courseSwitcherOpen, setCourseSwitcherOpen] = useState(false);
   const [activeCourseSlugs, setActiveCourseSlugs] = useState<string[]>([]);
   const [myBooks, setMyBooks] = useState<UserBookLibraryItem[]>([]);
+  const [justValidated, setJustValidated] = useState(false);
 
   useEffect(() => {
     commerceAPI
@@ -167,6 +169,7 @@ export default function ModuleDetailPage() {
 
   const handleModuleValidated = useCallback(
     (result?: QuizResult) => {
+      setJustValidated(true);
       const best = result?.score ?? undefined;
       setModuleStatus((prev) => ({
         module_id: id,
@@ -237,6 +240,7 @@ export default function ModuleDetailPage() {
     setModuleError("");
     setActiveStepId("");
     setTunnelSteps([]);
+    setJustValidated(false);
 
     modulesAPI
       .getOne(id, requestedCourse)
@@ -925,6 +929,17 @@ export default function ModuleDetailPage() {
           courseTitle={courseMeta?.title || "KORYXA Formation"}
           open={aiOpen}
           onOpenChange={setAiOpen}
+        />
+
+        {/* Notification intelligente d'évolution de profil (en lecture active ou juste après QCM réussi) */}
+        <SmartCareerNotification
+          courseSlug={courseSlug}
+          moduleOrder={module.order_index}
+          moduleTitle={module.title}
+          activeCourseSlugs={activeCourseSlugs}
+          ownedBookSlugs={myBooks.map((b) => b.slug)}
+          justValidated={justValidated}
+          rightPanelOpen={aiOpen}
         />
       </div>
 
