@@ -6,13 +6,18 @@ from app.config import settings
 from app.middleware.security import SecurityHeadersMiddleware, SensitiveRouteRateLimitMiddleware
 from app.routers import auth, courses, exercises, integrations, lessons, modules, progress, projects, certificates, notebook, ai, validation, access, theory, commerce, notifications, stories, books
 from app.services.books_service import is_books_catalog_synced, sync_default_books_to_supabase
+from app.services.course_content_sync import (
+    get_courses_content_sync_status,
+    sync_course_content_packs_in_background,
+)
 from app.services.meta_capi_service import is_meta_capi_configured
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # Synchronise automatiquement le catalogue livres/coffrets vers Supabase à chaque démarrage
+    # Synchronise automatiquement livres et packs de formations enrichis vers Supabase au démarrage
     sync_default_books_to_supabase(force=True)
+    sync_course_content_packs_in_background()
     yield
 
 
@@ -83,5 +88,6 @@ def health():
         "status": "ok",
         "service": "koryxa-formation-api",
         "books_synced": is_books_catalog_synced(),
+        "courses_content_sync": get_courses_content_sync_status(),
         "meta_capi_configured": is_meta_capi_configured(),
     }

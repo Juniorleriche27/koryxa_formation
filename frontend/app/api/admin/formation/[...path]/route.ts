@@ -19,6 +19,9 @@ function resolveBackendTarget(method: string, segments: string[], search: string
   if (segments.length === 2 && segments[0] === "books" && segments[1] === "sync" && method === "POST") {
     return `${API_BASE_URL}/books/internal/admin/sync`;
   }
+  if (segments.length === 2 && segments[0] === "courses" && segments[1] === "sync" && method === "POST") {
+    return `${API_BASE_URL}/commerce/internal/admin/sync-courses${search}`;
+  }
   if (segments.length === 3 && segments[0] === "books" && segments[2] === "pricing" && method === "PATCH") {
     return `${API_BASE_URL}/books/internal/admin/${encodeURIComponent(segments[1])}/pricing`;
   }

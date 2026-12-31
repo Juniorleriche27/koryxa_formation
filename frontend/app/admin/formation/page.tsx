@@ -315,6 +315,26 @@ export default function AdminFormationPage() {
     }
   }
 
+  async function triggerCoursesSync() {
+    setBookBusy(true);
+    setFlash(null);
+    try {
+      const res = await fetch("/api/admin/formation/courses/sync", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.synced) {
+        const courseCount = Object.keys(data.courses || {}).length;
+        setFlash({
+          kind: "ok",
+          text: `Contenus formations synchronisés dans Supabase (${courseCount} parcours enrichi${courseCount > 1 ? "s" : ""}).`,
+        });
+      } else {
+        setFlash({ kind: "err", text: "Échec de la synchronisation des contenus formations." });
+      }
+    } finally {
+      setBookBusy(false);
+    }
+  }
+
   const filteredLeads = useMemo(() => {
     const leads = overview?.leads || [];
     return leads.filter((l) => (leadFilter === "all" ? true : l.status === leadFilter));
@@ -896,14 +916,24 @@ export default function AdminFormationPage() {
                   Modifie tes prix de lancement ou dates sans toucher au code, et resynchronise Supabase en 1 clic.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={triggerBooksSync}
-                disabled={bookBusy}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0B2545] px-4 text-xs font-extrabold text-white hover:bg-[#00a86b] transition disabled:opacity-50"
-              >
-                <RefreshCw size={13} className={bookBusy ? "animate-spin" : ""} /> Resynchroniser Supabase
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={triggerCoursesSync}
+                  disabled={bookBusy}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-extrabold text-[#0B2545] hover:border-[#00a86b] hover:text-[#008b58] transition disabled:opacity-50"
+                >
+                  <RefreshCw size={13} className={bookBusy ? "animate-spin" : ""} /> Synchroniser les formations
+                </button>
+                <button
+                  type="button"
+                  onClick={triggerBooksSync}
+                  disabled={bookBusy}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0B2545] px-4 text-xs font-extrabold text-white hover:bg-[#00a86b] transition disabled:opacity-50"
+                >
+                  <RefreshCw size={13} className={bookBusy ? "animate-spin" : ""} /> Synchroniser les livres
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

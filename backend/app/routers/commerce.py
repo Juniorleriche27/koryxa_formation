@@ -39,6 +39,7 @@ from app.services.books_service import (
     is_books_catalog_synced,
     list_books_catalog,
 )
+from app.services.course_content_sync import sync_course_content_packs_to_supabase
 from app.services.koryxa_pay_service import create_koryxa_pay_checkout, get_koryxa_pay_payment
 from app.services.meta_capi_service import (
     ALLOWED_BROWSER_RELAY_EVENTS,
@@ -385,6 +386,16 @@ def get_admin_formation_overview(
         "leads": enriched_leads,
         "books": books_catalog,
     }
+
+
+@router.post("/internal/admin/sync-courses")
+def admin_sync_courses_content(
+    course_slug: str | None = Query(default=None),
+    x_koryxa_bridge_key: str | None = Header(default=None),
+):
+    """Synchronise les packs de contenus enrichis (leçons, exercices, QCM) vers Supabase."""
+    _require_internal_bridge(x_koryxa_bridge_key)
+    return sync_course_content_packs_to_supabase(course_slug=course_slug, force=True)
 
 
 @router.post("/internal/admin/grant")

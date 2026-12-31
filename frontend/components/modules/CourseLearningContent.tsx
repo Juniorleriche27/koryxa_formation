@@ -23,6 +23,7 @@ import {
 import { contentAPI, getApiErrorMessage, validationAPI } from "@/lib/api";
 import QuizBlock, { type QuizResult } from "@/components/modules/QuizBlock";
 import SqlInteractiveLab from "@/components/modules/SqlInteractiveLab";
+import ExcelInteractiveLab from "@/components/modules/ExcelInteractiveLab";
 
 export interface LearningStepItem {
   id: string;
@@ -390,15 +391,25 @@ export default function CourseLearningContent({
         duration: `${lesson.estimated_minutes} min`,
       });
     });
-    if (hasPracticeContent || courseSlug === "sql-data-analyst") {
+    if (hasPracticeContent || courseSlug === "sql-data-analyst" || courseSlug === "excel-data-analyst") {
       list.push({
         id: "practice",
         label:
           courseSlug === "sql-data-analyst"
             ? "Exercices & Labo SQL interactif"
+            : courseSlug === "excel-data-analyst"
+            ? "Exercices & Labo Excel interactif"
             : "Exercices, Ressources & Projet",
-        shortLabel: courseSlug === "sql-data-analyst" ? "Pratique & SQL" : "Pratique",
-        kind: courseSlug === "sql-data-analyst" ? "lab" : "practice",
+        shortLabel:
+          courseSlug === "sql-data-analyst"
+            ? "Pratique & SQL"
+            : courseSlug === "excel-data-analyst"
+            ? "Pratique & Excel"
+            : "Pratique",
+        kind:
+          courseSlug === "sql-data-analyst" || courseSlug === "excel-data-analyst"
+            ? "lab"
+            : "practice",
       });
     }
     list.push({
@@ -643,7 +654,13 @@ export default function CourseLearningContent({
                     {exercise.starter_files && exercise.starter_files.length > 0 && (
                       <div className="mt-4 border-t border-slate-200/70 pt-3">
                         <p className="mb-2 text-[11px] font-bold text-slate-500">
-                          Fichiers optionnels (si tu pratiques aussi sur ton pgAdmin local) :
+                          {courseSlug === "sql-data-analyst"
+                            ? "Fichiers optionnels (si tu pratiques aussi sur ton pgAdmin local) :"
+                            : courseSlug === "excel-data-analyst"
+                            ? "Fichiers classeurs à télécharger (pour pratiquer aussi dans Excel sur ton PC) :"
+                            : courseSlug === "power-bi-data-analyst"
+                            ? "Fichiers sources à télécharger (pour pratiquer aussi dans Power BI Desktop) :"
+                            : "Fichiers de travail à télécharger :"}
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {exercise.starter_files.map((file, idx) => (
@@ -665,8 +682,9 @@ export default function CourseLearningContent({
             </section>
           )}
 
-          {/* Laboratoire SQL interactif placé DIRECTEMENT SOUS les consignes d'exercices ! */}
+          {/* Laboratoires interactifs placés DIRECTEMENT SOUS les consignes d'exercices ! */}
           {courseSlug === "sql-data-analyst" && <SqlInteractiveLab moduleOrder={moduleOrder} />}
+          {courseSlug === "excel-data-analyst" && <ExcelInteractiveLab moduleOrder={moduleOrder} />}
 
           {practicalResource && (
             <section className="rounded-3xl border border-slate-200/80 bg-[#0B2545] p-5 sm:p-6 text-white shadow-sm">
