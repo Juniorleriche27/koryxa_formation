@@ -280,7 +280,7 @@ const BOOK_STATISTIQUE_OFFER: PostPurchaseOffer = {
 };
 
 const BOOK_NEXTSTEP_OFFER: PostPurchaseOffer = {
-  badge: "Coffret 4 livres · 179 pages",
+  badge: "Coffret 4 livres · 178 pages + guide",
   title: "De l’idée à l’entreprise en 4 étapes",
   why: "Suite logique pour monétiser vos compétences",
   description: "Lancer un business rentable à côté de son salaire sans risquer son épargne (5 PDF + ZIP).",

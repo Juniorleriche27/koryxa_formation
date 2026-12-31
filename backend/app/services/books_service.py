@@ -36,7 +36,7 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
         "author": "KORYXA",
         "short_description": (
             "Lancer un business rentable à côté de son salaire sans risquer son épargne. "
-            "Coffret pratique 4 volumes + guide de démarrage (179 pages A4) : 30 idées accessibles, "
+            "Coffret pratique 4 volumes (178 pages A4) + guide de démarrage : 30 idées accessibles, "
             "méthode de validation terrain, 13 scripts de vente et 19 outils financiers en FCFA."
         ),
         "cover_url": "/assets/books/nextstep-4-etapes-cover-v3.jpg",
@@ -48,7 +48,7 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
         "is_active": True,
         "pdf_filename": "NextStep-Business-Pack-4-Livres.zip",
         "interactive_filename": None,
-        "pages_count": 179,
+        "pages_count": 178,
         "chapters_count": 4,
         "parts_count": 4,
         "category": "Entrepreneuriat & Business",
@@ -60,7 +60,7 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
                 "label": "Tout le Coffret complet (.ZIP · 5 PDF)",
                 "filename": "NextStep-Business-Pack-4-Livres.zip",
                 "media_type": "application/zip",
-                "pages": 179,
+                "pages": 178,
                 "is_bundle": True,
             },
             {
@@ -112,8 +112,8 @@ DEFAULT_PRODUCTS: dict[str, dict[str, Any]] = {
             },
             {
                 "id": "zip",
-                "label": "Archive complète .ZIP incluse (179 pages A4)",
-                "description": "Les 4 volumes complets, 30 fiches business, 13 scripts de vente, 19 outils financiers et plans d’action en un seul clic.",
+                "label": "Archive complète .ZIP incluse (178 pages + guide)",
+                "description": "Les 4 volumes complets, le guide de démarrage, 30 fiches business, 13 scripts de vente et 19 outils financiers en un seul clic.",
             },
         ],
     },
@@ -283,7 +283,7 @@ LIMITED_PREVIEWS_BY_SLUG: dict[str, dict[str, Any]] = {
                 "Une bonne idée n’est pas celle qui impressionne le plus. C’est celle qu’un client comprend, désire et peut acheter — et que tu peux exécuter correctement. Avec des exemples concrets en FCFA, 30 fiches business, 13 modèles de messages commerciaux et 19 outils de gestion financière.",
                 "Vendre crée du mouvement. Gérer transforme ce mouvement en entreprise. Ce pack de 4 volumes te guide étape par étape : choisir ton idée, la valider sur le terrain, décrocher tes premières ventes puis piloter ta marge et ta trésorerie.",
             ],
-            "notice": "Aperçu avant achat. L’achat débloque immédiatement les 5 fichiers PDF en téléchargement individuel (1 clic sur téléphone) + l’archive complète .ZIP (179 pages A4).",
+            "notice": "Aperçu avant achat. L’achat débloque immédiatement les 5 fichiers PDF en téléchargement individuel (1 clic sur téléphone) + l’archive complète .ZIP (178 pages A4 + guide de démarrage).",
         },
     },
 }

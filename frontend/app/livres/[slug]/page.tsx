@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -55,6 +55,29 @@ export default function DynamicBookProductPage() {
   const [preview, setPreview] = useState<BookPreviewData | null>(() => getFallbackBookPreview(slug));
   const [hasAccess, setHasAccess] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
+  const [primaryCtaVisible, setPrimaryCtaVisible] = useState(true);
+  const [bottomCtaVisible, setBottomCtaVisible] = useState(false);
+  const primaryCtaRef = useRef<HTMLDivElement | null>(null);
+  const bottomCtaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === primaryCtaRef.current) {
+            setPrimaryCtaVisible(entry.isIntersecting);
+          } else if (entry.target === bottomCtaRef.current) {
+            setBottomCtaVisible(entry.isIntersecting);
+          }
+        }
+      },
+      { threshold: 0.15 }
+    );
+    if (primaryCtaRef.current) obs.observe(primaryCtaRef.current);
+    if (bottomCtaRef.current) obs.observe(bottomCtaRef.current);
+    return () => obs.disconnect();
+  }, [hasAccess, loading, previewOpen]);
 
   useEffect(() => {
     if (!slug) return;
@@ -175,14 +198,14 @@ export default function DynamicBookProductPage() {
         </div>
       </header>
 
-      <main className="flex-1 pb-24 md:pb-10">
-        {/* Hero Produit Livre — propre et compact sur mobile */}
-        <section className="border-b border-slate-200/70 bg-white py-6 sm:py-10 lg:py-12">
+      <main className="flex-1 pb-20 md:pb-10">
+        {/* Hero Produit Livre — compact sur mobile pour exposer prix & CTA très tôt */}
+        <section className="border-b border-slate-200/70 bg-white py-3.5 sm:py-9 lg:py-12">
           <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-10">
-              {/* Couverture */}
+            <div className="grid grid-cols-1 gap-3.5 sm:gap-6 lg:grid-cols-12 lg:items-start lg:gap-10">
+              {/* Couverture compacte sur mobile */}
               <div className="lg:col-span-5 flex justify-center">
-                <div className="w-full max-w-[260px] sm:max-w-[340px] lg:max-w-[390px] overflow-hidden rounded-2xl bg-[#F8FAFC] p-4 sm:p-5 shadow-[0_8px_28px_rgba(11,37,69,0.09)] border border-slate-100">
+                <div className="w-full max-w-[172px] sm:max-w-[300px] lg:max-w-[390px] overflow-hidden rounded-2xl bg-[#F8FAFC] p-2.5 sm:p-5 shadow-[0_6px_24px_rgba(11,37,69,0.08)] border border-slate-100">
                   <img
                     src={book.cover_url}
                     alt={`Couverture du livre ${book.title}`}
@@ -191,23 +214,23 @@ export default function DynamicBookProductPage() {
                 </div>
               </div>
 
-              {/* Détails & Prix */}
-              <div className="lg:col-span-7 flex flex-col gap-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2545] px-3 py-1 text-[11px] font-bold text-white">
+              {/* Détails, Prix & CTA principal remonté au-dessus des cartes formats */}
+              <div className="lg:col-span-7 flex flex-col gap-3 sm:gap-4">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2545] px-2.5 sm:px-3 py-1 text-[11px] font-bold text-white">
                     <BookOpen size={12} /> {book.badge || "PDF téléchargeable"}
                   </span>
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-[#008b58]">
+                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3 py-1 text-[11px] font-bold text-[#008b58]">
                     {formatBookStatsLabel(book)}
                   </span>
                 </div>
 
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#0B2545] leading-tight">
+                  <h1 className="text-[22px] sm:text-3xl font-black tracking-tight text-[#0B2545] leading-tight">
                     {book.title}
                   </h1>
                   {salesAngle?.subtitle && (
-                    <p className="mt-1.5 text-sm sm:text-base font-bold text-[#008b58] leading-snug">
+                    <p className="mt-1 sm:mt-1.5 text-[13px] sm:text-base font-bold text-[#008b58] leading-snug">
                       {salesAngle.subtitle}
                     </p>
                   )}
@@ -219,32 +242,13 @@ export default function DynamicBookProductPage() {
                     : book.short_description}
                 </p>
 
-                {/* Formats inclus */}
-                {book.formats && book.formats.length > 0 && (
-                  <div className={`grid grid-cols-1 ${book.formats.length > 1 ? "sm:grid-cols-2" : ""} gap-3`}>
-                    {book.formats.map((fmt) => (
-                      <div key={fmt.id} className="rounded-2xl border border-slate-200/70 bg-[#F4F7FA] p-3.5">
-                        <div className="flex items-center gap-2 text-[#0B2545] font-extrabold text-xs sm:text-[13px]">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#008b58] shadow-xs">
-                            {fmt.id === "interactive" ? <MonitorPlay size={14} /> : <FileText size={14} />}
-                          </span>
-                          <span>{fmt.label}</span>
-                        </div>
-                        <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-slate-600">
-                          {fmt.description}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Bloc Prix & Action */}
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 sm:p-5">
+                {/* Bloc Prix & Action principal — visible immédiatement sur mobile */}
+                <div ref={primaryCtaRef} className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3.5 sm:p-5">
                   <p className="text-xs font-bold text-[#008b58]">
                     {pricing.announcement}
                   </p>
 
-                  <div className="mt-2.5 flex flex-wrap items-baseline gap-2.5">
+                  <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
                     <span className="text-2xl sm:text-3xl font-black text-[#0B2545]">
                       {pricing.current_price.toLocaleString("fr-FR")} FCFA
                     </span>
@@ -259,7 +263,7 @@ export default function DynamicBookProductPage() {
                   </div>
 
                   {pricing.is_launch_active && (
-                    <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-600">
+                    <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-600">
                       <Calendar size={13} className="text-[#008b58] shrink-0" />
                       <span>
                         Offre de lancement valable jusqu&apos;au {formatDateFr(pricing.launch_ends_at)}.
@@ -268,7 +272,7 @@ export default function DynamicBookProductPage() {
                   )}
 
                   {hasAccess ? (
-                    <div className="mt-4 flex flex-col gap-3">
+                    <div className="mt-3.5 flex flex-col gap-3">
                       <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#008b58]">
                         <CheckCircle2 size={15} /> Ouvrage débloqué dans votre espace KORYXA
                       </div>
@@ -325,7 +329,7 @@ export default function DynamicBookProductPage() {
                       )}
                     </div>
                   ) : (
-                    <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <div className="mt-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                       <Link
                         href={`/checkout?book=${encodeURIComponent(book.slug)}`}
                         className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#00a86b] px-6 text-xs sm:text-sm font-extrabold text-white shadow-xs transition hover:bg-[#008b58]"
@@ -337,20 +341,46 @@ export default function DynamicBookProductPage() {
                       </Link>
                       <a
                         href="#apercu-gratuit"
-                        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 text-xs sm:text-sm font-bold text-[#0B2545] transition hover:border-[#0B2545]"
+                        className="inline-flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-5 text-xs sm:text-sm font-bold text-[#0B2545] transition hover:border-[#0B2545]"
                       >
                         <Eye size={14} /> Voir le sommaire
                       </a>
                     </div>
                   )}
 
-                  <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-500">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-500">
                     <span className="inline-flex items-center gap-1">
                       <ShieldCheck size={13} className="text-[#008b58]" /> Mobile Money &amp; CB sécurisé
                     </span>
-                    <span>Accès immédiat dans « Mon Espace »</span>
+                    <span>
+                      {isMultiFilePack ? "Accès immédiat : 5 PDF en 1 clic" : "Accès immédiat dans « Mon Espace »"}
+                    </span>
                   </div>
+                  {!hasAccess && (
+                    <p className="mt-1.5 text-[11px] text-slate-500">
+                      Un souci après paiement ? Support disponible via le chat en bas à droite.
+                    </p>
+                  )}
                 </div>
+
+                {/* Formats inclus */}
+                {book.formats && book.formats.length > 0 && (
+                  <div className={`grid grid-cols-1 ${book.formats.length > 1 ? "sm:grid-cols-2" : ""} gap-2.5 sm:gap-3`}>
+                    {book.formats.map((fmt) => (
+                      <div key={fmt.id} className="rounded-2xl border border-slate-200/70 bg-[#F4F7FA] p-3 sm:p-3.5">
+                        <div className="flex items-center gap-2 text-[#0B2545] font-extrabold text-xs sm:text-[13px]">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#008b58] shadow-xs">
+                            {fmt.id === "interactive" ? <MonitorPlay size={14} /> : <FileText size={14} />}
+                          </span>
+                          <span>{fmt.label}</span>
+                        </div>
+                        <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-slate-600">
+                          {fmt.description}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -450,7 +480,7 @@ export default function DynamicBookProductPage() {
                   <div className="lg:col-span-7 space-y-3">
                     <h3 className="text-sm sm:text-base font-extrabold text-[#0B2545]">
                       {isMultiFilePack
-                        ? `Contenu des ${book.parts_count} livres (${book.pages_count} pages au total)`
+                        ? `Contenu des ${book.parts_count} livres (${book.pages_count} pages + guide de démarrage)`
                         : `Plan de l’ouvrage (${book.parts_count} parties · ${book.chapters_count} chapitres)`}
                     </h3>
                     <div className="space-y-2.5">
@@ -473,14 +503,60 @@ export default function DynamicBookProductPage() {
                         </div>
                       ))}
                     </div>
+
+                    {/* CTA de rappel en fin de sommaire */}
+                    {!hasAccess && (
+                      <div
+                        ref={bottomCtaRef}
+                        className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 flex flex-col gap-3"
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#008b58]">
+                              {isMultiFilePack
+                                ? "Accès immédiat : 5 PDF en 1 clic"
+                                : "Accès immédiat : PDF + édition interactive"}
+                            </p>
+                            <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                              <span className="text-xl sm:text-2xl font-extrabold text-[#0B2545]">
+                                {pricing.current_price.toLocaleString("fr-FR")} FCFA
+                              </span>
+                              {pricing.is_launch_active && pricing.regular_price > pricing.current_price && (
+                                <span className="text-xs sm:text-sm font-bold text-slate-400 line-through">
+                                  {pricing.regular_price.toLocaleString("fr-FR")} FCFA
+                                </span>
+                              )}
+                              <span className="rounded-full bg-white border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-[#008b58]">
+                                ≈ {formatUsd(pricing.current_price)}
+                              </span>
+                            </div>
+                          </div>
+                          <Link
+                            href={`/checkout?book=${encodeURIComponent(book.slug)}`}
+                            className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#00a86b] px-6 text-xs sm:text-sm font-extrabold text-white shadow-xs transition hover:bg-[#008b58]"
+                          >
+                            <span>
+                              Acheter maintenant ({pricing.current_price.toLocaleString("fr-FR")} FCFA)
+                            </span>
+                            <ArrowRight size={15} />
+                          </Link>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-600">
+                          <span className="inline-flex items-center gap-1 font-semibold">
+                            <ShieldCheck size={13} className="text-[#008b58]" /> Mobile Money &amp; CB sécurisé
+                          </span>
+                          <span>Un souci après paiement ? Support disponible via le chat en bas à droite.</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
             )}
           </div>
 
-          {/* Passerelle naturelle vers la formation associée */}
-          {relatedCourse && (
+          {/* Passerelle vers formation associée : masquée avant paiement sur le coffret Meta Ads pour éviter toute distraction */}
+          {relatedCourse && (hasAccess || book.slug !== "nextstep-business-pack-4-livres") && (
             <div className="rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5 shadow-[0_2px_14px_rgba(11,37,69,0.05)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#008b58]">
@@ -511,30 +587,25 @@ export default function DynamicBookProductPage() {
 
       <Footer />
 
-      {/* Barre d'achat fixe sur mobile (conversion trafic Meta Ads smartphone) */}
-      {!hasAccess && (
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md px-3.5 py-2.5 shadow-[0_-4px_20px_rgba(11,37,69,0.08)]">
+      {/* Fine barre d'achat sticky sur mobile — visible UNIQUEMENT quand le bouton principal n'est plus à l'écran */}
+      {!hasAccess && !primaryCtaVisible && !bottomCtaVisible && (
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-50 border-t border-slate-200 bg-white/95 backdrop-blur-md px-3.5 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(11,37,69,0.10)]">
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#008b58] truncate">
-                {pricing.is_launch_active ? "Prix de lancement" : "Accès immédiat"}
-              </p>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-base font-extrabold text-[#0B2545]">
-                  {pricing.current_price.toLocaleString("fr-FR")} FCFA
+            <div className="min-w-0 flex items-baseline gap-1.5">
+              <span className="text-base font-extrabold text-[#0B2545] whitespace-nowrap">
+                {pricing.current_price.toLocaleString("fr-FR")} FCFA
+              </span>
+              {pricing.is_launch_active && pricing.regular_price > pricing.current_price && (
+                <span className="text-[11px] font-semibold text-slate-400 line-through whitespace-nowrap">
+                  {pricing.regular_price.toLocaleString("fr-FR")} F
                 </span>
-                {pricing.is_launch_active && pricing.regular_price > pricing.current_price && (
-                  <span className="text-[11px] font-semibold text-slate-400 line-through">
-                    {pricing.regular_price.toLocaleString("fr-FR")} F
-                  </span>
-                )}
-              </div>
+              )}
             </div>
             <Link
               href={`/checkout?book=${encodeURIComponent(book.slug)}`}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-5 text-xs font-bold text-white shadow-sm transition hover:bg-[#008b58]"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#00a86b] px-5 text-xs font-bold text-white shadow-xs transition hover:bg-[#008b58]"
             >
-              Acheter maintenant <ArrowRight size={14} />
+              Acheter <ArrowRight size={13} />
             </Link>
           </div>
         </div>

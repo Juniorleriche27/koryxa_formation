@@ -6,12 +6,12 @@ export const BOOKS_FALLBACK_CATALOG: BookCatalogItem[] = [
     title: "De l’idée à l’entreprise en 4 étapes",
     author: "KORYXA",
     short_description:
-      "Lancer un business rentable à côté de son salaire sans risquer son épargne. Coffret pratique 4 volumes + guide de démarrage (179 pages A4) : 30 idées accessibles, validation terrain, 13 scripts de vente et 19 outils financiers en FCFA.",
+      "Lancer un business rentable à côté de son salaire sans risquer son épargne. Coffret pratique 4 volumes (178 pages A4) + guide de démarrage : 30 idées accessibles, validation terrain, 13 scripts de vente et 19 outils financiers en FCFA.",
     cover_url: "/assets/books/nextstep-4-etapes-cover-v3.jpg",
     category: "Entrepreneuriat & Business",
     badge: "Coffret 4 volumes · 5 PDF + ZIP",
     has_interactive: false,
-    pages_count: 179,
+    pages_count: 178,
     chapters_count: 4,
     parts_count: 4,
     downloads: [
@@ -20,7 +20,7 @@ export const BOOKS_FALLBACK_CATALOG: BookCatalogItem[] = [
         label: "Tout le Coffret complet (.ZIP · 5 PDF)",
         filename: "NextStep-Business-Pack-4-Livres.zip",
         media_type: "application/zip",
-        pages: 179,
+        pages: 178,
         is_bundle: true,
       },
       {
@@ -68,9 +68,9 @@ export const BOOKS_FALLBACK_CATALOG: BookCatalogItem[] = [
       },
       {
         id: "zip",
-        label: "Archive complète .ZIP incluse (179 pages A4)",
+        label: "Archive complète .ZIP incluse (178 pages + guide)",
         description:
-          "Les 4 volumes complets, 30 fiches business, 13 scripts de vente, 19 outils financiers et plans d’action en un seul clic.",
+          "Les 4 volumes complets, le guide de démarrage, 30 fiches business, 13 scripts de vente et 19 outils financiers en un seul clic.",
       },
     ],
     pricing: {
@@ -193,7 +193,7 @@ export const BOOK_PREVIEW_FALLBACKS: Record<string, BookPreviewData> = {
         "Vendre crée du mouvement. Gérer transforme ce mouvement en entreprise. Ce coffret de 4 volumes te guide étape par étape : choisir ton idée, la valider sur le terrain, décrocher tes premières ventes puis piloter ta marge et ta trésorerie.",
       ],
       notice:
-        "Aperçu avant achat. L’achat débloque immédiatement les 5 fichiers PDF en téléchargement individuel (1 clic sur téléphone) + l’archive complète .ZIP (179 pages A4).",
+        "Aperçu avant achat. L’achat débloque immédiatement les 5 fichiers PDF en téléchargement individuel (1 clic sur téléphone) + l’archive complète .ZIP (178 pages A4 + guide de démarrage).",
     },
   },
 };
@@ -269,7 +269,7 @@ export function formatBookStatsLabel(
 ): string {
   const isMultiBookPack = Boolean(book.downloads && book.downloads.length > 1);
   if (isMultiBookPack) {
-    return `${book.parts_count} livres + guide · ${book.pages_count} pages`;
+    return `${book.parts_count} livres (${book.pages_count} pages) + guide`;
   }
   return `${book.chapters_count} chapitres · ${book.pages_count} pages`;
 }

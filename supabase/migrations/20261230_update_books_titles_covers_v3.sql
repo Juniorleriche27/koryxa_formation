@@ -4,7 +4,7 @@ update public.digital_products
 set
     title = 'De l’idée à l’entreprise en 4 étapes',
     author = 'KORYXA',
-    short_description = 'Lancer un business rentable à côté de son salaire sans risquer son épargne. Coffret pratique 4 volumes + guide de démarrage (179 pages A4) : 30 idées accessibles, validation terrain, 13 scripts de vente et 19 outils financiers en FCFA.',
+    short_description = 'Lancer un business rentable à côté de son salaire sans risquer son épargne. Coffret pratique 4 volumes (178 pages A4) + guide de démarrage : 30 idées accessibles, validation terrain, 13 scripts de vente et 19 outils financiers en FCFA.',
     cover_url = '/assets/books/nextstep-4-etapes-cover-v3.jpg',
     updated_at = now()
 where slug = 'nextstep-business-pack-4-livres';
