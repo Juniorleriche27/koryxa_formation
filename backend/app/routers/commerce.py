@@ -1,6 +1,8 @@
 import hmac
 import re
 import time
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from urllib.parse import quote
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
@@ -39,7 +41,10 @@ from app.services.books_service import (
     is_books_catalog_synced,
     list_books_catalog,
 )
-from app.services.course_content_sync import sync_course_content_packs_to_supabase
+from app.services.course_content_sync import (
+    get_courses_content_sync_status,
+    sync_course_content_packs_to_supabase,
+)
 from app.services.koryxa_pay_service import create_koryxa_pay_checkout, get_koryxa_pay_payment
 from app.services.meta_capi_service import (
     ALLOWED_BROWSER_RELAY_EVENTS,
@@ -229,21 +234,62 @@ def get_internal_checkout_leads(
 def get_admin_formation_overview(
     x_koryxa_bridge_key: str | None = Header(default=None),
 ):
-    """Tableau de bord consolidé pour Admin Formation (KPIs, ventes, accès actifs, leads, livres)."""
+    """Tableau de bord exécutif consolidé : finance, tunnel Meta/UTM, pédagogie, apprenants et catalogue."""
     _require_internal_bridge(x_koryxa_bridge_key)
     db = get_service_supabase()
+    now = datetime.now(timezone.utc)
+    cutoff_7d = (now - timedelta(days=7)).isoformat()
+    cutoff_30d = (now - timedelta(days=30)).isoformat()
 
     course_orders: list[dict] = []
     book_orders: list[dict] = []
     course_enrollments: list[dict] = []
     book_entitlements: list[dict] = []
+    profiles_list: list[dict] = []
+    quiz_attempts_all: list[dict] = []
+    validated_modules_count = 0
+    certificates_count = 0
+    projects_submitted_count = 0
+    push_subscribers_count = 0
+    learner_stats_map: dict[str, dict] = {}
 
+    # 1. Profils inscrits
+    try:
+        res = (
+            db.table("profiles")
+            .select("id,email,full_name,role,created_at")
+            .order("created_at", desc=True)
+            .limit(500)
+            .execute()
+        )
+        profiles_list = res.data or []
+        for p in profiles_list:
+            em = (p.get("email") or "").strip().lower()
+            if em:
+                learner_stats_map[em] = {
+                    "email": em,
+                    "name": (p.get("full_name") or "").strip(),
+                    "joined_at": p.get("created_at"),
+                    "courses_count": 0,
+                    "books_count": 0,
+                    "courses": [],
+                    "modules_validated": 0,
+                    "quiz_attempts": 0,
+                    "quiz_avg_score": None,
+                    "quiz_scores": [],
+                    "total_spent_xof": 0,
+                    "last_activity": p.get("created_at"),
+                }
+    except Exception:
+        pass
+
+    # 2. Commandes formations
     try:
         res = (
             db.table("formation_orders")
             .select("id,learner_email,amount,currency,status,payment_method,payment_reference,paid_at,created_at,courses(slug,title)")
             .order("created_at", desc=True)
-            .limit(120)
+            .limit(300)
             .execute()
         )
         for row in res.data or []:
@@ -257,12 +303,13 @@ def get_admin_formation_overview(
     except Exception:
         pass
 
+    # 3. Commandes livres
     try:
         res = (
             db.table("digital_product_orders")
             .select("id,product_slug,learner_email,quoted_amount,currency,pricing_tier,status,payment_transaction_id,paid_at,created_at")
             .order("created_at", desc=True)
-            .limit(120)
+            .limit(300)
             .execute()
         )
         for row in res.data or []:
@@ -283,53 +330,165 @@ def get_admin_formation_overview(
     except Exception:
         pass
 
+    # 4. Inscriptions formations actives
     try:
         res = (
             db.table("formation_enrollments")
             .select("id,status,access_source,activated_at,courses(slug,title),profiles(email,full_name)")
             .eq("status", "active")
             .order("activated_at", desc=True)
-            .limit(150)
+            .limit(300)
             .execute()
         )
         for row in res.data or []:
             c = row.get("courses") or {}
             p = row.get("profiles") or {}
+            em = (p.get("email") or "").strip().lower()
+            title = c.get("title") or c.get("slug") or "Formation"
             course_enrollments.append({
                 "id": row.get("id"),
                 "item_type": "course",
                 "item_slug": c.get("slug", ""),
-                "item_title": c.get("title") or c.get("slug") or "Formation",
-                "email": p.get("email") or "",
+                "item_title": title,
+                "email": em,
                 "name": p.get("full_name") or "",
                 "access_source": row.get("access_source") or "purchase",
                 "granted_at": row.get("activated_at"),
             })
+            if em:
+                entry = learner_stats_map.setdefault(em, {
+                    "email": em, "name": p.get("full_name") or "", "joined_at": row.get("activated_at"),
+                    "courses_count": 0, "books_count": 0, "courses": [], "modules_validated": 0,
+                    "quiz_attempts": 0, "quiz_avg_score": None, "quiz_scores": [],
+                    "total_spent_xof": 0, "last_activity": row.get("activated_at"),
+                })
+                entry["courses_count"] += 1
+                if title not in entry["courses"]:
+                    entry["courses"].append(title)
     except Exception:
         pass
 
+    # 5. Accès livres actifs
     try:
         res = (
             db.table("digital_product_entitlements")
             .select("id,product_slug,learner_email,status,access_source,granted_at")
             .eq("status", "active")
             .order("granted_at", desc=True)
-            .limit(150)
+            .limit(300)
             .execute()
         )
         for row in res.data or []:
+            em = (row.get("learner_email") or "").strip().lower()
             book_entitlements.append({
                 "id": row.get("id"),
                 "item_type": "book",
                 "item_slug": row.get("product_slug", ""),
                 "item_title": row.get("product_slug", ""),
-                "email": row.get("learner_email") or "",
+                "email": em,
                 "name": "",
                 "access_source": row.get("access_source") or "purchase",
                 "granted_at": row.get("granted_at"),
             })
+            if em:
+                entry = learner_stats_map.setdefault(em, {
+                    "email": em, "name": "", "joined_at": row.get("granted_at"),
+                    "courses_count": 0, "books_count": 0, "courses": [], "modules_validated": 0,
+                    "quiz_attempts": 0, "quiz_avg_score": None, "quiz_scores": [],
+                    "total_spent_xof": 0, "last_activity": row.get("granted_at"),
+                })
+                entry["books_count"] += 1
     except Exception:
         pass
+
+    # 6. Pédagogie : progression modules, QCM, certificats, projets, push
+    try:
+        fmp = (
+            db.table("formation_module_progress")
+            .select("status,quiz_best_score,validated_at,last_seen_at,formation_access_codes(student_email,student_name)")
+            .limit(500)
+            .execute()
+        )
+        for row in fmp.data or []:
+            if row.get("status") == "validated":
+                validated_modules_count += 1
+            ac = row.get("formation_access_codes") or {}
+            em = (ac.get("student_email") or "").strip().lower()
+            if em and em in learner_stats_map:
+                if row.get("status") == "validated":
+                    learner_stats_map[em]["modules_validated"] += 1
+                seen = row.get("last_seen_at") or row.get("validated_at")
+                if seen and str(seen) > str(learner_stats_map[em].get("last_activity") or ""):
+                    learner_stats_map[em]["last_activity"] = seen
+    except Exception:
+        pass
+
+    try:
+        fqa = (
+            db.table("formation_quiz_attempts")
+            .select("score,passed,attempted_at,formation_access_codes(student_email)")
+            .order("attempted_at", desc=True)
+            .limit(500)
+            .execute()
+        )
+        for row in fqa.data or []:
+            quiz_attempts_all.append({"score": float(row.get("score") or 0), "passed": bool(row.get("passed"))})
+            em = ((row.get("formation_access_codes") or {}).get("student_email") or "").strip().lower()
+            if em and em in learner_stats_map:
+                learner_stats_map[em]["quiz_attempts"] += 1
+                learner_stats_map[em]["quiz_scores"].append(float(row.get("score") or 0))
+    except Exception:
+        pass
+
+    try:
+        qa = (
+            db.table("quiz_attempts")
+            .select("score,passed,attempted_at")
+            .order("attempted_at", desc=True)
+            .limit(300)
+            .execute()
+        )
+        for row in qa.data or []:
+            quiz_attempts_all.append({"score": float(row.get("score") or 0), "passed": bool(row.get("passed"))})
+    except Exception:
+        pass
+
+    try:
+        fc = db.table("formation_certificates").select("id").limit(500).execute()
+        certificates_count += len(fc.data or [])
+    except Exception:
+        pass
+    try:
+        lc = db.table("certificates").select("id").limit(500).execute()
+        certificates_count += len(lc.data or [])
+    except Exception:
+        pass
+    try:
+        fp = (
+            db.table("formation_final_projects")
+            .select("id,status")
+            .neq("status", "not_started")
+            .limit(500)
+            .execute()
+        )
+        projects_submitted_count = len(fp.data or [])
+    except Exception:
+        pass
+    try:
+        ps = db.table("push_subscriptions").select("id").eq("is_active", True).limit(500).execute()
+        push_subscribers_count = len(ps.data or [])
+    except Exception:
+        pass
+
+    # 7. Enrichissement livres & commandes
+    books_catalog = list_books_catalog()
+    book_titles = {b["slug"]: b["title"] for b in books_catalog}
+    for o in book_orders:
+        if o.get("item_slug") in book_titles:
+            o["item_title"] = book_titles[o["item_slug"]]
+    for e in book_entitlements:
+        if e.get("item_slug") in book_titles:
+            e["item_title"] = book_titles[e["item_slug"]]
 
     all_orders = sorted(
         course_orders + book_orders,
@@ -338,9 +497,25 @@ def get_admin_formation_overview(
     )
     paid_orders = [o for o in all_orders if o.get("status") == "paid"]
     total_revenue_xof = int(sum(float(o.get("amount") or 0) for o in paid_orders))
+    courses_revenue_xof = int(sum(float(o.get("amount") or 0) for o in paid_orders if o.get("item_type") == "course"))
+    books_revenue_xof = int(sum(float(o.get("amount") or 0) for o in paid_orders if o.get("item_type") == "book"))
+    revenue_7d_xof = int(
+        sum(float(o.get("amount") or 0) for o in paid_orders if str(o.get("paid_at") or o.get("created_at") or "") >= cutoff_7d)
+    )
+    revenue_30d_xof = int(
+        sum(float(o.get("amount") or 0) for o in paid_orders if str(o.get("paid_at") or o.get("created_at") or "") >= cutoff_30d)
+    )
+    avg_order_value_xof = int(round(total_revenue_xof / len(paid_orders))) if paid_orders else 0
 
-    leads = list_checkout_leads(limit=150)
+    for o in paid_orders:
+        em = (o.get("learner_email") or "").strip().lower()
+        if em and em in learner_stats_map:
+            learner_stats_map[em]["total_spent_xof"] += int(float(o.get("amount") or 0))
+
+    # 8. Leads & Tunnel Meta / UTM
+    leads = list_checkout_leads(limit=300)
     enriched_leads = []
+    source_stats: dict[str, dict] = {}
     for lead in leads:
         digits = re.sub(r"\D+", "", str(lead.get("customer_phone") or ""))
         name = (lead.get("customer_name") or "").strip()
@@ -354,15 +529,134 @@ def get_admin_formation_overview(
         whatsapp_url = f"https://wa.me/{digits}?text={quote(msg)}" if len(digits) >= 8 else None
         enriched_leads.append({**lead, "whatsapp_recovery_url": whatsapp_url})
 
-    abandoned_count = sum(1 for l in enriched_leads if l.get("status") == "initiated")
-    books_catalog = list_books_catalog()
-    book_titles = {b["slug"]: b["title"] for b in books_catalog}
-    for o in all_orders:
-        if o.get("item_type") == "book" and o.get("item_slug") in book_titles:
-            o["item_title"] = book_titles[o["item_slug"]]
-    for e in book_entitlements:
-        if e.get("item_slug") in book_titles:
-            e["item_title"] = book_titles[e["item_slug"]]
+        src_key = (lead.get("utm_source") or ("Meta Ads (fbclid)" if lead.get("fbclid") else "Direct / Organique")).strip()
+        camp_key = (lead.get("utm_campaign") or "—").strip()
+        bucket_key = f"{src_key}||{camp_key}"
+        st = source_stats.setdefault(bucket_key, {
+            "source": src_key,
+            "campaign": camp_key,
+            "leads_count": 0,
+            "paid_count": 0,
+            "abandoned_count": 0,
+            "revenue_xof": 0,
+            "recoverable_xof": 0,
+        })
+        st["leads_count"] += 1
+        if lead.get("status") == "paid":
+            st["paid_count"] += 1
+            st["revenue_xof"] += amount
+        elif lead.get("status") == "initiated":
+            st["abandoned_count"] += 1
+            st["recoverable_xof"] += amount
+
+    acquisition_sources = sorted(
+        [
+            {
+                **v,
+                "conversion_rate_pct": round((v["paid_count"] / v["leads_count"]) * 100, 1) if v["leads_count"] else 0.0,
+            }
+            for v in source_stats.values()
+        ],
+        key=lambda x: (x["revenue_xof"], x["leads_count"]),
+        reverse=True,
+    )
+
+    abandoned_leads = [l for l in enriched_leads if l.get("status") == "initiated"]
+    paid_leads = [l for l in enriched_leads if l.get("status") == "paid"]
+    recoverable_revenue_xof = int(sum(int(l.get("amount") or 0) for l in abandoned_leads))
+    checkout_conversion_pct = (
+        round((len(paid_leads) / len(enriched_leads)) * 100, 1) if enriched_leads else 0.0
+    )
+
+    # 9. Série temporelle 14 derniers jours (revenus + tentatives + inscrits)
+    daily_map: dict[str, dict] = {}
+    for offset in range(13, -1, -1):
+        d = (now - timedelta(days=offset)).strftime("%Y-%m-%d")
+        daily_map[d] = {"date": d, "label": (now - timedelta(days=offset)).strftime("%d/%m"), "revenue_xof": 0, "orders": 0, "leads": 0, "signups": 0}
+    for o in paid_orders:
+        day = str(o.get("paid_at") or o.get("created_at") or "")[:10]
+        if day in daily_map:
+            daily_map[day]["revenue_xof"] += int(float(o.get("amount") or 0))
+            daily_map[day]["orders"] += 1
+    for l in enriched_leads:
+        day = str(l.get("created_at") or "")[:10]
+        if day in daily_map:
+            daily_map[day]["leads"] += 1
+    for p in profiles_list:
+        day = str(p.get("created_at") or "")[:10]
+        if day in daily_map:
+            daily_map[day]["signups"] += 1
+    daily_series = list(daily_map.values())
+
+    # 10. Performance par produit (Formations + Livres)
+    product_perf: dict[str, dict] = {}
+    for o in paid_orders:
+        k = f"{o.get('item_type')}:{o.get('item_slug')}"
+        item = product_perf.setdefault(k, {
+            "item_type": o.get("item_type"),
+            "item_slug": o.get("item_slug"),
+            "item_title": o.get("item_title") or o.get("item_slug"),
+            "paid_sales": 0,
+            "revenue_xof": 0,
+            "active_accesses": 0,
+            "abandoned_leads": 0,
+        })
+        item["paid_sales"] += 1
+        item["revenue_xof"] += int(float(o.get("amount") or 0))
+    for acc in course_enrollments + book_entitlements:
+        k = f"{acc.get('item_type')}:{acc.get('item_slug')}"
+        item = product_perf.setdefault(k, {
+            "item_type": acc.get("item_type"),
+            "item_slug": acc.get("item_slug"),
+            "item_title": acc.get("item_title") or acc.get("item_slug"),
+            "paid_sales": 0,
+            "revenue_xof": 0,
+            "active_accesses": 0,
+            "abandoned_leads": 0,
+        })
+        item["active_accesses"] += 1
+    for l in abandoned_leads:
+        k = f"{l.get('item_type')}:{l.get('item_slug')}"
+        item = product_perf.setdefault(k, {
+            "item_type": l.get("item_type"),
+            "item_slug": l.get("item_slug"),
+            "item_title": l.get("product_title") or l.get("item_slug"),
+            "paid_sales": 0,
+            "revenue_xof": 0,
+            "active_accesses": 0,
+            "abandoned_leads": 0,
+        })
+        item["abandoned_leads"] += 1
+    product_breakdown = sorted(
+        product_perf.values(),
+        key=lambda x: (x["revenue_xof"], x["active_accesses"], x["abandoned_leads"]),
+        reverse=True,
+    )
+
+    # 11. Suivi apprenants consolidé
+    learners_table = []
+    for item in learner_stats_map.values():
+        scores = item.pop("quiz_scores", [])
+        item["quiz_avg_score"] = round(sum(scores) / len(scores), 1) if scores else None
+        learners_table.append(item)
+    learners_table.sort(
+        key=lambda x: (x["total_spent_xof"], x["courses_count"] + x["books_count"], x["modules_validated"], str(x.get("last_activity") or "")),
+        reverse=True,
+    )
+
+    quiz_avg_global = (
+        round(sum(q["score"] for q in quiz_attempts_all) / len(quiz_attempts_all), 1)
+        if quiz_attempts_all
+        else 0.0
+    )
+    quiz_pass_rate_pct = (
+        round((sum(1 for q in quiz_attempts_all if q["passed"]) / len(quiz_attempts_all)) * 100, 1)
+        if quiz_attempts_all
+        else 0.0
+    )
+    new_users_7d = sum(1 for p in profiles_list if str(p.get("created_at") or "") >= cutoff_7d)
+    new_users_30d = sum(1 for p in profiles_list if str(p.get("created_at") or "") >= cutoff_30d)
+    manual_grants_count = sum(1 for a in (course_enrollments + book_entitlements) if a.get("access_source") == "admin_grant")
 
     active_accesses = sorted(
         course_enrollments + book_entitlements,
@@ -373,15 +667,39 @@ def get_admin_formation_overview(
     return {
         "kpis": {
             "total_revenue_xof": total_revenue_xof,
+            "revenue_7d_xof": revenue_7d_xof,
+            "revenue_30d_xof": revenue_30d_xof,
+            "courses_revenue_xof": courses_revenue_xof,
+            "books_revenue_xof": books_revenue_xof,
+            "avg_order_value_xof": avg_order_value_xof,
             "paid_orders_count": len(paid_orders),
+            "total_users_count": len(profiles_list),
+            "new_users_7d": new_users_7d,
+            "new_users_30d": new_users_30d,
             "active_course_enrollments": len(course_enrollments),
             "active_book_entitlements": len(book_entitlements),
-            "abandoned_leads_count": abandoned_count,
+            "manual_grants_count": manual_grants_count,
+            "abandoned_leads_count": len(abandoned_leads),
+            "total_leads_count": len(enriched_leads),
+            "recoverable_revenue_xof": recoverable_revenue_xof,
+            "checkout_conversion_pct": checkout_conversion_pct,
+            "validated_modules_count": validated_modules_count,
+            "quiz_attempts_count": len(quiz_attempts_all),
+            "quiz_avg_score": quiz_avg_global,
+            "quiz_pass_rate_pct": quiz_pass_rate_pct,
+            "certificates_count": certificates_count,
+            "projects_submitted_count": projects_submitted_count,
+            "push_subscribers_count": push_subscribers_count,
             "meta_capi_configured": is_meta_capi_configured(),
             "meta_pixel_id": settings.META_PIXEL_ID,
             "books_synced": is_books_catalog_synced(),
+            "courses_sync": get_courses_content_sync_status(),
         },
-        "orders": all_orders[:120],
+        "daily_series": daily_series,
+        "acquisition_sources": acquisition_sources,
+        "product_breakdown": product_breakdown,
+        "learners": learners_table[:150],
+        "orders": all_orders[:150],
         "active_accesses": active_accesses[:150],
         "leads": enriched_leads,
         "books": books_catalog,
